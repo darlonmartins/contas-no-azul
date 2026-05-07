@@ -382,7 +382,6 @@ const updateTransaction = async (req, res) => {
 const deleteTransaction = async (req, res) => {
   try {
     const { id } = req.params;
-    const { deleteAll } = req.query; // "true" = excluir todas as parcelas do grupo
     const transaction = await Transaction.findByPk(id);
     if (!transaction) return res.status(404).json({ error: "Transação não encontrada" });
 
@@ -395,13 +394,13 @@ const deleteTransaction = async (req, res) => {
         let valorEstorno = 0;
 
         if (transaction.isInstallment) {
-          if (deleteAll === "true" || transaction.installmentNumber === 1) {
-            // Excluir todas as parcelas do grupo
-            const allParcelas = await Transaction.findAll({
-              where: { installmentGroupId: transaction.installmentGroupId }
-            });
-            valorEstorno = transaction.originalTotalAmount ||
-              allParcelas.reduce((sum, p) => sum + parseFloat(p.amount), 0);
+          if (transaction.installmentNumber === 1) {
+            // ✅ Usa o valor original da primeira parcela
+            valorEstorno = transaction.originalTotalAmount || (
+              await Transaction.findAll({
+                where: { installmentGroupId: transaction.installmentGroupId }
+              })
+            ).reduce((sum, p) => sum + parseFloat(p.amount), 0);
 
             await Transaction.destroy({
               where: { installmentGroupId: transaction.installmentGroupId }
@@ -409,7 +408,7 @@ const deleteTransaction = async (req, res) => {
 
             console.log(`🔁 Excluindo todas as parcelas do grupo ${transaction.installmentGroupId}`);
           } else {
-            // Excluir só esta parcela
+            // Parcela intermediária: excluir só ela
             valorEstorno = parseFloat(transaction.amount);
             await transaction.destroy();
             console.log(`🧩 Excluindo parcela ${transaction.installmentNumber} de ${transaction.totalInstallments}`);
@@ -421,7 +420,9 @@ const deleteTransaction = async (req, res) => {
         }
 
         const antes = card.availableLimit;
-        card.availableLimit += valorEstorno;
+        const novoLimite = parseFloat(card.availableLimit) + valorEstorno;
+        // Nunca deixa o availableLimit ultrapassar o limit total do cartão
+        card.availableLimit = Math.min(novoLimite, parseFloat(card.limit));
         await card.save();
 
         console.log(`↩️ Estornando R$${valorEstorno.toFixed(2)} ao limite de ${card.name}`);

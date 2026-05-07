@@ -450,7 +450,7 @@ const CardDetails = () => {
       )}
 
       {confirmDeleteId && confirmDeleteTx && (
-        confirmDeleteTx.isInstallment && confirmDeleteTx.installmentNumber > 1 ? (
+        confirmDeleteTx.isInstallment ? (
           // Modal de escolha para parcelas intermediárias
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
             <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 400, padding: 28, textAlign: 'center', boxShadow: '0 24px 60px rgba(0,0,0,.18)' }}>
@@ -467,7 +467,7 @@ const CardDetails = () => {
                   onClick={() => handleDelete(false)}
                   style={{ padding: '11px 16px', borderRadius: 9, border: '1.5px solid #e2e8f0', background: '#f8fafc', fontSize: 14, fontWeight: 500, cursor: 'pointer', color: '#0f172a' }}
                 >
-                  Excluir só esta parcela ({confirmDeleteTx.installmentNumber}/{confirmDeleteTx.totalInstallments})
+                  Excluir só esta parcela ({confirmDeleteTx.installmentNumber}/{confirmDeleteTx.totalInstallments}x)
                 </button>
                 <button
                   disabled={isDeleting}
