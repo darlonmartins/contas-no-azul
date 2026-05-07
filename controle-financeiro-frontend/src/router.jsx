@@ -19,6 +19,7 @@ import HomePage from './pages/HomePage';
 import ObjectiveDetails from './pages/ObjectiveDetails';
 import Metas from "./pages/MonthlyGoals";
 import FixedExpenses from './pages/FixedExpenses';
+import ContasAPagar from './pages/ContasAPagar';
 
 import Layout from './components/layout/Layout';
 import { useTrial } from './context/TrialContext';
@@ -82,6 +83,7 @@ const AppRouter = () => {
         <Route path="/categories"         element={<Categories />} />
         <Route path="/fixed-expenses"     element={<FixedExpenses />} />
         <Route path="/goals"              element={<Navigate to="/objectives" />} />
+        <Route path="/contas-a-pagar" element={<ContasAPagar />} />
       </Route>
 
       {/* 404 */}

@@ -49,6 +49,7 @@ const Notification      = require('./Notification')(sequelize);
 const WhatsappPairing   = require('./WhatsappPairing')(sequelize, Sequelize.DataTypes);
 const InvoiceFile       = require('./InvoiceFile')(sequelize, Sequelize.DataTypes);
 const ParsedTransaction = require('./ParsedTransaction')(sequelize, Sequelize.DataTypes);
+const Bill              = require('./Bill')(sequelize);
 
 // =====================
 // Objeto com todos os models
@@ -67,6 +68,7 @@ const models = {
   WhatsappPairing,
   InvoiceFile,
   ParsedTransaction,
+  Bill,
 };
 
 // =====================
@@ -116,6 +118,9 @@ Notification.belongsTo(User, { foreignKey: 'userId' });
 
 User.hasMany(WhatsappPairing, { foreignKey: 'userId', onDelete: 'CASCADE' });
 WhatsappPairing.belongsTo(User, { foreignKey: 'userId', onDelete: 'CASCADE' });
+
+User.hasMany(Bill, { foreignKey: 'userId' });
+Bill.belongsTo(User, { foreignKey: 'userId' });
 
 // =====================
 // Ativa os métodos associate (se existirem)

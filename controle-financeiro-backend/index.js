@@ -6,6 +6,7 @@ const rateLimit = require('express-rate-limit');
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const billRoutes = require('./routes/billRoutes');
 
 const app = express();
 
@@ -95,6 +96,7 @@ app.use('/api/records',        authenticate, incomeRoutes);
 app.use('/api/invoices',       authenticate, invoiceRoutes);
 app.use('/api/monthly-goals',  authenticate, monthlyGoalRoutes);
 app.use('/api/fixed-expenses', authenticate, fixedExpenseRoutes);
+app.use('/api/bills', authenticate, billRoutes);
 
 // ── WhatsApp (webhook público)
 const whatsappRoutes     = require('./routes/whatsappRoutes');

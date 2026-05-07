@@ -4,12 +4,15 @@ import { Trash2 } from "lucide-react";
 const ConfirmDeleteModal = ({
   isOpen,
   onClose,
+  onCancel,
   onConfirm,
   title = "Excluir item?",
   message = "Esta ação não poderá ser desfeita.",
   confirmText = "Excluir"
 }) => {
   if (!isOpen) return null;
+
+  const handleClose = onClose || onCancel;
 
   return (
     <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center">
@@ -21,7 +24,7 @@ const ConfirmDeleteModal = ({
         <p className="text-sm text-gray-600 mb-6">{message}</p>
         <div className="flex justify-center gap-4">
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400 text-gray-800"
           >
             Cancelar

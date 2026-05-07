@@ -43,6 +43,7 @@ const CardDetails = () => {
   const [isModalOpen, setIsModalOpen]       = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [confirmDeleteTx, setConfirmDeleteTx]   = useState(null); // transaction object for installment choice
   const [totalSpentCard, setTotalSpentCard] = useState(0);
   const [invoice, setInvoice]               = useState(null);
   const [invoiceInfo, setInvoiceInfo]       = useState(null);
@@ -153,13 +154,14 @@ const CardDetails = () => {
     } catch (err) { console.error("Erro ao desfazer pagamento:", err); }
   };
 
-  const handleDelete = async () => {
+  const handleDelete = async (deleteAll = false) => {
     if (!confirmDeleteId) return;
     setIsDeleting(true);
     try {
-      await api.delete(`/transactions/${confirmDeleteId}`);
-      toast.success("Transação excluída com sucesso");
+      await api.delete(`/transactions/${confirmDeleteId}`, { params: { deleteAll } });
+      toast.success(deleteAll ? "Todas as parcelas excluídas!" : "Transação excluída com sucesso");
       setConfirmDeleteId(null);
+      setConfirmDeleteTx(null);
       fetchTransactions(); fetchFutureChart(); fetchFutureInstallments();
       loadSelectedCard(); checkOrCreateInvoice(); fetchInvoiceInfo();
     } catch (err) {
@@ -407,7 +409,7 @@ const CardDetails = () => {
                           <Pencil size={14} color="#64748b" />
                         </button>
                         <button className="cd-action-btn"
-                          onClick={() => setConfirmDeleteId(t.id)}
+                          onClick={() => { setConfirmDeleteId(t.id); setConfirmDeleteTx(t); }}
                           onMouseEnter={e => e.currentTarget.style.background = "#fef2f2"}
                           onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
                           <Trash2 size={14} color="#ef4444" />
@@ -447,14 +449,54 @@ const CardDetails = () => {
         />
       )}
 
-      {confirmDeleteId && (
-        <ConfirmDeleteModal
-          isOpen={!!confirmDeleteId}
-          onConfirm={handleDelete}
-          onCancel={() => setConfirmDeleteId(null)}
-          loading={isDeleting}
-          message="Tem certeza que deseja excluir esta transação?"
-        />
+      {confirmDeleteId && confirmDeleteTx && (
+        confirmDeleteTx.isInstallment && confirmDeleteTx.installmentNumber > 1 ? (
+          // Modal de escolha para parcelas intermediárias
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+            <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 400, padding: 28, textAlign: 'center', boxShadow: '0 24px 60px rgba(0,0,0,.18)' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
+                <Trash2 size={40} color="#ef4444" />
+              </div>
+              <h2 style={{ fontSize: 17, fontWeight: 700, margin: '0 0 8px' }}>Excluir parcela?</h2>
+              <p style={{ fontSize: 13, color: '#64748b', margin: '0 0 20px' }}>
+                Esta é a parcela <strong>{confirmDeleteTx.installmentNumber}/{confirmDeleteTx.totalInstallments}</strong>. O que deseja fazer?
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <button
+                  disabled={isDeleting}
+                  onClick={() => handleDelete(false)}
+                  style={{ padding: '11px 16px', borderRadius: 9, border: '1.5px solid #e2e8f0', background: '#f8fafc', fontSize: 14, fontWeight: 500, cursor: 'pointer', color: '#0f172a' }}
+                >
+                  Excluir só esta parcela ({confirmDeleteTx.installmentNumber}/{confirmDeleteTx.totalInstallments})
+                </button>
+                <button
+                  disabled={isDeleting}
+                  onClick={() => handleDelete(true)}
+                  style={{ padding: '11px 16px', borderRadius: 9, border: 'none', background: '#ef4444', fontSize: 14, fontWeight: 600, cursor: 'pointer', color: '#fff' }}
+                >
+                  {isDeleting ? 'Excluindo…' : `Excluir todas as ${confirmDeleteTx.totalInstallments} parcelas`}
+                </button>
+                <button
+                  disabled={isDeleting}
+                  onClick={() => { setConfirmDeleteId(null); setConfirmDeleteTx(null); }}
+                  style={{ padding: '10px 16px', borderRadius: 9, border: 'none', background: '#f1f5f9', fontSize: 14, fontWeight: 500, cursor: 'pointer', color: '#64748b' }}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <ConfirmDeleteModal
+            isOpen={!!confirmDeleteId}
+            onConfirm={() => handleDelete(confirmDeleteTx?.isInstallment)}
+            onCancel={() => { setConfirmDeleteId(null); setConfirmDeleteTx(null); }}
+            loading={isDeleting}
+            message={confirmDeleteTx?.isInstallment
+              ? `Excluir todas as ${confirmDeleteTx.totalInstallments} parcelas desta compra?`
+              : "Tem certeza que deseja excluir esta transação?"}
+          />
+        )
       )}
 
       {isUnmarkModalOpen && (

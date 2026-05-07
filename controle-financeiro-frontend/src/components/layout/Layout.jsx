@@ -15,6 +15,7 @@ import {
   Menu,
   X,
   Repeat2,
+  ClipboardList,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
 
@@ -23,6 +24,7 @@ const sections = [
     title: "Principal",
     items: [
       { path: "/dashboard",  label: "Dashboard",    icon: LayoutDashboard },
+      { path: '/contas-a-pagar', label: 'Contas a Pagar', icon: ClipboardList },
       { path: "/accounts",   label: "Contas",        icon: Landmark },
       { path: "/cards",      label: "Cartões",       icon: CreditCard },
     ],
