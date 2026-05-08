@@ -25,7 +25,7 @@ const typeConfig = {
   transferencia:  { label: "Registrar Transferência",      color: "#2563eb", bg: "#eff6ff" },
 };
 
-const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh }) => {
+const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, defaultCardId }) => {
   const isEditing = !!transaction;
 
   const getLocalToday = () => {
@@ -54,7 +54,7 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh }
   const [fromAccountId, setFromAccountId]             = useState("");
   const [toAccountId, setToAccountId]                 = useState("");
   const [cards, setCards]                             = useState([]);
-  const [cardId, setCardId]                           = useState("");
+  const [cardId, setCardId]                           = useState(defaultCardId || "");
   const [success, setSuccess]                         = useState(false);
 
   useEffect(() => {
@@ -95,7 +95,7 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh }
     setTitle(""); setAmount(""); setDate(getLocalToday());
     setSelectedCategoryId(""); setSelectedSubcategoryId("");
     setIsInstallment(false); setTotalInstallments(1);
-    setFromAccountId(""); setToAccountId(""); setCardId("");
+    setFromAccountId(""); setToAccountId(""); setCardId(defaultCardId || "");
     setSuccess(false);
   };
 

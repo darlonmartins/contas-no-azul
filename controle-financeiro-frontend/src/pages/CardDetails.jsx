@@ -71,11 +71,11 @@ const CardDetails = () => {
   }, [selectedCardId]);
 
   useEffect(() => {
-    if (!selectedCard?.id && cards.length > 0) {
+    if (cards.length > 0) {
       const updated = cards.find(c => String(c.id) === String(selectedCardId));
       if (updated) setSelectedCard(updated);
     }
-  }, [cards, selectedCardId, selectedCard?.id]);
+  }, [cards, selectedCardId]);
 
   const fetchCards = async () => {
     try {
@@ -489,7 +489,7 @@ const CardDetails = () => {
         ) : (
           <ConfirmDeleteModal
             isOpen={!!confirmDeleteId}
-            onConfirm={() => handleDelete(confirmDeleteTx?.isInstallment)}
+            onConfirm={() => handleDelete(false)}
             onCancel={() => { setConfirmDeleteId(null); setConfirmDeleteTx(null); }}
             loading={isDeleting}
             message={confirmDeleteTx?.isInstallment

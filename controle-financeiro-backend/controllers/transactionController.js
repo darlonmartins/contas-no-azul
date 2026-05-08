@@ -394,13 +394,14 @@ const deleteTransaction = async (req, res) => {
         let valorEstorno = 0;
 
         if (transaction.isInstallment) {
-          if (transaction.installmentNumber === 1) {
-            // ✅ Usa o valor original da primeira parcela
-            valorEstorno = transaction.originalTotalAmount || (
-              await Transaction.findAll({
-                where: { installmentGroupId: transaction.installmentGroupId }
-              })
-            ).reduce((sum, p) => sum + parseFloat(p.amount), 0);
+          const deleteAll = req.query?.deleteAll === "true" || req.query?.deleteAll === true;
+          if (deleteAll) {
+            // Excluir todas as parcelas do grupo
+            const allParcelas = await Transaction.findAll({
+              where: { installmentGroupId: transaction.installmentGroupId }
+            });
+            valorEstorno = transaction.originalTotalAmount ||
+              allParcelas.reduce((sum, p) => sum + parseFloat(p.amount), 0);
 
             await Transaction.destroy({
               where: { installmentGroupId: transaction.installmentGroupId }
@@ -408,7 +409,7 @@ const deleteTransaction = async (req, res) => {
 
             console.log(`🔁 Excluindo todas as parcelas do grupo ${transaction.installmentGroupId}`);
           } else {
-            // Parcela intermediária: excluir só ela
+            // Excluir só esta parcela
             valorEstorno = parseFloat(transaction.amount);
             await transaction.destroy();
             console.log(`🧩 Excluindo parcela ${transaction.installmentNumber} de ${transaction.totalInstallments}`);
