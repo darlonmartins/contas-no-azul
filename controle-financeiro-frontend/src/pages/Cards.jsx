@@ -134,13 +134,16 @@ const Cards = () => {
           {logoSrc && <img src={logoSrc} alt={card.brand} style={{ height: 22, objectFit: "contain" }} />}
         </div>
 
-        {/* Limite disponível destaque */}
+        {/* Fatura atual — destaque principal */}
         <div style={{ marginBottom: 14 }}>
-          <div style={{ fontSize: 11, color: "#94a3b8", fontWeight: 500, marginBottom: 2 }}>DISPONÍVEL</div>
-          <div style={{ fontSize: 22, fontWeight: 600, color: "#0f172a", letterSpacing: "-0.5px" }}>
-            {fmt(card.availableLimit)}
+          <div style={{ fontSize: 11, color: "#94a3b8", fontWeight: 500, marginBottom: 2, textTransform: 'uppercase', letterSpacing: '.4px' }}>FATURA ATUAL</div>
+          <div style={{ fontSize: 24, fontWeight: 700, color: card.currentMonthSpent > 0 ? "#0f172a" : "#94a3b8", letterSpacing: "-0.5px" }}>
+            {fmt(card.currentMonthSpent || 0)}
           </div>
-          <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>de {fmt(card.limit)} de limite</div>
+          <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 3, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ color: '#22c55e', fontWeight: 600 }}>{fmt(card.availableLimit)}</span>
+            <span>disponível de {fmt(card.limit)}</span>
+          </div>
         </div>
 
         {/* Barra de uso */}

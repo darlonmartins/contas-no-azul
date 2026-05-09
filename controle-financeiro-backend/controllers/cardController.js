@@ -98,6 +98,30 @@ const cardController = {
         }
       });
 
+      // Busca fatura atual de cada cartão usando getInvoiceMonth
+      const getInvoiceMonth = require('../utils/getInvoiceMonth');
+      const allCardIds = cards.map(c => c.id);
+
+      const currentMonthTransactions = await Transaction.findAll({
+        where: {
+          userId,
+          cardId: { [Op.in]: allCardIds },
+          type: 'despesa_cartao',
+        },
+        attributes: ['cardId', 'amount', 'date'],
+      });
+
+      // Agrupa por cartão e filtra pelo mês da fatura
+      const spentByCard = {};
+      currentMonthTransactions.forEach(tx => {
+        const card = cards.find(c => c.id === tx.cardId);
+        if (!card) return;
+        const invoiceMonth = getInvoiceMonth(tx.date, card.fechamento);
+        if (invoiceMonth === currentMonth) {
+          spentByCard[tx.cardId] = (spentByCard[tx.cardId] || 0) + parseFloat(tx.amount);
+        }
+      });
+
       const result = cards.map((card) => ({
         id: card.id,
         name: card.name,
@@ -107,6 +131,7 @@ const cardController = {
         dueDate: card.dueDate,
         fechamento: card.fechamento,
         invoicePaid: invoiceMap[card.id] === true,
+        currentMonthSpent: Number((spentByCard[card.id] || 0).toFixed(2)),
       }));
 
       res.json(result);
