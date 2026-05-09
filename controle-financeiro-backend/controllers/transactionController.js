@@ -209,12 +209,16 @@ return res.status(201).json(result);
       cardId: translatedType === "despesa_cartao" ? cardId : null,
     });
 
-    // 🔄 Garante criação da fatura para despesa avulsa
+    // 🔄 Garante criação da fatura e decrementa limite para despesa avulsa
     if (translatedType === "despesa_cartao") {
       const card = await Card.findByPk(cardId);
       if (card) {
         const faturaMonth = getInvoiceMonth(date, card.fechamento);
         await invoiceController.createInvoiceIfNeeded(cardId, faturaMonth, userId);
+
+        // Decrementa o availableLimit
+        card.availableLimit = Math.max(0, parseFloat(card.availableLimit) - parseFloat(amount));
+        await card.save();
       }
     }
 
@@ -394,14 +398,13 @@ const deleteTransaction = async (req, res) => {
         let valorEstorno = 0;
 
         if (transaction.isInstallment) {
-          const deleteAll = req.query?.deleteAll === "true" || req.query?.deleteAll === true;
-          if (deleteAll) {
-            // Excluir todas as parcelas do grupo
-            const allParcelas = await Transaction.findAll({
-              where: { installmentGroupId: transaction.installmentGroupId }
-            });
-            valorEstorno = transaction.originalTotalAmount ||
-              allParcelas.reduce((sum, p) => sum + parseFloat(p.amount), 0);
+          if (transaction.installmentNumber === 1) {
+            // ✅ Usa o valor original da primeira parcela
+            valorEstorno = transaction.originalTotalAmount || (
+              await Transaction.findAll({
+                where: { installmentGroupId: transaction.installmentGroupId }
+              })
+            ).reduce((sum, p) => sum + parseFloat(p.amount), 0);
 
             await Transaction.destroy({
               where: { installmentGroupId: transaction.installmentGroupId }
@@ -409,7 +412,7 @@ const deleteTransaction = async (req, res) => {
 
             console.log(`🔁 Excluindo todas as parcelas do grupo ${transaction.installmentGroupId}`);
           } else {
-            // Excluir só esta parcela
+            // Parcela intermediária: excluir só ela
             valorEstorno = parseFloat(transaction.amount);
             await transaction.destroy();
             console.log(`🧩 Excluindo parcela ${transaction.installmentNumber} de ${transaction.totalInstallments}`);
@@ -421,9 +424,7 @@ const deleteTransaction = async (req, res) => {
         }
 
         const antes = card.availableLimit;
-        const novoLimite = parseFloat(card.availableLimit) + valorEstorno;
-        // Nunca deixa o availableLimit ultrapassar o limit total do cartão
-        card.availableLimit = Math.min(novoLimite, parseFloat(card.limit));
+        card.availableLimit += valorEstorno;
         await card.save();
 
         console.log(`↩️ Estornando R$${valorEstorno.toFixed(2)} ao limite de ${card.name}`);
