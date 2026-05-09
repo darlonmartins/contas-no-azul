@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   TrendingUp, TrendingDown, CreditCard, Repeat2,
   Wallet, Target, Download, Plus, ArrowRight,
-  AlertTriangle, AlertCircle, Info,
+  AlertTriangle, AlertCircle, Info, CalendarCheck, Clock,
 } from 'lucide-react';
 
 const fmt = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
@@ -85,6 +85,8 @@ const Dashboard = () => {
   const [monthFilter, setMonthFilter] = useState(() => dayjs().format('YYYY-MM'));
   const [categoryFilter, setCategoryFilter] = useState('');
   const [categories, setCategories] = useState([]);
+  const [bills, setBills] = useState({ total: 0, paid: 0, pending: 0, count: 0, paidCount: 0 });
+  const [billsForecast, setBillsForecast] = useState([]);
   const navigate = useNavigate();
 
   const handleDownloadPdf = async () => {
@@ -127,8 +129,31 @@ const Dashboard = () => {
     } catch (err) { console.error('Erro ao buscar dashboard:', err); }
   };
 
-  useEffect(() => { fetchDashboard(); api.get('/categories').then(r => setCategories(r.data)).catch(() => {}); }, []);
-  useEffect(() => { fetchDashboard(); }, [monthFilter, categoryFilter]);
+  const fetchBills = async (month) => {
+    try {
+      const res = await api.get('/bills', { params: { month } });
+      const data = res.data || [];
+      const total = data.reduce((s, b) => s + parseFloat(b.amount || 0), 0);
+      const paid = data.filter(b => b.paid).reduce((s, b) => s + parseFloat(b.amount || 0), 0);
+      setBills({ total, paid, pending: total - paid, count: data.length, paidCount: data.filter(b => b.paid).length });
+    } catch { /* silently fail */ }
+  };
+
+  const fetchBillsForecast = async () => {
+    try {
+      const res = await api.get('/dashboard/commitment-forecast');
+      const forecast = res.data.map(item => ({
+        month: item.month,
+        total: item.total,
+        cardTotal: item.cardTotal,
+        fixedTotal: item.fixedTotal,
+      }));
+      setBillsForecast(forecast);
+    } catch { /* silently fail */ }
+  };
+
+  useEffect(() => { fetchDashboard(); api.get('/categories').then(r => setCategories(r.data)).catch(() => {}); fetchBillsForecast(); }, []);
+  useEffect(() => { fetchDashboard(); fetchBills(monthFilter); }, [monthFilter, categoryFilter]);
 
   if (!data) {
     return (
@@ -236,6 +261,103 @@ const Dashboard = () => {
           <StatCard label="Cartão" value={summary.despesa_cartao} icon={CreditCard} iconBg="#f5f3ff" iconColor="#8b5cf6" />
           <StatCard label="Transferências" value={summary.transfer} icon={Repeat2} iconBg="#eff6ff" iconColor="#3b82f6" />
         </div>
+
+        {/* ── Contas a Pagar — resumo do mês ── */}
+        <div style={{ marginBottom: 20 }}>
+          <div style={{
+            background: '#fff', border: '1px solid #f1f5f9', borderRadius: 16,
+            padding: '20px 24px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <CalendarCheck size={18} color="#d97706" />
+                </div>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: '#0f172a' }}>Contas a Pagar</div>
+                  <div style={{ fontSize: 12, color: '#94a3b8' }}>{bills.paidCount} de {bills.count} pagas</div>
+                </div>
+              </div>
+              <button className="dash-btn" onClick={() => navigate('/contas-a-pagar')} style={{ fontSize: 12, padding: '6px 12px' }}>
+                Ver todas <ArrowRight size={12} />
+              </button>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+              <div style={{ background: '#f8fafc', borderRadius: 10, padding: '12px 16px' }}>
+                <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '.3px' }}>Total</div>
+                <div style={{ fontSize: 20, fontWeight: 700, color: '#0f172a' }}>R$ {fmt(bills.total)}</div>
+              </div>
+              <div style={{ background: '#f0fdf4', borderRadius: 10, padding: '12px 16px' }}>
+                <div style={{ fontSize: 11, color: '#16a34a', fontWeight: 600, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '.3px' }}>Pago</div>
+                <div style={{ fontSize: 20, fontWeight: 700, color: '#16a34a' }}>R$ {fmt(bills.paid)}</div>
+              </div>
+              <div style={{ background: bills.pending > 0 ? '#fef2f2' : '#f0fdf4', borderRadius: 10, padding: '12px 16px' }}>
+                <div style={{ fontSize: 11, color: bills.pending > 0 ? '#dc2626' : '#16a34a', fontWeight: 600, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '.3px' }}>Pendente</div>
+                <div style={{ fontSize: 20, fontWeight: 700, color: bills.pending > 0 ? '#dc2626' : '#16a34a' }}>R$ {fmt(bills.pending)}</div>
+              </div>
+            </div>
+            {bills.total > 0 && (
+              <div style={{ marginTop: 12 }}>
+                <div style={{ height: 5, background: '#f1f5f9', borderRadius: 99, overflow: 'hidden' }}>
+                  <div style={{ height: '100%', borderRadius: 99, background: '#16a34a', width: `${Math.min((bills.paid / bills.total) * 100, 100)}%`, transition: 'width 0.4s' }} />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ── Previsão de compromissos futuros ── */}
+        {billsForecast.length > 0 && (
+          <div style={{ marginBottom: 20 }}>
+            <div style={{
+              background: '#fff', border: '1px solid #f1f5f9', borderRadius: 16,
+              padding: '22px 24px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                <h3 style={{ fontSize: 15, fontWeight: 600, color: '#0f172a', margin: 0 }}>Previsão de compromissos</h3>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 12, color: '#94a3b8' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}><div style={{ width: 10, height: 10, borderRadius: 3, background: '#8b5cf6' }} /> Cartões</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}><div style={{ width: 10, height: 10, borderRadius: 3, background: '#f59e0b' }} /> Despesas fixas</div>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 10 }}>
+                {billsForecast.map((item, i) => {
+                  const [y, m] = item.month.split('-');
+                  const monthName = new Date(parseInt(y), parseInt(m) - 1).toLocaleDateString('pt-BR', { month: 'short' });
+                  const isCurrentMonth = item.month === new Date().toISOString().slice(0, 7);
+                  const maxVal = Math.max(...billsForecast.map(b => b.total), 1);
+                  const barH = item.total > 0 ? Math.max((item.total / maxVal) * 120, 8) : 0;
+                  const cardH = item.total > 0 ? (item.cardTotal / item.total) * barH : 0;
+                  const fixedH = barH - cardH;
+                  return (
+                    <div key={item.month} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>
+                        {item.total > 0 ? `R$ ${fmt(item.total)}` : '-'}
+                      </div>
+                      <div style={{ width: '100%', height: 130, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center' }}>
+                        {item.total > 0 ? (
+                          <div style={{ width: '70%', display: 'flex', flexDirection: 'column-reverse', borderRadius: 6, overflow: 'hidden' }}>
+                            {fixedH > 0 && <div style={{ height: fixedH, background: '#f59e0b', transition: 'height 0.4s' }} />}
+                            {cardH > 0 && <div style={{ height: cardH, background: '#8b5cf6', transition: 'height 0.4s' }} />}
+                          </div>
+                        ) : (
+                          <div style={{ width: '70%', height: 4, background: '#f1f5f9', borderRadius: 99 }} />
+                        )}
+                      </div>
+                      <div style={{ fontSize: 11, color: isCurrentMonth ? '#0f172a' : '#94a3b8', fontWeight: isCurrentMonth ? 700 : 400, textTransform: 'capitalize' }}>
+                        {monthName}
+                      </div>
+                      {isCurrentMonth && <div style={{ width: 4, height: 4, borderRadius: '50%', background: '#3b82f6' }} />}
+                    </div>
+                  );
+                })}
+              </div>
+              <div style={{ marginTop: 12, fontSize: 12, color: '#94a3b8', textAlign: 'center' }}>
+                Baseado em faturas de cartões + despesas fixas cadastradas
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* ── Saldo + Gastos + Cartões ── */}
         <div className="dash-grid-3">

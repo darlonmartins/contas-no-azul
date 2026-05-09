@@ -335,12 +335,35 @@ const dashboardController = {
         },
       });
 
+      // Para despesa_cartao: calcula pelo mês da fatura (getInvoiceMonth)
+      // Para os demais tipos: usa a data da transação normalmente
+      const getInvoiceMonth = require('../utils/getInvoiceMonth');
+      const allCards = await Card.findAll({ where: { userId }, attributes: ['id', 'fechamento'] });
+      const cardFechaMap = {};
+      allCards.forEach(c => { cardFechaMap[c.id] = c.fechamento; });
+
+      // Busca TODAS as despesa_cartao para filtrar pelo mês da fatura
+      const allCardTxs = await Transaction.findAll({
+        where: { userId, type: 'despesa_cartao' },
+        attributes: ['cardId', 'amount', 'date'],
+      });
+
+      const cardTotalByInvoice = allCardTxs
+        .filter(tx => {
+          const fechamento = cardFechaMap[tx.cardId];
+          if (!fechamento) return false;
+          return getInvoiceMonth(tx.date, fechamento) === monthKey;
+        })
+        .reduce((s, tx) => s + parseFloat(tx.amount || 0), 0);
+
       const summaryByType = { income: 0, expense: 0, transfer: 0, despesa_cartao: 0 };
       monthTransactions.forEach((tx) => {
+        if (tx.type === 'despesa_cartao') return; // calculado separadamente acima
         if (summaryByType[tx.type] !== undefined) {
           summaryByType[tx.type] += parseFloat(tx.amount || 0);
         }
       });
+      summaryByType.despesa_cartao = Number(cardTotalByInvoice.toFixed(2));
 
       // Objetivos “clássicos” expostos como goals de vitrine
       const goalsVitrine = objectives.map((g) => ({
@@ -378,5 +401,109 @@ const dashboardController = {
     }
   },
 };
+
+const dashboardController_extra = {
+
+  async getCommitmentForecast(req, res) {
+    try {
+      const userId = req.user.id;
+      const getInvoiceMonth = require('../utils/getInvoiceMonth');
+      const { Bill } = require('../models');
+
+      // Monta os próximos 6 meses
+      const months = [];
+      for (let i = 0; i < 6; i++) {
+        const d = new Date();
+        d.setDate(1);
+        d.setMonth(d.getMonth() + i);
+        months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+      }
+
+      // 1) Busca Bills de todos os meses relevantes
+      const bills = await Bill.findAll({
+        where: { userId, month: { [Op.in]: months } },
+        attributes: ['month', 'amount', 'category'],
+      });
+
+      // Agrupa Bills por mês
+      const billsByMonth = {};
+      bills.forEach(b => {
+        if (!billsByMonth[b.month]) billsByMonth[b.month] = [];
+        billsByMonth[b.month].push(b);
+      });
+
+      // 2) Busca cartões + transações para meses sem Bills
+      const cards = await Card.findAll({ where: { userId } });
+      const cardTxs = await Transaction.findAll({
+        where: { userId, type: 'despesa_cartao' },
+        attributes: ['cardId', 'amount', 'date'],
+      });
+
+      // 3) Despesas fixas tipo expense para meses sem Bills
+      const today = new Date().toISOString().split('T')[0];
+      const fixedTxs = await Transaction.findAll({
+        where: {
+          userId,
+          type: 'expense',
+          fixedGroupId: { [Op.ne]: null },
+          date: { [Op.gte]: today },
+        },
+        attributes: ['amount', 'date'],
+      });
+
+      // Monta o forecast por mês
+      const forecast = months.map(month => {
+        const monthBills = billsByMonth[month] || [];
+
+        if (monthBills.length > 0) {
+          // Mês com Bills cadastradas — usa Bills como fonte de verdade
+          const cardTotal = monthBills
+            .filter(b => b.category === 'cartao')
+            .reduce((s, b) => s + parseFloat(b.amount), 0);
+          const fixedTotal = monthBills
+            .filter(b => b.category !== 'cartao')
+            .reduce((s, b) => s + parseFloat(b.amount), 0);
+          return {
+            month,
+            cardTotal: Number(cardTotal.toFixed(2)),
+            fixedTotal: Number(fixedTotal.toFixed(2)),
+            total: Number((cardTotal + fixedTotal).toFixed(2)),
+            source: 'bills',
+          };
+        }
+
+        // Mês sem Bills — calcula de cartões + despesas fixas
+        let cardTotal = 0;
+        cardTxs.forEach(tx => {
+          const card = cards.find(c => c.id === tx.cardId);
+          if (!card) return;
+          const invoiceMonth = getInvoiceMonth(tx.date, card.fechamento);
+          if (invoiceMonth === month) cardTotal += parseFloat(tx.amount);
+        });
+
+        let fixedTotal = 0;
+        fixedTxs.forEach(tx => {
+          if (tx.date.slice(0, 7) === month) fixedTotal += parseFloat(tx.amount);
+        });
+
+        return {
+          month,
+          cardTotal: Number(cardTotal.toFixed(2)),
+          fixedTotal: Number(fixedTotal.toFixed(2)),
+          total: Number((cardTotal + fixedTotal).toFixed(2)),
+          source: 'calculated',
+        };
+      });
+
+      res.json(forecast);
+    } catch (err) {
+      console.error('Erro ao gerar previsão de compromissos:', err);
+      res.status(500).json({ error: 'Erro ao gerar previsão' });
+    }
+  },
+
+};
+
+Object.assign(dashboardController, dashboardController_extra);
 
 module.exports = dashboardController;
