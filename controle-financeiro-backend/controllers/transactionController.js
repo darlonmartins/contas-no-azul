@@ -160,8 +160,20 @@ if (isFixedExpense) {
       }
 
       const result = await Transaction.bulkCreate(fixedExpenses);
-console.log('💾 Salvo:', result.length, 'transações | primeiro fixedGroupId:', result[0]?.fixedGroupId);
-return res.status(201).json(result);
+      console.log('💾 Salvo:', result.length, 'transações | primeiro fixedGroupId:', result[0]?.fixedGroupId);
+
+      // Para despesa fixa de cartão: desconta apenas UMA parcela do limite
+      if (translatedType === 'despesa_cartao' && cardId) {
+        const card = await Card.findByPk(cardId);
+        if (card) {
+          card.availableLimit = Math.max(0, parseFloat(card.availableLimit) - parseFloat(amount));
+          await card.save();
+          const faturaMonth = getInvoiceMonth(date, card.fechamento);
+          await invoiceController.createInvoiceIfNeeded(cardId, faturaMonth, userId);
+        }
+      }
+
+      return res.status(201).json(result);
     }
 
     // ➡️ Depósito em objetivo
