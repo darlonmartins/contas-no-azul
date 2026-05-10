@@ -152,11 +152,24 @@ const dashboardController = {
       // ----------------------------------------
       const cards = await Card.findAll({ where: { userId } });
 
+      // Calcula fatura atual de cada cartão usando getInvoiceMonth
+      const getInvoiceMonthForCards = require('../utils/getInvoiceMonth');
+      const allCardTxsForDash = await Transaction.findAll({
+        where: { userId, type: 'despesa_cartao' },
+        attributes: ['cardId', 'amount', 'date'],
+      });
+
       const cardsWithUsage = cards.map((card) => {
         const limit = parseFloat(card.limit || 0);
         const availableLimit = parseFloat(card.availableLimit ?? limit);
         let used = limit - availableLimit;
         if (used < 0) used = 0;
+
+        // Soma da fatura atual pelo mês da fatura
+        const currentMonthSpent = allCardTxsForDash
+          .filter(tx => tx.cardId === card.id && getInvoiceMonthForCards(tx.date, card.fechamento) === monthKey)
+          .reduce((s, tx) => s + parseFloat(tx.amount || 0), 0);
+
         return {
           id: card.id,
           name: card.name,
@@ -165,6 +178,7 @@ const dashboardController = {
           dueDate: card.dueDate,
           fechamento: card.fechamento,
           availableLimit: Number(availableLimit.toFixed(2)),
+          currentMonthSpent: Number(currentMonthSpent.toFixed(2)),
         };
       });
 

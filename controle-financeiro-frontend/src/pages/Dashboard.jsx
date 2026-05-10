@@ -429,20 +429,25 @@ const Dashboard = () => {
                 const pct = limit > 0 ? Math.round((used / limit) * 100) : 0;
                 return (
                   <div key={card.id}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                       <span style={{ fontSize: 13, fontWeight: 500, color: '#0f172a' }}>{card.name}</span>
-                      <span style={{
-                        fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 999,
-                        background: pct > 80 ? '#fef2f2' : '#f0fdf4',
-                        color: pct > 80 ? '#dc2626' : '#16a34a',
-                      }}>{pct}%</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: card.currentMonthSpent > 0 ? '#0f172a' : '#94a3b8' }}>
+                          R$ {fmt(card.currentMonthSpent || 0)}
+                        </span>
+                        <span style={{
+                          fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 999,
+                          background: pct > 80 ? '#fef2f2' : '#f0fdf4',
+                          color: pct > 80 ? '#dc2626' : '#16a34a',
+                        }}>{pct}%</span>
+                      </div>
                     </div>
                     <div style={{ height: 4, background: '#f1f5f9', borderRadius: 99, overflow: 'hidden', marginBottom: 4 }}>
                       <div style={{ height: '100%', borderRadius: 99, width: `${Math.min(pct, 100)}%`, background: pct > 80 ? '#ef4444' : '#22c55e' }} />
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#94a3b8' }}>
-                      <span>Usado: R$ {fmt(used)}</span>
                       <span>Disponível: R$ {fmt(available)}</span>
+                      <span>Limite: R$ {fmt(card.limit)}</span>
                     </div>
                   </div>
                 );
