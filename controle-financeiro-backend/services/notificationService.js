@@ -1,6 +1,7 @@
-const { Notification, Transaction, Card, Objective, MonthlyGoal, Category } = require('../models');
+const { Notification, Transaction, Card, Objective, MonthlyGoal, Category, Bill } = require('../models');
 const { Op } = require('sequelize');
 const dayjs = require('dayjs');
+const { createInvoiceIfNeeded } = require('../controllers/invoiceController');
 
 // ── Criar notificação manual ──────────────────────────────────
 const createNotification = async ({ message, type = 'info', userId }) => {
@@ -76,6 +77,59 @@ const generateAutoNotifications = async (userId) => {
     }
   }
 
+  // ── 1b. Contas a pagar (Bills) vencendo nos próximos 2 dias ──
+  const bills = await Bill.findAll({ where: { userId, month: monthKey, paid: false } });
+  for (const bill of bills) {
+    const dueDate = today.date(bill.dueDay);
+    const diff = dueDate.diff(today, 'day');
+
+    if (diff >= 0 && diff <= 2) {
+      const exists = await Notification.findOne({
+        where: { userId, message: { [Op.like]: `%"${bill.name}"%vence%` } },
+        order: [['createdAt', 'DESC']],
+      });
+      const alreadyThisMonth = exists && dayjs(exists.createdAt).format('YYYY-MM') === monthKey;
+
+      if (!alreadyThisMonth) {
+        const n = await createNotification({
+          userId,
+          type: diff <= 1 ? 'danger' : 'warning',
+          message: `Conta "${bill.name}" vence em ${diff === 0 ? 'hoje' : diff === 1 ? 'amanhã' : `${diff} dias`}.`,
+        });
+        created.push(n);
+      }
+    }
+  }
+
+  // ── 1c. Fechamento automático de fatura no dia do fechamento do cartão ──
+  // Só fecha e notifica o valor final do ciclo — não marca como paga nem mexe no limite,
+  // já que o sistema não sabe se o pagamento real já aconteceu.
+  for (const card of cards) {
+    if (!card.fechamento) continue;
+    if (today.date() !== card.fechamento) continue;
+
+    const exists = await Notification.findOne({
+      where: { userId, message: { [Op.like]: `%${card.name}%fechou%` } },
+      order: [['createdAt', 'DESC']],
+    });
+    const alreadyThisMonth = exists && dayjs(exists.createdAt).format('YYYY-MM') === monthKey;
+
+    if (!alreadyThisMonth) {
+      try {
+        const invoice = await createInvoiceIfNeeded(card.id, monthKey, userId);
+        const valor = Number(invoice.amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+        const n = await createNotification({
+          userId,
+          type: 'info',
+          message: `Fatura do cartão ${card.name} fechou em R$ ${valor}. Vencimento dia ${card.dueDate}.`,
+        });
+        created.push(n);
+      } catch (err) {
+        console.error(`Erro ao fechar fatura automaticamente (cardId=${card.id}):`, err.message);
+      }
+    }
+  }
+
   // ── 2. Metas mensais acima de 80% ──
   const metas = await MonthlyGoal.findAll({
     where: { userId, month: monthKey },
@@ -108,8 +162,10 @@ const generateAutoNotifications = async (userId) => {
         created.push(n);
       }
     } else if (pct >= 80) {
+      // Chave de dedup estável (sem o percentual dinâmico, que mudava a cada chamada
+      // e fazia gerar uma notificação nova a cada pequena variação de gasto)
       const exists = await Notification.findOne({
-        where: { userId, message: { [Op.like]: `%${catName}%${Math.round(pct)}%%` } },
+        where: { userId, message: { [Op.like]: `%${catName}%está em%` } },
         order: [['createdAt', 'DESC']],
       });
       if (!exists || dayjs(exists.createdAt).format('YYYY-MM') !== monthKey) {

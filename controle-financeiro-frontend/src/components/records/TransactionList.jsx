@@ -45,7 +45,10 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
       let data = Array.isArray(res.data) ? res.data : (res.data?.data || []);
 
       if (type !== "all") data = data.filter(t => t.type === type);
-      if (category !== "all") data = data.filter(t => t.Category?.name === category);
+      if (category !== "all") {
+        const categoryNames = Array.isArray(category) ? category : [category];
+        data = data.filter(t => categoryNames.includes(t.Category?.name));
+      }
       if (search.trim()) data = data.filter(t => t.title.toLowerCase().includes(search.trim().toLowerCase()));
 
       setTransactions(data);

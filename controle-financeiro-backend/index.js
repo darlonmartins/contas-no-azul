@@ -123,6 +123,8 @@ const startServer = async () => {
     await sequelize.authenticate();
     console.log('✅ Conectado ao banco de dados');
 
+    require('./services/scheduler').start();
+
     const PORT = process.env.PORT || 3001;
     app.listen(PORT, () => {
       console.log(`🚀 Servidor rodando na porta ${PORT}`);

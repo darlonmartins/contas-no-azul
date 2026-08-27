@@ -87,6 +87,10 @@ const createTransaction = async (req, res) => {
       return res.status(400).json({ error: "Tipo de transação inválido." });
     }
 
+    if (translatedType === "despesa_cartao" && !cardId) {
+      return res.status(400).json({ error: "Selecione um cartão para despesas do tipo cartão." });
+    }
+
     // ➡️ Parcelado com cartão
     if (translatedType === "despesa_cartao" && isInstallment && totalInstallments > 1) {
       const installmentGroupId = uuidv4();
@@ -280,6 +284,10 @@ const updateTransaction = async (req, res) => {
     };
 
     const translatedType = typeMap[type] || type;
+
+    if (translatedType === "despesa_cartao" && !cardId) {
+      return res.status(400).json({ error: "Selecione um cartão para despesas do tipo cartão." });
+    }
 
     const transaction = await Transaction.findByPk(id);
     if (!transaction) return res.status(404).json({ error: "Transação não encontrada" });

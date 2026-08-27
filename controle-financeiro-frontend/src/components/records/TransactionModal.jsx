@@ -165,6 +165,12 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
       return;
     }
 
+    if (convertedType === "despesa_cartao" && !payload.cardId) {
+      toast.warn("Selecione um cartão para despesas do tipo cartão.");
+      setIsSubmitting(false);
+      return;
+    }
+
     if (isInstallment) {
       const valorTotal = parseAmountToFloat(amount);
       const qtd = parseInt(totalInstallments);

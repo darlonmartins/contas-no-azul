@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { PlusCircle, Search, SlidersHorizontal, X } from "lucide-react";
 import api from "../services/api";
 import TransactionList from "../components/records/TransactionList";
@@ -12,7 +13,16 @@ const TABS = [
   { key: "transferencia", label: "Transferência",   color: "#2563eb", bg: "#eff6ff" },
 ];
 
+// Mapeia o "preset" (usado pelos botões +Despesa/+Ganho do Dashboard) para a tab de cadastro
+const PRESET_TO_TAB = {
+  income: "ganho",
+  expense: "despesa",
+  despesa_cartao: "despesa_cartao",
+  transfer: "transferencia",
+};
+
 const Registros = () => {
+  const location = useLocation();
   const [activeTab, setActiveTab]       = useState("ganho");
   const [isModalOpen, setIsModalOpen]   = useState(false);
   const [filterMode, setFilterMode]     = useState("month");
@@ -20,6 +30,10 @@ const Registros = () => {
   const [dayFilter, setDayFilter]       = useState(new Date().toISOString().slice(0, 10));
   const [filterType, setFilterType]     = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  // Quando chega via drill-down (clique numa categoria do Dashboard), o filtro cobre a
+  // categoria pai + subcategorias — algo que o <select> de categoria (só 1 nome) não expressa
+  const [categoryNamesFilter, setCategoryNamesFilter] = useState(null);
+  const [categoryLabel, setCategoryLabel] = useState("");
   const [categories, setCategories]     = useState([]);
   const [searchTerm, setSearchTerm]     = useState("");
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -28,6 +42,32 @@ const Registros = () => {
   useEffect(() => {
     api.get("/categories").then(r => setCategories(r.data)).catch(() => {});
   }, []);
+
+  // Chega aqui vindo do Dashboard: clique numa categoria (filtra a lista) ou nos
+  // botões +Despesa/+Ganho (abre o modal de cadastro já na tab certa)
+  useEffect(() => {
+    const state = location.state;
+    if (!state) return;
+
+    if (state.categoryNames || state.month || state.type) {
+      if (state.categoryNames) {
+        setCategoryNamesFilter(state.categoryNames);
+        setCategoryLabel(state.categoryLabel || state.categoryNames[0]);
+      }
+      if (state.month) { setFilterMode("month"); setMonthFilter(state.month); }
+      if (state.type && state.type !== "all") setFilterType(state.type);
+      setShowFilters(true);
+    }
+
+    if (state.preset && PRESET_TO_TAB[state.preset]) {
+      setActiveTab(PRESET_TO_TAB[state.preset]);
+      setIsModalOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.state]);
+
+  const activeCategoryFilter = categoryNamesFilter || categoryFilter;
+  const clearCategoryDrilldown = () => { setCategoryNamesFilter(null); setCategoryLabel(""); };
 
   const getTransactionType = () => {
     if (activeTab === "ganho") return "income";
@@ -182,18 +222,31 @@ const Registros = () => {
             </div>
             <div className="reg-field">
               <label>Categoria</label>
-              <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
-                <option value="all">Todas</option>
-                {categories.map(cat => (
-                  <option key={cat.id} value={cat.name}>{cat.name}</option>
-                ))}
-              </select>
+              {categoryNamesFilter ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, height: 38 }}>
+                  <span style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px',
+                    borderRadius: 8, background: '#eff6ff', color: '#2563eb', fontSize: 13, fontWeight: 500,
+                  }}>
+                    {categoryLabel}
+                    {categoryNamesFilter.length > 1 && ` (+${categoryNamesFilter.length - 1} subcategoria${categoryNamesFilter.length > 2 ? 's' : ''})`}
+                    <X size={13} style={{ cursor: 'pointer' }} onClick={clearCategoryDrilldown} />
+                  </span>
+                </div>
+              ) : (
+                <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
+                  <option value="all">Todas</option>
+                  {categories.map(cat => (
+                    <option key={cat.id} value={cat.name}>{cat.name}</option>
+                  ))}
+                </select>
+              )}
             </div>
           </div>
         )}
 
         {/* Resumo */}
-        <ResumoFinanceiro month={monthFilter} category={categoryFilter} />
+        <ResumoFinanceiro month={monthFilter} category={activeCategoryFilter} />
 
         {/* Lista */}
         <TransactionList
@@ -201,7 +254,7 @@ const Registros = () => {
           month={monthFilter}
           day={dayFilter}
           type={filterType}
-          category={categoryFilter}
+          category={activeCategoryFilter}
           search={searchTerm}
           refresh={refreshTrigger}
         />
