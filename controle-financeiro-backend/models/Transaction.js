@@ -46,6 +46,23 @@ module.exports = (sequelize) => {
   type: DataTypes.STRING(36),
   allowNull: true,
 },
+    // Anuidade do cartão: cobrança recorrente que NÃO deve reservar/devolver limite
+    // disponível (diferente de uma despesa fixa normal, ex: academia, que é tratada
+    // como uma compra de verdade e reserva/devolve limite normalmente)
+    isAnnuity: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    // Marca se essa transação de despesa_cartao JÁ decrementou availableLimit.
+    // Compras normais e parceladas reservam tudo na hora (limitReserved=true já na criação).
+    // Despesas fixas (ex: academia) só reservam quando a fatura daquele mês é criada
+    // (ver createInvoiceIfNeeded) — evita travar 12 meses de limite de uma vez só.
+    limitReserved: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
 
 
     categoryId: {

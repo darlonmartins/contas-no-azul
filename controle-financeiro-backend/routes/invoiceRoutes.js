@@ -52,6 +52,9 @@ const uploadHandler = (req, res, next) => {
 // Rotas de fatura
 // ==============================
 
+// 💳 Resumo de faturas vencidas e não pagas por cartão (dívida real, sem parcelas futuras)
+router.get('/unpaid-summary', authenticate, invoiceController.getUnpaidSummary);
+
 // 📋 Listar faturas de um cartão
 router.get('/card/:cardId', authenticate, invoiceController.listByCard);
 

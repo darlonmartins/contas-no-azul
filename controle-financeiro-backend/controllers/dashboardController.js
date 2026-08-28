@@ -475,6 +475,46 @@ const dashboardController = {
       });
       summaryByType.despesa_cartao = Number(cardTotalByInvoice.toFixed(2));
 
+      // ---------------------------------------------------------
+      // 📊 Comparação com o mês anterior (deltas % dos StatCards)
+      // Mesmo critério do mês atual: income/expense/transfer por data de
+      // lançamento, despesa_cartao pelo mês da fatura (getInvoiceMonth)
+      // ---------------------------------------------------------
+      const prevMonthKey = dayjs(`${monthKey}-01`).subtract(1, 'month').format('YYYY-MM');
+      const prevStartOfMonth = dayjs(`${prevMonthKey}-01`).startOf('month').format('YYYY-MM-DD');
+      const prevEndOfMonth = dayjs(`${prevMonthKey}-01`).endOf('month').format('YYYY-MM-DD');
+
+      const prevMonthTransactions = await Transaction.findAll({
+        where: {
+          userId,
+          date: { [Op.between]: [prevStartOfMonth, prevEndOfMonth] },
+          ...(categoryIdsFilter ? { categoryId: { [Op.in]: categoryIdsFilter } } : {}),
+        },
+      });
+
+      const prevSummaryByType = { income: 0, expense: 0, transfer: 0, despesa_cartao: 0 };
+      prevMonthTransactions.forEach((tx) => {
+        if (tx.type === 'despesa_cartao') return;
+        if (prevSummaryByType[tx.type] !== undefined) {
+          prevSummaryByType[tx.type] += parseFloat(tx.amount || 0);
+        }
+      });
+      prevSummaryByType.despesa_cartao = allCardTxs
+        .filter(tx => getInvoiceMonth(tx.date, cardFechaMap[tx.cardId]) === prevMonthKey)
+        .reduce((s, tx) => s + parseFloat(tx.amount || 0), 0);
+
+      const computeDelta = (curr, prev) => {
+        if (!prev) return null; // sem base de comparação (mês anterior zerado) — não mostra %
+        return Number((((curr - prev) / Math.abs(prev)) * 100).toFixed(1));
+      };
+
+      const deltas = {
+        income: computeDelta(summaryByType.income, prevSummaryByType.income),
+        expense: computeDelta(summaryByType.expense, prevSummaryByType.expense),
+        despesa_cartao: computeDelta(summaryByType.despesa_cartao, prevSummaryByType.despesa_cartao),
+        transfer: computeDelta(summaryByType.transfer, prevSummaryByType.transfer),
+      };
+
       // Objetivos “clássicos” expostos como goals de vitrine
       const goalsVitrine = objectives.map((g) => ({
         id: g.id,
@@ -506,6 +546,8 @@ const dashboardController = {
         monthlyGoals: metasMensaisComProgresso, // metas mensais do mês com progresso
         topMerchants,                  // top estabelecimentos do mês filtrado
         dailySpending,                 // gastos por dia do mês filtrado (calendário de intensidade)
+        deltas,                        // % de variação vs mês anterior (income/expense/despesa_cartao/transfer)
+        prevMonthKey,                  // mês usado como base de comparação
       });
     } catch (err) {
       console.error('Erro ao gerar dashboard:', err);

@@ -117,7 +117,7 @@ const generateAutoNotifications = async (userId) => {
     if (!alreadyThisMonth) {
       try {
         const invoice = await createInvoiceIfNeeded(card.id, monthKey, userId);
-        const valor = Number(invoice.amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+        const valor = Number(invoice.amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const n = await createNotification({
           userId,
           type: 'info',
@@ -196,6 +196,52 @@ const generateAutoNotifications = async (userId) => {
       const n = await createNotification({
         userId, type: diff <= 7 ? 'danger' : 'warning',
         message: `Objetivo "${obj.name}" tem prazo em ${diff} dia${diff !== 1 ? 's' : ''}.`,
+      });
+      created.push(n);
+    }
+  }
+
+  // ── 4. Comerciantes recorrentes ainda não marcados como despesa fixa ──
+  // Mesmo título aparecendo em 3+ dos últimos meses, fora de parcelamento e fora de
+  // grupo fixo já existente — provável assinatura/recorrência que passou despercebida.
+  const recurringWindowStart = today.subtract(3, 'month').startOf('month').format('YYYY-MM-DD');
+  const recurringTxs = await Transaction.findAll({
+    where: {
+      userId,
+      type: { [Op.in]: ['expense', 'despesa_cartao'] },
+      fixedGroupId: null,
+      isInstallment: false,
+      date: { [Op.between]: [recurringWindowStart, today.format('YYYY-MM-DD')] },
+    },
+    attributes: ['title', 'amount', 'date'],
+  });
+
+  const merchantMonths = {};
+  recurringTxs.forEach((tx) => {
+    const key = (tx.title || '').trim();
+    if (!key) return;
+    const m = tx.date.slice(0, 7);
+    if (!merchantMonths[key]) merchantMonths[key] = { months: new Set(), amounts: [] };
+    merchantMonths[key].months.add(m);
+    merchantMonths[key].amounts.push(parseFloat(tx.amount || 0));
+  });
+
+  for (const [merchant, d] of Object.entries(merchantMonths)) {
+    if (d.months.size < 3) continue;
+
+    const exists = await Notification.findOne({
+      where: { userId, message: { [Op.like]: `%"${merchant}"%despesa fixa%` } },
+      order: [['createdAt', 'DESC']],
+    });
+    const alreadyThisMonth = exists && dayjs(exists.createdAt).format('YYYY-MM') === monthKey;
+
+    if (!alreadyThisMonth) {
+      const avg = Number((d.amounts.reduce((s, v) => s + v, 0) / d.amounts.length).toFixed(2));
+      const avgFmt = avg.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const n = await createNotification({
+        userId,
+        type: 'info',
+        message: `Você pagou para "${merchant}" em ${d.months.size} dos últimos meses (~R$ ${avgFmt}/mês). Considere marcar como despesa fixa.`,
       });
       created.push(n);
     }

@@ -20,6 +20,7 @@ import ObjectiveDetails from './pages/ObjectiveDetails';
 import Metas from "./pages/MonthlyGoals";
 import FixedExpenses from './pages/FixedExpenses';
 import ContasAPagar from './pages/ContasAPagar';
+import DebtPayoffSimulator from './pages/DebtPayoffSimulator';
 
 import Layout from './components/layout/Layout';
 import { useTrial } from './context/TrialContext';
@@ -84,6 +85,7 @@ const AppRouter = () => {
         <Route path="/fixed-expenses"     element={<FixedExpenses />} />
         <Route path="/goals"              element={<Navigate to="/objectives" />} />
         <Route path="/contas-a-pagar" element={<ContasAPagar />} />
+        <Route path="/simulador-divida" element={<DebtPayoffSimulator />} />
       </Route>
 
       {/* 404 */}

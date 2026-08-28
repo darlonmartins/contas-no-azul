@@ -67,6 +67,7 @@ const createTransaction = async (req, res) => {
       toAccountId,
       cardId,
       isFixedExpense,
+      isAnnuity,
       goalId
     } = req.body;
 
@@ -114,7 +115,10 @@ const createTransaction = async (req, res) => {
         installmentNumber: index + 1,
         totalInstallments,
         installmentGroupId,
-        originalTotalAmount: index === 0 ? parseFloat(amount) : null
+        originalTotalAmount: index === 0 ? parseFloat(amount) : null,
+        // Parcelamento reserva o valor TOTAL de uma vez na compra — todas as parcelas
+        // já nascem "reservadas" pra createInvoiceIfNeeded nunca tentar reservar de novo
+        limitReserved: true,
       }));
 
       const card = await Card.findByPk(cardId);
@@ -160,18 +164,22 @@ if (isFixedExpense) {
             : null,
           toAccountId: translatedType === "transfer" ? toAccountId : null,
           cardId: translatedType === "despesa_cartao" ? cardId : null,
+          isAnnuity: translatedType === "despesa_cartao" ? !!isAnnuity : false,
         });
       }
 
       const result = await Transaction.bulkCreate(fixedExpenses);
       console.log('💾 Salvo:', result.length, 'transações | primeiro fixedGroupId:', result[0]?.fixedGroupId);
 
-      // Para despesa fixa de cartão: desconta apenas UMA parcela do limite
+      // Despesa fixa de cartão: cada ocorrência nasce com limitReserved=false (nenhuma
+      // reserva antecipada de 12 meses de limite). O mês 1 é reservado agora mesmo, pelo
+      // próprio createInvoiceIfNeeded (que já reserva qualquer transação não-reservada do
+      // período); os meses seguintes só reservam quando a fatura deles for criada (no dia
+      // do fechamento, via cron, ou quando outra transação do cartão disparar o cálculo).
+      // Anuidade nunca reserva (isAnnuity=true é ignorado pelo createInvoiceIfNeeded).
       if (translatedType === 'despesa_cartao' && cardId) {
         const card = await Card.findByPk(cardId);
         if (card) {
-          card.availableLimit = Math.max(0, parseFloat(card.availableLimit) - parseFloat(amount));
-          await card.save();
           const faturaMonth = getInvoiceMonth(date, card.fechamento);
           await invoiceController.createInvoiceIfNeeded(cardId, faturaMonth, userId);
         }
@@ -223,18 +231,23 @@ if (isFixedExpense) {
         : null,
       toAccountId: translatedType === "transfer" ? toAccountId : null,
       cardId: translatedType === "despesa_cartao" ? cardId : null,
+      isAnnuity: translatedType === "despesa_cartao" ? !!isAnnuity : false,
+      // Compra avulsa de cartão reserva limite na hora (exceto anuidade)
+      limitReserved: translatedType === "despesa_cartao" ? !isAnnuity : false,
     });
 
     // 🔄 Garante criação da fatura e decrementa limite para despesa avulsa
+    // (anuidade não decrementa — não é uma compra, ver bloco de despesa fixa acima)
     if (translatedType === "despesa_cartao") {
       const card = await Card.findByPk(cardId);
       if (card) {
         const faturaMonth = getInvoiceMonth(date, card.fechamento);
         await invoiceController.createInvoiceIfNeeded(cardId, faturaMonth, userId);
 
-        // Decrementa o availableLimit
-        card.availableLimit = Math.max(0, parseFloat(card.availableLimit) - parseFloat(amount));
-        await card.save();
+        if (!isAnnuity) {
+          card.availableLimit = Math.max(0, parseFloat(card.availableLimit) - parseFloat(amount));
+          await card.save();
+        }
       }
     }
 
@@ -271,6 +284,7 @@ const updateTransaction = async (req, res) => {
       fromAccountId,
       toAccountId,
       cardId,
+      isAnnuity,
       updateAllInstallments,
       updateFixedExpense,
     } = req.body;
@@ -320,7 +334,9 @@ const updateTransaction = async (req, res) => {
         await card.save();
       }
 
-      const criadas = await Transaction.bulkCreate(novasParcelas);
+      const criadas = await Transaction.bulkCreate(
+        novasParcelas.map((p) => ({ ...p, limitReserved: true })),
+      );
       return res.json({ message: "Parcelas atualizadas com sucesso", data: criadas });
     }
 
@@ -347,6 +363,9 @@ const updateTransaction = async (req, res) => {
         fromAccountId: ["income", "expense"].includes(translatedType) ? fromAccountId : translatedType === "transfer" ? fromAccountId : null,
         toAccountId: translatedType === "transfer" ? toAccountId : null,
         cardId: translatedType === "despesa_cartao" ? cardId : null,
+        isAnnuity: translatedType === "despesa_cartao" ? !!isAnnuity : false,
+        // limitReserved fica false (default) — só ativa quando a fatura daquele mês
+        // for criada (ver createInvoiceIfNeeded)
       }));
 
       await Transaction.bulkCreate(fixedExpenses);
@@ -354,17 +373,33 @@ const updateTransaction = async (req, res) => {
     }
 
     // 🔁 Atualização individual
+    // Base: limitReserved (essa transação já reservou limite de fato?), não isAnnuity —
+    // uma ocorrência futura de despesa fixa ainda não "ativada" também não reservou nada,
+    // mesmo sem ser anuidade (ver createInvoiceIfNeeded).
+    let newLimitReserved = !!transaction.limitReserved;
     if (transaction.type === "despesa_cartao") {
       const card = await Card.findByPk(transaction.cardId);
       if (card) {
+        const wasReserved = !!transaction.limitReserved;
+        const willBeAnnuity = !!isAnnuity;
         const valorAntigo = parseFloat(transaction.amount);
         const valorNovo = parseFloat(amount);
-        const diferenca = valorNovo - valorAntigo;
 
-        if (diferenca !== 0) {
-          card.availableLimit -= diferenca;
-          await card.save();
+        if (wasReserved && willBeAnnuity) {
+          // estava reservado e virou anuidade: devolve o que tinha sido reservado
+          card.availableLimit += valorAntigo;
+          newLimitReserved = false;
+        } else if (wasReserved && !willBeAnnuity) {
+          // continua reservado (não é anuidade): ajusta só a diferença de valor
+          const diferenca = valorNovo - valorAntigo;
+          if (diferenca !== 0) card.availableLimit -= diferenca;
         }
+        // !wasReserved: nunca reservou (anuidade, ou despesa fixa futura ainda não
+        // ativada) — nada a fazer agora; se não virar anuidade, reserva sozinha (já com
+        // o valor novo) quando a fatura daquele mês for criada
+
+        card.availableLimit = Math.max(0, card.availableLimit);
+        await card.save();
       }
     } else if (["income", "expense"].includes(transaction.type)) {
       await updateAccountBalance(transaction.fromAccountId, transaction.amount, transaction.type, true);
@@ -384,6 +419,8 @@ const updateTransaction = async (req, res) => {
       fromAccountId: ["income", "expense", "transfer", "despesa_cartao"].includes(translatedType) ? fromAccountId : null,
       toAccountId: translatedType === "transfer" ? toAccountId : null,
       cardId: translatedType === "despesa_cartao" ? cardId : null,
+      isAnnuity: translatedType === "despesa_cartao" ? !!isAnnuity : false,
+      limitReserved: translatedType === "despesa_cartao" ? newLimitReserved : false,
     });
 
     if (["income", "expense", "despesa_cartao"].includes(translatedType)) {
@@ -443,12 +480,19 @@ const deleteTransaction = async (req, res) => {
           console.log(`🧾 Excluindo transação avulsa do cartão ${card.name}`);
         }
 
-        const antes = card.availableLimit;
-        card.availableLimit += valorEstorno;
-        await card.save();
+        // Só estorna se essa transação de fato reservou limite (limitReserved) — cobre
+        // anuidade (nunca reserva) E ocorrências futuras de despesa fixa que ainda não
+        // "ativaram" (a fatura delas nunca foi criada, ver createInvoiceIfNeeded).
+        if (!transaction.limitReserved) {
+          console.log(`🧾 Excluindo transação sem estorno de limite, nunca foi reservada (${card.name})`);
+        } else {
+          const antes = card.availableLimit;
+          card.availableLimit += valorEstorno;
+          await card.save();
 
-        console.log(`↩️ Estornando R$${valorEstorno.toFixed(2)} ao limite de ${card.name}`);
-        console.log(`💳 Limite antes: ${antes} | depois: ${card.availableLimit}`);
+          console.log(`↩️ Estornando R$${valorEstorno.toFixed(2)} ao limite de ${card.name}`);
+          console.log(`💳 Limite antes: ${antes} | depois: ${card.availableLimit}`);
+        }
       }
     } else {
       // Estorno para contas

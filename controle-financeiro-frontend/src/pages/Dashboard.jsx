@@ -15,7 +15,7 @@ import {
   ChevronDown, Store,
 } from 'lucide-react';
 
-const fmt = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+const fmt = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtShort = (v) => {
   const n = Number(v || 0);
   if (n >= 1000) return `R$ ${(n / 1000).toFixed(1)}k`;
@@ -28,32 +28,37 @@ const HEATMAP_STEPS = ['#f1f5f9', '#cde2fb', '#6da7ec', '#2a78d6', '#184f95'];
 // (dois contextos sequenciais na mesma tela usam hues distintas, cada um seu próprio "1 hue ramp")
 const MERCHANT_BAR_COLOR = '#eb6834';
 
-const StatCard = ({ label, value, sub, icon: Icon, iconBg, iconColor, trend, trendLabel }) => (
-  <div style={{
-    background: '#fff', border: '1px solid #f1f5f9', borderRadius: 16,
-    padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 12,
-    boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-  }}>
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-      <span style={{ fontSize: 13, fontWeight: 500, color: '#64748b' }}>{label}</span>
-      <div style={{ width: 36, height: 36, borderRadius: 10, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Icon size={18} color={iconColor} />
+// goodDirection: 'up' quando subir é bom (ex: Ganhos), 'down' quando subir é ruim (ex: Despesas)
+const StatCard = ({ label, value, sub, icon: Icon, iconBg, iconColor, trend, trendLabel, goodDirection = 'up' }) => {
+  const isGood = trend == null ? null : (goodDirection === 'up' ? trend >= 0 : trend <= 0);
+  const trendColor = isGood === null ? '#94a3b8' : (isGood ? '#16a34a' : '#dc2626');
+  return (
+    <div style={{
+      background: '#fff', border: '1px solid #f1f5f9', borderRadius: 16,
+      padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 12,
+      boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <span style={{ fontSize: 13, fontWeight: 500, color: '#64748b' }}>{label}</span>
+        <div style={{ width: 36, height: 36, borderRadius: 10, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon size={18} color={iconColor} />
+        </div>
       </div>
+      <div>
+        <div style={{ fontSize: 26, fontWeight: 600, color: '#0f172a', letterSpacing: '-0.5px', lineHeight: 1 }}>
+          R$ {fmt(value)}
+        </div>
+        {sub && <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>{sub}</div>}
+      </div>
+      {trendLabel && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: trendColor }}>
+          {trend >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
+          {trendLabel}
+        </div>
+      )}
     </div>
-    <div>
-      <div style={{ fontSize: 26, fontWeight: 600, color: '#0f172a', letterSpacing: '-0.5px', lineHeight: 1 }}>
-        R$ {fmt(value)}
-      </div>
-      {sub && <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>{sub}</div>}
-    </div>
-    {trendLabel && (
-      <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: trend >= 0 ? '#16a34a' : '#dc2626' }}>
-        {trend >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
-        {trendLabel}
-      </div>
-    )}
-  </div>
-);
+  );
+};
 
 const SectionTitle = ({ children }) => (
   <h3 style={{ fontSize: 15, fontWeight: 600, color: '#0f172a', letterSpacing: '-0.2px', margin: '0 0 16px' }}>
@@ -185,8 +190,15 @@ const Dashboard = () => {
     summary = {}, chart = [], topCategories = [], goals = [],
     accounts = [], cards = [], monthlyGoals = [],
     cardSummaryChart = [], incomeExpenseTrend = [], monthlyBalanceTrend = [],
-    alerts = [], topMerchants = [], dailySpending = [],
+    alerts = [], topMerchants = [], dailySpending = [], deltas = {},
   } = data;
+
+  const trendLabelFor = (key) => {
+    const d = deltas[key];
+    if (d === null || d === undefined) return null;
+    const prevMonthShort = dayjs(monthFilter + '-01').subtract(1, 'month').format('MMM').replace('.', '');
+    return `${d >= 0 ? '+' : ''}${d}% vs ${prevMonthShort}`;
+  };
 
   const metaFromMonthlyGoals = monthlyGoals.reduce((acc, g) => acc + (g?.amount || 0), 0);
   const usedFromMonthlyGoals = monthlyGoals.reduce((acc, g) => acc + (g?.usedAmount || 0), 0);
@@ -272,9 +284,9 @@ const Dashboard = () => {
 
         {/* ── Cards de resumo ── */}
         <div className="dash-grid-4">
-          <StatCard label="Ganhos" value={summary.income} icon={TrendingUp} iconBg="#f0fdf4" iconColor="#16a34a" />
-          <StatCard label="Despesas" value={summary.expense} icon={TrendingDown} iconBg="#fef2f2" iconColor="#dc2626" />
-          <StatCard label="Cartão" value={summary.despesa_cartao} icon={CreditCard} iconBg="#f5f3ff" iconColor="#8b5cf6" />
+          <StatCard label="Ganhos" value={summary.income} icon={TrendingUp} iconBg="#f0fdf4" iconColor="#16a34a" trend={deltas.income} trendLabel={trendLabelFor('income')} goodDirection="up" />
+          <StatCard label="Despesas" value={summary.expense} icon={TrendingDown} iconBg="#fef2f2" iconColor="#dc2626" trend={deltas.expense} trendLabel={trendLabelFor('expense')} goodDirection="down" />
+          <StatCard label="Cartão" value={summary.despesa_cartao} icon={CreditCard} iconBg="#f5f3ff" iconColor="#8b5cf6" trend={deltas.despesa_cartao} trendLabel={trendLabelFor('despesa_cartao')} goodDirection="down" />
           <StatCard label="Transferências" value={summary.transfer} icon={Repeat2} iconBg="#eff6ff" iconColor="#3b82f6" />
         </div>
 

@@ -16,6 +16,7 @@ import {
   X,
   Repeat2,
   ClipboardList,
+  Calculator,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
 
@@ -36,7 +37,8 @@ const sections = [
       { path: "/goals",       label: "Objetivos",   icon: Flag },
       { path: "/metas",       label: "Metas",       icon: DollarSign },
       { path: "/categories",  label: "Categorias",  icon: FolderKanban },
-      { path: '/fixed-expenses', label: 'Despesas Fixas', icon: Repeat2 }
+      { path: '/fixed-expenses', label: 'Despesas Fixas', icon: Repeat2 },
+      { path: '/simulador-divida', label: 'Simulador de Dívida', icon: Calculator },
     ],
   },
   {

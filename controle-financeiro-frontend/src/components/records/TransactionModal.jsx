@@ -43,6 +43,7 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
   const [showConfirmUpdate, setShowConfirmUpdate]     = useState(false);
   const [pendingPayload, setPendingPayload]           = useState(null);
   const [isFixedExpense, setIsFixedExpense]           = useState(false);
+  const [isAnnuity, setIsAnnuity]                     = useState(false);
   const [showConfirmFixedExpense, setShowConfirmFixedExpense] = useState(false);
   const [originalTotalAmount, setOriginalTotalAmount] = useState(null);
   const [isSubmitting, setIsSubmitting]               = useState(false);
@@ -88,6 +89,7 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
       setFromAccountId(transaction.fromAccountId || "");
       setToAccountId(transaction.toAccountId || "");
       setCardId(transaction.cardId || "");
+      setIsAnnuity(transaction.isAnnuity || false);
     }
   }, [transaction]);
 
@@ -154,6 +156,7 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
         ? parseInt(fromAccountId) : null,
       toAccountId: convertedType === "transferencia" ? parseInt(toAccountId) : null,
       cardId: convertedType === "despesa_cartao" ? parseInt(cardId) : null,
+      isAnnuity: convertedType === "despesa_cartao" ? isAnnuity : false,
       ...(isEditing && showConfirmUpdate ? { updateAllInstallments: true } : {}),
       ...(isEditing && showConfirmFixedExpense ? { updateFixedExpense: true } : {}),
       ...(!isEditing && isFixedExpense ? { isFixedExpense: true } : {}),
@@ -384,6 +387,10 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
                     <label className="tm-check-wrap">
                       <input type="checkbox" checked={isFixedExpense} onChange={e => setIsFixedExpense(e.target.checked)} />
                       Despesa fixa (repetir por 12 meses)
+                    </label>
+                    <label className="tm-check-wrap" title="Anuidade não conta no limite disponível do cartão — diferente de uma despesa fixa normal (ex: academia), que reserva e devolve limite como uma compra">
+                      <input type="checkbox" checked={isAnnuity} onChange={e => setIsAnnuity(e.target.checked)} />
+                      É a anuidade do cartão (não conta no limite)
                     </label>
                   </>
                 ) : (

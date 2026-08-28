@@ -2,6 +2,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const { Op } = require('sequelize');
+const dayjs = require('dayjs');
 
 const {
   Invoice,
@@ -47,6 +48,25 @@ async function calcularTotalFatura(card, month, userId) {
       cardId: card.id,
       userId,
       type: 'despesa_cartao',
+      date: { [Op.between]: [startDate, endDate] },
+    },
+  });
+  const total = transacoes.reduce((sum, t) => sum + Number(t.amount || 0), 0);
+  return Number(total.toFixed(2));
+}
+
+// Parte da fatura que realmente reservou limite disponível (limitReserved=true) — exclui
+// anuidade (nunca reserva) e ocorrências futuras de despesa fixa que ainda não "ativaram"
+// (ver createInvoiceIfNeeded). Usado por markAsPaid/unpayInvoice pra não devolver/descontar
+// limite que nunca foi de fato reservado.
+async function calcularValorReservadoFatura(card, month, userId) {
+  const [startDate, endDate] = getCardBillingPeriod(month, card.fechamento);
+  const transacoes = await Transaction.findAll({
+    where: {
+      cardId: card.id,
+      userId,
+      type: 'despesa_cartao',
+      limitReserved: true,
       date: { [Op.between]: [startDate, endDate] },
     },
   });
@@ -119,6 +139,23 @@ console.log('🧾 [createInvoiceIfNeeded] TOTAL', Number(amount).toFixed(2));
 
   console.log('🧾 [createInvoiceIfNeeded] TOTAL', amount);
 
+  // Reserva limite disponível pras transações desse período que ainda não reservaram —
+  // cobre despesas fixas (ex: academia) cujas ocorrências futuras só "ativam" quando a
+  // fatura daquele mês é criada/atualizada (evita travar 12 meses de limite de uma vez).
+  // Compras normais/parceladas já chegam com limitReserved=true (reservado na criação),
+  // então nunca caem aqui de novo. Anuidade nunca entra nessa soma.
+  const naoReservadas = transactions.filter((t) => !t.limitReserved && !t.isAnnuity);
+  if (naoReservadas.length > 0) {
+    const totalAReservar = naoReservadas.reduce((sum, t) => sum + Number(t.amount || 0), 0);
+    card.availableLimit = Math.max(0, parseFloat(card.availableLimit) - totalAReservar);
+    await card.save();
+    await Transaction.update(
+      { limitReserved: true },
+      { where: { id: { [Op.in]: naoReservadas.map((t) => t.id) } } },
+    );
+    console.log(`💳 [createInvoiceIfNeeded] Reservado R$${totalAReservar.toFixed(2)} de limite (${naoReservadas.length} transação(ões))`);
+  }
+
   if (!existing) {
     const newInvoice = await Invoice.create({ cardId, month, userId, amount });
     console.log(`🧾 Fatura criada automaticamente para ${month}`);
@@ -136,6 +173,51 @@ console.log('🧾 [createInvoiceIfNeeded] TOTAL', Number(amount).toFixed(2));
  * Controller
  * ========================= */
 const invoiceController = {
+  // 💳 Dívida real por cartão: soma das faturas JÁ VENCIDAS e ainda não pagas.
+  // Diferente de "limite usado" (limit - availableLimit), que também inclui parcelas
+  // futuras já agendadas (ainda não vencidas) — essas não são "dívida" no sentido de
+  // algo que dá pra quitar mais rápido pagando extra, são compromissos já contratados.
+  getUnpaidSummary: async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const cards = await Card.findAll({ where: { userId } });
+      const cardById = {};
+      cards.forEach((c) => { cardById[c.id] = c; });
+
+      const todayKey = dayjs().format('YYYY-MM');
+      const todayDay = dayjs().date();
+
+      const invoices = await Invoice.findAll({ where: { userId, paid: false } });
+
+      const byCard = {};
+      invoices.forEach((inv) => {
+        const card = cardById[inv.cardId];
+        if (!card) return;
+
+        // Só conta como dívida se a data de vencimento daquela fatura já passou —
+        // a fatura do mês corrente, ainda não vencida, não é "dívida em atraso"
+        const isPastDue = inv.month < todayKey || (inv.month === todayKey && todayDay > (card.dueDate || 0));
+        if (!isPastDue) return;
+
+        if (!byCard[inv.cardId]) {
+          byCard[inv.cardId] = { cardId: inv.cardId, cardName: card.name, unpaidAmount: 0, months: [] };
+        }
+        byCard[inv.cardId].unpaidAmount += parseFloat(inv.amount || 0);
+        byCard[inv.cardId].months.push(inv.month);
+      });
+
+      const result = Object.values(byCard)
+        .map((c) => ({ ...c, unpaidAmount: Number(c.unpaidAmount.toFixed(2)), months: c.months.sort() }))
+        .filter((c) => c.unpaidAmount > 0)
+        .sort((a, b) => b.unpaidAmount - a.unpaidAmount);
+
+      res.json(result);
+    } catch (error) {
+      console.error('❌ Erro ao buscar faturas em aberto:', error);
+      res.status(500).json({ message: 'Erro ao buscar faturas em aberto.' });
+    }
+  },
+
   markAsPaid: async (req, res) => {
     try {
       const { id } = req.params;
@@ -158,8 +240,12 @@ const invoiceController = {
       invoice.amount = valorPago;
       await invoice.save();
 
+      // Só devolve ao limite a parte da fatura que de fato reservou limite (exclui
+      // despesas fixas de cartão, tipo anuidade) — nunca mais do que o valor pago
+      const valorReservado = await calcularValorReservadoFatura(card, invoice.month, userId);
+      const valorARestituir = Math.min(valorPago, valorReservado);
       const novoDisponivel = Math.min(
-        parseFloat(card.availableLimit ?? 0) + valorPago,
+        parseFloat(card.availableLimit ?? 0) + valorARestituir,
         parseFloat(card.limit ?? 0)
       );
       card.availableLimit = novoDisponivel;
@@ -194,7 +280,9 @@ const invoiceController = {
       const total = await calcularTotalFatura(card, invoice.month, userId);
 
       if (invoice.paid) {
-        const novoDisponivel = Math.max(parseFloat(card.availableLimit ?? 0) - total, 0);
+        // Desfaz só o que o pagamento devolveu de fato (parte reservada, exclui fixas)
+        const valorReservado = await calcularValorReservadoFatura(card, invoice.month, userId);
+        const novoDisponivel = Math.max(parseFloat(card.availableLimit ?? 0) - valorReservado, 0);
         card.availableLimit = novoDisponivel;
         await card.save();
 
