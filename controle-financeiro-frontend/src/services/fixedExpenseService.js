@@ -7,3 +7,6 @@ export const cancelFutureFixed = (fixedGroupId) =>
 
 export const deleteAllFixed = (fixedGroupId) =>
   api.delete(`/fixed-expenses/${fixedGroupId}/all`);
+
+export const updateFixed = (fixedGroupId, data) =>
+  api.put(`/fixed-expenses/${fixedGroupId}`, data);

@@ -206,6 +206,15 @@ const billController = {
       if (month) where.month = month;
 
       const bills = await Bill.findAll({ where, order: [['dueDay', 'ASC'], ['name', 'ASC']] });
+
+      // Contas vindas de despesa fixa sem categoria (importadas antes de levar a categoria):
+      // herdam a categoria da ocorrência do mês, para o pagamento já abrir com ela.
+      for (const bill of bills) {
+        if (bill.categoryId || bill.paid || !bill.fixedGroupId) continue;
+        const tx = await findFixedOccurrence(bill, userId);
+        if (tx?.categoryId) await bill.update({ categoryId: tx.categoryId });
+      }
+
       res.json(bills);
     } catch (err) {
       console.error(err);
@@ -217,7 +226,7 @@ const billController = {
   async create(req, res) {
     try {
       const userId = req.user.id;
-      const { name, amount, dueDay, month, category, paid, notes, cardId, fixedGroupId } = req.body;
+      const { name, amount, dueDay, month, category, paid, notes, cardId, fixedGroupId, categoryId } = req.body;
 
       if (!name || !month || !dueDay) {
         return res.status(400).json({ error: 'name, month e dueDay são obrigatórios.' });
@@ -234,6 +243,7 @@ const billController = {
         notes: notes || '',
         cardId: cardId || null,
         fixedGroupId: fixedGroupId || null,
+        categoryId: categoryId || null,
       });
 
       res.status(201).json(bill);
@@ -364,5 +374,11 @@ const billController = {
     }
   },
 };
+
+// Conta paga com saída de carteira ligada a esta transação (ocorrência de despesa fixa paga).
+// Ocorrências de despesa fixa só mexem no saldo quando têm uma dessas.
+billController.findPaidBillForTx = (tx) =>
+  Bill.findOne({ where: { userId: tx.userId, transactionId: tx.id, paid: true, accountId: { [Op.ne]: null } } });
+billController.unpayBillCore = unpayBill;
 
 module.exports = billController;

@@ -297,7 +297,8 @@ const ContasAPagar = () => {
             dueDay,
             category: 'outros',
             fixedGroupId: g.fixedGroupId,
-            notes: `Despesa fixa${g.totalInstallments > 1 ? ` (${g.paidInstallments + 1}/${g.totalInstallments})` : ''}`,
+            categoryId: g.category?.id || null,
+            notes: `Despesa fixa${g.totalInstallments > 1 ? ` (${g.totalInstallments - g.remainingInstallments + 1}/${g.totalInstallments})` : ''}`,
           };
         });
 
@@ -340,10 +341,10 @@ const ContasAPagar = () => {
     try {
       await Promise.all([
         ...toImport.map(item =>
-          createBill({ name: item.name, amount: item.amount, dueDay: item.dueDay, month, category: item.category, notes: item.notes, paid: !!item.paid, cardId: item.cardId || null, fixedGroupId: item.fixedGroupId || null })
+          createBill({ name: item.name, amount: item.amount, dueDay: item.dueDay, month, category: item.category, notes: item.notes, paid: !!item.paid, cardId: item.cardId || null, fixedGroupId: item.fixedGroupId || null, categoryId: item.categoryId || null })
         ),
         ...toUpdate.map(item =>
-          updateBill(item.existingId, { amount: item.amount, dueDay: item.dueDay, notes: item.notes, ...(item.cardId ? { cardId: item.cardId } : {}), ...(item.fixedGroupId ? { fixedGroupId: item.fixedGroupId } : {}) })
+          updateBill(item.existingId, { amount: item.amount, dueDay: item.dueDay, notes: item.notes, ...(item.cardId ? { cardId: item.cardId } : {}), ...(item.fixedGroupId ? { fixedGroupId: item.fixedGroupId } : {}), ...(item.categoryId ? { categoryId: item.categoryId } : {}) })
         ),
       ]);
       const total = toImport.length + toUpdate.length;

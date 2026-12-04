@@ -8,7 +8,8 @@ const parseInstallments = require("../utils/parseInstallments");
 const { v4: uuidv4 } = require('uuid');
 const dayjs = require('dayjs');
 const getInvoiceMonth = require("../utils/getInvoiceMonth");
-const invoiceController = require("./invoiceController"); // se ainda não estiver importado
+const invoiceController = require("./invoiceController");
+const billController = require("./billController"); // se ainda não estiver importado
 
 
 
@@ -444,6 +445,10 @@ const updateTransaction = async (req, res) => {
     // uma ocorrência futura de despesa fixa ainda não "ativada" também não reservou nada,
     // mesmo sem ser anuidade (ver createInvoiceIfNeeded).
     let newLimitReserved = !!transaction.limitReserved;
+    // Ocorrência de despesa fixa ainda não paga nunca mexeu no saldo: editar não estorna nem debita.
+    const isFixedOcc = !!transaction.fixedGroupId && ["income", "expense"].includes(transaction.type);
+    const fixedPaidBill = isFixedOcc ? await billController.findPaidBillForTx(transaction) : null;
+    const skipBalance = isFixedOcc && !fixedPaidBill;
     if (transaction.type === "despesa_cartao") {
       const card = await Card.findByPk(transaction.cardId);
       if (card) {
@@ -469,7 +474,7 @@ const updateTransaction = async (req, res) => {
         await card.save();
       }
     } else if (["income", "expense"].includes(transaction.type)) {
-      await updateAccountBalance(transaction.fromAccountId, transaction.amount, transaction.type, true);
+      if (!skipBalance) await updateAccountBalance(transaction.fromAccountId, transaction.amount, transaction.type, true);
     } else if (transaction.type === "transfer") {
       await updateTransferBalance(transaction.fromAccountId, transaction.toAccountId, transaction.amount, true);
     }
@@ -490,10 +495,17 @@ const updateTransaction = async (req, res) => {
       limitReserved: translatedType === "despesa_cartao" ? newLimitReserved : false,
     });
 
-    if (["income", "expense", "despesa_cartao"].includes(translatedType)) {
+    if (skipBalance) {
+      // não paga: só os dados mudam
+    } else if (["income", "expense", "despesa_cartao"].includes(translatedType)) {
       await updateAccountBalance(fromAccountId, amount, translatedType);
     } else if (translatedType === "transfer") {
       await updateTransferBalance(fromAccountId, toAccountId, amount);
+    }
+
+    // paga em Contas a Pagar: mantém a conta paga em sincronia com o novo valor/carteira
+    if (fixedPaidBill) {
+      await fixedPaidBill.update({ paidAmount: amount, accountId: fromAccountId || null });
     }
 
     res.json(transaction);
@@ -563,7 +575,12 @@ const deleteTransaction = async (req, res) => {
       }
     } else {
       // Estorno para contas
-      if (["income", "expense"].includes(transaction.type)) {
+      // Ocorrência de despesa fixa só tirou dinheiro da conta se foi paga em Contas a Pagar:
+      // nesse caso desfaz o pagamento (estorna e reabre a conta); se não foi paga, não há o que estornar.
+      if (transaction.fixedGroupId && ["income", "expense"].includes(transaction.type)) {
+        const bill = await billController.findPaidBillForTx(transaction);
+        if (bill) await billController.unpayBillCore(bill, transaction.userId);
+      } else if (["income", "expense"].includes(transaction.type)) {
         await updateAccountBalance(transaction.fromAccountId, transaction.amount, transaction.type, true);
       } else if (transaction.type === "transfer") {
         await updateTransferBalance(transaction.fromAccountId, transaction.toAccountId, transaction.amount, true);
