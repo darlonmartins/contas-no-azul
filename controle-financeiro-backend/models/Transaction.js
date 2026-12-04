@@ -90,6 +90,13 @@ module.exports = (sequelize) => {
       allowNull: true,
     },
 
+    // Conferida pelo usuário contra a fatura física (conciliação manual)
+    reconciled: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+
         importHash: {
       type: DataTypes.STRING(32),
       allowNull: true,

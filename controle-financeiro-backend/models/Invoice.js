@@ -38,6 +38,11 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.DATE,
       allowNull: true,
     },
+    accountId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      comment: 'Carteira de onde saiu o pagamento (estornada ao desfazer)',
+    },
   }, {
     tableName: 'invoices',
     timestamps: true,

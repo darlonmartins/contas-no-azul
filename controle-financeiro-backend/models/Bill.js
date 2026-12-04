@@ -40,6 +40,42 @@ module.exports = (sequelize) => {
       type: DataTypes.INTEGER,
       allowNull: false,
     },
+    // ── Pagamento ──
+    accountId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      comment: 'Carteira de onde saiu o pagamento (null = só marcada como paga)',
+    },
+    paymentDate: {
+      type: DataTypes.DATEONLY,
+      allowNull: true,
+    },
+    paidAmount: {
+      type: DataTypes.DECIMAL(10, 2),
+      allowNull: true,
+    },
+    // ── Vínculos ──
+    cardId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      comment: 'Cartão cuja fatura esta conta representa (category = cartao)',
+    },
+    fixedGroupId: {
+      type: DataTypes.STRING(36),
+      allowNull: true,
+      comment: 'Grupo da despesa fixa de origem (importada)',
+    },
+    transactionId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      comment: 'Transação (Registros) que representa o pagamento',
+    },
+    createdTransaction: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+      comment: 'true = a transação foi criada pelo pagamento (é removida ao desfazer)',
+    },
   }, {
     tableName: 'Bills',
     indexes: [

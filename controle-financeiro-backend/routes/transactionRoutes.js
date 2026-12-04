@@ -11,6 +11,7 @@ const {
   getTransactionsByCardAndMonth,
   getForecastByCard,
   getMonthlyForecastByCard,
+  setReconciled,
 } = require('../controllers/transactionController');
 
 // Autenticação já aplicada globalmente em index.js para /api/transactions
@@ -24,6 +25,7 @@ router.get('/summary',                        getTransactionSummary);
 router.get('/by-card/:cardId',                getTransactionsByCardAndMonth);
 router.get('/card/:cardId/forecast',          getForecastByCard);
 router.get('/card/:cardId/forecast-monthly',  getMonthlyForecastByCard);
+router.patch('/reconcile',                     setReconciled);
 router.put('/:id',                            updateTransaction);
 router.delete('/:id',                         deleteTransaction);
 

@@ -161,10 +161,101 @@ console.log('🧾 [createInvoiceIfNeeded] TOTAL', Number(amount).toFixed(2));
     console.log(`🧾 Fatura criada automaticamente para ${month}`);
     return newInvoice;
   } else {
+    // Fatura paga: amount guarda o valor efetivamente pago (usado no estorno ao desfazer)
+    if (existing.paid) return existing;
     existing.amount = amount;
     await existing.save();
     console.log(`🔄 Fatura existente atualizada para ${month}`);
     return existing;
+  }
+}
+
+
+/**
+ * Paga uma fatura: marca como paga, devolve ao limite a parte reservada e (opcional) debita
+ * a carteira usada. Compartilhado entre a tela de Cartões e a de Contas a Pagar.
+ * Retorna { error } em caso de validação, ou { valorPago }.
+ */
+async function payInvoiceCore({ invoice, card, amount, paymentDate, accountId, userId }) {
+  const valorPago = parseFloat(amount);
+  if (isNaN(valorPago) || valorPago <= 0) return { error: 'Valor inválido.' };
+
+  let account = null;
+  if (accountId) {
+    account = await Account.findOne({ where: { id: accountId, userId } });
+    if (!account) return { error: 'Carteira não encontrada.' };
+    if (parseFloat(account.saldoAtual || 0) < valorPago) {
+      return { error: `Saldo insuficiente em ${account.name}.` };
+    }
+  }
+
+  invoice.paid = true;
+  invoice.paymentDate = paymentDate || new Date();
+  invoice.amount = valorPago;
+  invoice.accountId = account ? account.id : null;
+  await invoice.save();
+
+  // Só devolve ao limite a parte da fatura que de fato reservou limite (exclui
+  // despesas fixas de cartão, tipo anuidade) — nunca mais do que o valor pago
+  const valorReservado = await calcularValorReservadoFatura(card, invoice.month, userId);
+  const valorARestituir = Math.min(valorPago, valorReservado);
+  card.availableLimit = Math.min(
+    parseFloat(card.availableLimit ?? 0) + valorARestituir,
+    parseFloat(card.limit ?? 0)
+  );
+  await card.save();
+
+  if (account) {
+    account.saldoAtual = parseFloat(account.saldoAtual || 0) - valorPago;
+    await account.save();
+  }
+
+  return { valorPago };
+}
+
+/** Desfaz o pagamento de uma fatura: limite volta a ficar reservado e o valor volta à carteira usada. */
+async function unpayInvoiceCore({ invoice, card, userId }) {
+  if (!invoice.paid) return;
+
+  if (invoice.accountId) {
+    const account = await Account.findOne({ where: { id: invoice.accountId, userId } });
+    if (account) {
+      account.saldoAtual = parseFloat(account.saldoAtual || 0) + parseFloat(invoice.amount || 0);
+      await account.save();
+    }
+  }
+
+  const total = await calcularTotalFatura(card, invoice.month, userId);
+
+  // Desfaz só o que o pagamento devolveu de fato (parte reservada, exclui fixas)
+  const valorReservado = await calcularValorReservadoFatura(card, invoice.month, userId);
+  card.availableLimit = Math.max(parseFloat(card.availableLimit ?? 0) - valorReservado, 0);
+  await card.save();
+
+  invoice.paid = false;
+  invoice.paymentDate = null;
+  invoice.accountId = null;
+  invoice.amount = total;
+  await invoice.save();
+}
+
+/**
+ * Contas a Pagar de cartão que representam a fatura (card, month): vinculadas por cardId,
+ * ou — contas antigas, importadas antes do vínculo — category 'cartao' com o nome do cartão.
+ */
+async function findBillsForInvoice(card, month, userId) {
+  const { Bill } = require('../models');
+  const bills = await Bill.findAll({ where: { userId, month, category: 'cartao' } });
+  const nome = String(card.name || '').trim().toLowerCase();
+  return bills.filter((b) =>
+    b.cardId ? b.cardId === card.id : String(b.name || '').trim().toLowerCase() === nome
+  );
+}
+
+async function syncBillsWithInvoice(card, month, userId, fields) {
+  const bills = await findBillsForInvoice(card, month, userId);
+  for (const bill of bills) {
+    await bill.update({ ...fields, cardId: card.id });
   }
 }
 
@@ -230,34 +321,16 @@ const invoiceController = {
       const card = await Card.findOne({ where: { id: invoice.cardId, userId } });
       if (!card) return res.status(404).json({ message: 'Cartão não encontrado.' });
 
-      const valorPago = parseFloat(amount);
-      if (isNaN(valorPago) || valorPago <= 0) {
-        return res.status(400).json({ message: 'Valor inválido.' });
-      }
+      const result = await payInvoiceCore({ invoice, card, amount, paymentDate, accountId, userId });
+      if (result.error) return res.status(400).json({ message: result.error });
 
-      invoice.paid = true;
-      invoice.paymentDate = paymentDate || new Date();
-      invoice.amount = valorPago;
-      await invoice.save();
-
-      // Só devolve ao limite a parte da fatura que de fato reservou limite (exclui
-      // despesas fixas de cartão, tipo anuidade) — nunca mais do que o valor pago
-      const valorReservado = await calcularValorReservadoFatura(card, invoice.month, userId);
-      const valorARestituir = Math.min(valorPago, valorReservado);
-      const novoDisponivel = Math.min(
-        parseFloat(card.availableLimit ?? 0) + valorARestituir,
-        parseFloat(card.limit ?? 0)
-      );
-      card.availableLimit = novoDisponivel;
-      await card.save();
-
-      if (accountId) {
-        const account = await Account.findByPk(accountId);
-        if (account) {
-          account.saldoAtual = parseFloat(account.saldoAtual || 0) - valorPago;
-          await account.save();
-        }
-      }
+      // Mantém Contas a Pagar em sincronia com o pagamento feito pela tela de Cartões
+      await syncBillsWithInvoice(card, invoice.month, userId, {
+        paid: true,
+        paymentDate: invoice.paymentDate,
+        paidAmount: result.valorPago,
+        accountId: accountId || null,
+      });
 
       return res.json({ message: 'Fatura paga com sucesso.', invoice, card });
     } catch (error) {
@@ -277,20 +350,10 @@ const invoiceController = {
       const card = await Card.findOne({ where: { id: invoice.cardId, userId } });
       if (!card) return res.status(404).json({ message: 'Cartão não encontrado.' });
 
-      const total = await calcularTotalFatura(card, invoice.month, userId);
-
-      if (invoice.paid) {
-        // Desfaz só o que o pagamento devolveu de fato (parte reservada, exclui fixas)
-        const valorReservado = await calcularValorReservadoFatura(card, invoice.month, userId);
-        const novoDisponivel = Math.max(parseFloat(card.availableLimit ?? 0) - valorReservado, 0);
-        card.availableLimit = novoDisponivel;
-        await card.save();
-
-        invoice.paid = false;
-        invoice.paymentDate = null;
-        invoice.amount = total;
-        await invoice.save();
-      }
+      await unpayInvoiceCore({ invoice, card, userId });
+      await syncBillsWithInvoice(card, invoice.month, userId, {
+        paid: false, paymentDate: null, paidAmount: null, accountId: null,
+      });
 
       return res.json({ message: 'Fatura desmarcada como paga com sucesso.', invoice, card });
     } catch (err) {
@@ -807,6 +870,8 @@ importInvoice: async (req, res) => {
 
 
   createInvoiceIfNeeded,
+  payInvoiceCore,
+  unpayInvoiceCore,
 };
 
 module.exports = invoiceController;

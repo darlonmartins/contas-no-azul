@@ -1,13 +1,13 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  getBills, createBill, updateBill, togglePaid, deleteBill, copyMonth,
+  getBills, createBill, updateBill, payBill, unpayBill, deleteBill, copyMonth,
 } from '../services/billService';
 import api from '../services/api';
 import { toast } from 'react-toastify';
 import {
   PlusCircle, ChevronLeft, ChevronRight, Check, Trash2, Pencil,
   CreditCard, Home, Zap, Droplets, Wifi, Phone, Key, TrendingDown,
-  Repeat, Tag, Copy, X, Circle, Download,
+  Repeat, Tag, Copy, X, Circle, Download, Wallet, Undo2,
 } from 'lucide-react';
 
 /* ─── helpers ─────────────────────────────────────────────────────── */
@@ -39,6 +39,17 @@ const CATEGORIES = [
 
 const getCat = (value) => CATEGORIES.find((c) => c.value === value) || CATEGORIES[CATEGORIES.length - 1];
 
+const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const fmtDate = (iso) => {
+  if (!iso) return '';
+  const [y, m, d] = String(iso).slice(0, 10).split('-');
+  return `${d}/${m}/${y}`;
+};
+
 const EMPTY_FORM = { name: '', amount: '', dueDay: '', category: 'outros', notes: '' };
 
 /* ═══════════════════════════════════════════════════════════════════ */
@@ -56,6 +67,13 @@ const ContasAPagar = () => {
   const [confirmDel, setConfirmDel] = useState(null);
   const [showCopy, setShowCopy]     = useState(false);
   const [filterCat, setFilterCat]   = useState('all');
+
+  // Pagamento
+  const [accounts, setAccounts]     = useState([]);
+  const [payTarget, setPayTarget]   = useState(null);   // conta sendo paga
+  const [payForm, setPayForm]       = useState({ amount: '', paymentDate: '', accountId: '' });
+  const [paying, setPaying]         = useState(false);
+  const [unpayTarget, setUnpayTarget] = useState(null); // conta paga sendo desfeita
 
   // Import modal
   const [showImport, setShowImport]       = useState(false);
@@ -79,16 +97,75 @@ const ContasAPagar = () => {
 
   useEffect(() => { fetchBills(); }, [fetchBills]);
 
+  const fetchAccounts = useCallback(async () => {
+    try {
+      const res = await api.get('/accounts');
+      setAccounts(res.data || []);
+    } catch { /* sem carteiras: só marcar como paga continua funcionando */ }
+  }, []);
+
+  useEffect(() => { fetchAccounts(); }, [fetchAccounts]);
+
+  const accountName = (id) => accounts.find((a) => a.id === id)?.name;
+
   /* nav */
   const prevMonth = () => setMonthDate(new Date(monthDate.getFullYear(), monthDate.getMonth() - 1, 1));
   const nextMonth = () => setMonthDate(new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1));
 
-  /* toggle paid */
-  const handleToggle = async (bill) => {
+  /* pagar / marcar como paga / desfazer */
+  const handleToggle = (bill) => {
+    if (bill.paid) setUnpayTarget(bill);
+    else openPay(bill);
+  };
+
+  const openPay = (bill) => {
+    const main = accounts.find((a) => a.isMain);
+    setPayForm({
+      amount: parseFloat(bill.amount || 0).toFixed(2),
+      paymentDate: todayISO(),
+      accountId: main ? String(main.id) : '',
+    });
+    setPayTarget(bill);
+    fetchAccounts();
+  };
+
+  const submitPay = async (registerPayment) => {
+    if (!payTarget) return;
+    const amount = parseFloat(String(payForm.amount).replace(',', '.'));
+    if (!amount || amount <= 0) return toast.error('Informe um valor válido.');
+    if (registerPayment && !payForm.accountId) return toast.error('Selecione a carteira de onde saiu o pagamento.');
+
+    setPaying(true);
     try {
-      await togglePaid(bill.id);
-      setBills((prev) => prev.map((b) => b.id === bill.id ? { ...b, paid: !b.paid } : b));
-    } catch { toast.error('Erro ao atualizar status.'); }
+      const res = await payBill(payTarget.id, {
+        amount,
+        paymentDate: payForm.paymentDate || todayISO(),
+        accountId: registerPayment ? Number(payForm.accountId) : null,
+      });
+      if (res.data?.alreadyPaid) toast.info(res.data.message);
+      else if (registerPayment) toast.success(payTarget.category === 'cartao'
+        ? 'Pagamento registrado e fatura marcada como paga em Cartões!'
+        : 'Pagamento registrado!');
+      else toast.success('Conta marcada como paga.');
+      setPayTarget(null);
+      fetchBills();
+      fetchAccounts();
+    } catch (err) {
+      toast.error(err?.response?.data?.error || 'Erro ao pagar conta.');
+    } finally { setPaying(false); }
+  };
+
+  const confirmUnpay = async () => {
+    if (!unpayTarget) return;
+    try {
+      await unpayBill(unpayTarget.id);
+      toast.success('Pagamento desfeito.');
+      setUnpayTarget(null);
+      fetchBills();
+      fetchAccounts();
+    } catch (err) {
+      toast.error(err?.response?.data?.error || 'Erro ao desfazer pagamento.');
+    }
   };
 
   /* open modal */
@@ -162,7 +239,8 @@ const ContasAPagar = () => {
       await Promise.all(cards.map(async (card) => {
         try {
           // Garante que a invoice existe
-          await api.post('/invoices/create', { cardId: card.id, month });
+          const invRes = await api.post('/invoices/create', { cardId: card.id, month });
+          const invoicePaid = !!invRes.data?.invoice?.paid;
           // Busca o total de transações do período
           const txRes = await api.get(`/transactions/by-card/${card.id}`, { params: { month } });
           const transactions = txRes.data?.transactions || [];
@@ -176,6 +254,8 @@ const ContasAPagar = () => {
               dueDay: card.dueDate,
               category: 'cartao',
               notes: `Fatura ${monthLabel(month)}`,
+              cardId: card.id,
+              paid: invoicePaid,
             });
           }
         } catch { /* ignora cartão sem fatura */ }
@@ -196,6 +276,7 @@ const ContasAPagar = () => {
             amount: g.amount,
             dueDay,
             category: 'outros',
+            fixedGroupId: g.fixedGroupId,
             notes: `Despesa fixa${g.totalInstallments > 1 ? ` (${g.paidInstallments + 1}/${g.totalInstallments})` : ''}`,
           };
         });
@@ -239,10 +320,10 @@ const ContasAPagar = () => {
     try {
       await Promise.all([
         ...toImport.map(item =>
-          createBill({ name: item.name, amount: item.amount, dueDay: item.dueDay, month, category: item.category, notes: item.notes, paid: false })
+          createBill({ name: item.name, amount: item.amount, dueDay: item.dueDay, month, category: item.category, notes: item.notes, paid: !!item.paid, cardId: item.cardId || null, fixedGroupId: item.fixedGroupId || null })
         ),
         ...toUpdate.map(item =>
-          updateBill(item.existingId, { amount: item.amount, dueDay: item.dueDay, notes: item.notes })
+          updateBill(item.existingId, { amount: item.amount, dueDay: item.dueDay, notes: item.notes, ...(item.cardId ? { cardId: item.cardId } : {}), ...(item.fixedGroupId ? { fixedGroupId: item.fixedGroupId } : {}) })
         ),
       ]);
       const total = toImport.length + toUpdate.length;
@@ -260,6 +341,7 @@ const ContasAPagar = () => {
   const filtered      = filterCat === 'all' ? bills : bills.filter((b) => b.category === filterCat);
   const totalAll      = bills.reduce((s, b) => s + parseFloat(b.amount || 0), 0);
   const totalPaid     = bills.filter((b) => b.paid).reduce((s, b) => s + parseFloat(b.amount || 0), 0);
+  const payIsCard     = payTarget?.category === 'cartao';
   const totalPending  = totalAll - totalPaid;
   const paidCount     = bills.filter((b) => b.paid).length;
 
@@ -320,6 +402,13 @@ const ContasAPagar = () => {
         .cp-btn-ghost:hover { background: #e2e8f0; }
         .cp-skeleton { height: 68px; border-radius: 14px; background: linear-gradient(90deg, #f8fafc 25%, #f1f5f9 50%, #f8fafc 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; margin-bottom: 10px; }
         @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+        .cp-pay-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 8px; border: 1.5px solid #bbf7d0; background: #f0fdf4; color: #15803d; font-size: 12px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; flex-shrink: 0; transition: all .15s; }
+        .cp-pay-btn:hover { background: #16a34a; border-color: #16a34a; color: #fff; }
+        .cp-btn-green { background: #16a34a; }
+        .cp-note { font-size: 12px; line-height: 1.5; padding: 10px 12px; border-radius: 9px; background: #f5f3ff; color: #5b21b6; }
+        html.dark .cp-pay-btn { background: #052e16; border-color: #166534; color: #4ade80; }
+        html.dark .cp-note { background: #2e1065; color: #ddd6fe; }
 
         /* import items */
         .cp-import-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #f1f5f9; cursor: pointer; transition: border-color .15s, background .15s; }
@@ -441,7 +530,7 @@ const ContasAPagar = () => {
               const soon = isDueSoon(bill);
               return (
                 <div key={bill.id} className={`cp-bill${bill.paid ? ' paid' : ''}${overdue ? ' overdue' : soon ? ' due-soon' : ''}`}>
-                  <div className={`cp-check${bill.paid ? ' checked' : ''}`} onClick={() => handleToggle(bill)}>
+                  <div className={`cp-check${bill.paid ? ' checked' : ''}`} onClick={() => handleToggle(bill)} title={bill.paid ? 'Desfazer pagamento' : 'Pagar / marcar como paga'}>
                     {bill.paid && <Check size={13} color="#fff" strokeWidth={3} />}
                   </div>
                   <div className="cp-cat-icon" style={{ background: cat.bg }}>
@@ -459,11 +548,22 @@ const ContasAPagar = () => {
                       <span style={{ fontSize: 12, color: '#94a3b8' }}>Vence dia {bill.dueDay}</span>
                       <span style={{ fontSize: 12, color: cat.color, fontWeight: 500 }}>{cat.label}</span>
                       {bill.notes && <span style={{ fontSize: 12, color: '#94a3b8' }}>{bill.notes}</span>}
+                      {bill.paid && (
+                        <span style={{ fontSize: 12, color: '#16a34a', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          {bill.accountId ? <><Wallet size={12} /> Pago com {accountName(bill.accountId) || 'carteira'}</> : 'Marcada como paga'}
+                          {bill.paymentDate && ` em ${fmtDate(bill.paymentDate)}`}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <span style={{ fontSize: 15, fontWeight: 700, color: bill.paid ? '#16a34a' : '#0f172a', flexShrink: 0 }}>
                     {fmt(bill.amount)}
                   </span>
+                  {!bill.paid && (
+                    <button className="cp-pay-btn" onClick={() => openPay(bill)}>
+                      <Wallet size={13} /> Pagar
+                    </button>
+                  )}
                   <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                     <button className="cp-action" onClick={() => openEdit(bill)}><Pencil size={15} /></button>
                     <button className="cp-action del" onClick={() => setConfirmDel(bill.id)}><Trash2 size={15} /></button>
@@ -657,6 +757,95 @@ const ContasAPagar = () => {
                 <button className="cp-btn-ghost" onClick={() => setShowModal(false)}>Cancelar</button>
                 <button className="cp-btn-primary" onClick={handleSave} disabled={saving}>
                   {saving ? 'Salvando…' : editing ? 'Salvar' : 'Adicionar'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ══ Pay Modal ══ */}
+      {payTarget && (
+        <div className="cp-overlay" onClick={(e) => e.target === e.currentTarget && !paying && setPayTarget(null)}>
+          <div className="cp-modal" style={{ maxWidth: 440 }}>
+            <div className="cp-modal-head">
+              <span style={{ color: '#fff', fontWeight: 700, fontSize: 16 }}>Pagar {payTarget.name}</span>
+              <button className="cp-action" style={{ color: 'rgba(255,255,255,.6)' }} onClick={() => setPayTarget(null)}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="cp-modal-body">
+              {payIsCard && (
+                <div className="cp-note">
+                  A fatura de <strong>{monthLabel(payTarget.month)}</strong> deste cartão também será marcada como paga em Cartões.
+                  Se ela já estiver paga lá, nada é cobrado de novo.
+                </div>
+              )}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div>
+                  <label className="cp-label">Valor pago (R$)</label>
+                  <input className="cp-input" type="number" step="0.01" min="0" value={payForm.amount}
+                    onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })} />
+                </div>
+                <div>
+                  <label className="cp-label">Data do pagamento</label>
+                  <input className="cp-input" type="date" value={payForm.paymentDate}
+                    onChange={(e) => setPayForm({ ...payForm, paymentDate: e.target.value })} />
+                </div>
+              </div>
+              <div>
+                <label className="cp-label">Carteira utilizada</label>
+                <select className="cp-input" value={payForm.accountId}
+                  onChange={(e) => setPayForm({ ...payForm, accountId: e.target.value })}>
+                  <option value="">Selecione</option>
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id}>{a.name} ({fmt(a.saldoAtual)})</option>
+                  ))}
+                </select>
+                <p style={{ margin: '6px 0 0', fontSize: 11, color: '#94a3b8' }}>
+                  {payIsCard
+                    ? 'O valor sai da carteira e volta para o limite do cartão.'
+                    : 'O valor sai da carteira e a despesa aparece em Registros.'}
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'space-between', alignItems: 'center', marginTop: 4, flexWrap: 'wrap' }}>
+                <button className="cp-btn-ghost" style={{ fontSize: 13 }} onClick={() => submitPay(false)} disabled={paying}
+                  title="Não registra saída de dinheiro em nenhuma carteira">
+                  Só marcar como paga
+                </button>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button className="cp-btn-ghost" onClick={() => setPayTarget(null)} disabled={paying}>Cancelar</button>
+                  <button className="cp-btn-primary cp-btn-green" style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+                    onClick={() => submitPay(true)} disabled={paying || !payForm.accountId}>
+                    <Wallet size={15} /> {paying ? 'Pagando…' : 'Pagar'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ══ Confirm Unpay ══ */}
+      {unpayTarget && (
+        <div className="cp-overlay" onClick={(e) => e.target === e.currentTarget && setUnpayTarget(null)}>
+          <div className="cp-modal" style={{ maxWidth: 400 }}>
+            <div className="cp-modal-head">
+              <span style={{ color: '#fff', fontWeight: 700, fontSize: 16 }}>Desfazer pagamento</span>
+              <button className="cp-action" style={{ color: 'rgba(255,255,255,.6)' }} onClick={() => setUnpayTarget(null)}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="cp-modal-body">
+              <p style={{ margin: 0, fontSize: 14, color: '#475569', lineHeight: 1.5 }}>
+                <strong>{unpayTarget.name}</strong> voltará a ficar pendente.
+                {unpayTarget.accountId && <> O valor de <strong>{fmt(unpayTarget.paidAmount || unpayTarget.amount)}</strong> volta para <strong>{accountName(unpayTarget.accountId) || 'a carteira'}</strong>.</>}
+                {unpayTarget.category === 'cartao' && <> A fatura do cartão em Cartões também será reaberta.</>}
+              </p>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+                <button className="cp-btn-ghost" onClick={() => setUnpayTarget(null)}>Cancelar</button>
+                <button className="cp-btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 6 }} onClick={confirmUnpay}>
+                  <Undo2 size={14} /> Desfazer
                 </button>
               </div>
             </div>

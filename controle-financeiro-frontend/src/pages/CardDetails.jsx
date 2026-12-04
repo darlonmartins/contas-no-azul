@@ -16,7 +16,7 @@ import AttachInvoiceModal from "../components/invoices/AttachInvoiceModal";
 import { toast } from "react-toastify";
 import {
   PlusCircle, ArrowLeft, Calendar, CreditCard,
-  Pencil, Trash2, CheckCircle2, Paperclip, ListX,
+  Pencil, Trash2, CheckCircle2, Paperclip, ListX, Check, EyeOff, Eye,
 } from "lucide-react";
 
 const fmt = (v) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
@@ -53,6 +53,21 @@ const CardDetails = () => {
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
   const [isDeleting, setIsDeleting]         = useState(false);
   const [isAttachOpen, setIsAttachOpen]     = useState(false);
+  const [hideReconciled, setHideReconciled] = useState(false);
+
+  // Conciliação manual: marca/desmarca compras conferidas com a fatura física (otimista)
+  const setReconciled = async (ids, reconciled) => {
+    if (!ids.length) return;
+    const idSet = new Set(ids);
+    const previous = transactions;
+    setTransactions(prev => prev.map(t => idSet.has(t.id) ? { ...t, reconciled } : t));
+    try {
+      await api.patch("/transactions/reconcile", { ids, reconciled });
+    } catch {
+      setTransactions(previous);
+      toast.error("Erro ao salvar a conferência.");
+    }
+  };
 
   useEffect(() => { fetchCards(); }, []);
 
@@ -194,6 +209,16 @@ const CardDetails = () => {
         .cd-tx-item:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
         .cd-action-btn { width: 30px; height: 30px; border-radius: 7px; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
         .cd-label { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+        .cd-tx-item.reconciled { background: #f0fdfa; border-color: #99f6e4; }
+        .cd-tx-item.reconciled .cd-tx-title { text-decoration: line-through; color: #94a3b8; }
+        .cd-tx-item.reconciled .cd-tx-meta, .cd-tx-item.reconciled .cd-tx-amount { color: #94a3b8 !important; }
+        .cd-tx-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #cbd5e1; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; transition: all 0.15s; }
+        .cd-tx-check:hover { border-color: #14b8a6; }
+        .cd-tx-check.on { background: #14b8a6; border-color: #14b8a6; }
+        .cd-rec-bar { height: 6px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
+        .cd-rec-fill { height: 100%; background: #14b8a6; border-radius: 99px; transition: width 0.3s; }
+        .cd-link-btn { background: none; border: none; padding: 4px 6px; border-radius: 6px; font-size: 12px; font-weight: 500; font-family: 'DM Sans', sans-serif; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+        .cd-link-btn:hover { background: #f1f5f9; color: #0f172a; }
         .cd-section-title { font-size: 15px; font-weight: 600; color: '#0f172a'; letter-spacing: '-0.2px'; margin: '0 0 14px'; }
       `}</style>
 
@@ -372,6 +397,41 @@ const CardDetails = () => {
                 )}
               </h3>
 
+              {transactions.length > 0 && (() => {
+                const done = transactions.filter(t => t.reconciled);
+                const doneTotal = done.reduce((s, t) => s + Number(t.amount || 0), 0);
+                const allDone = done.length === transactions.length;
+                return (
+                  <div style={{ marginBottom: 16, padding: "12px 14px", borderRadius: 12, background: "#f8fafc" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
+                      <span style={{ fontSize: 13, color: "#475569" }}>
+                        <strong style={{ color: allDone ? "#0d9488" : "#0f172a" }}>{done.length} de {transactions.length}</strong> conferidas
+                        <span style={{ color: "#94a3b8" }}> · R$ {fmt(doneTotal)} de R$ {fmt(totalSpentMonth)}</span>
+                        {allDone && <span style={{ color: "#0d9488", fontWeight: 600 }}> · Fatura conferida ✓</span>}
+                      </span>
+                      <div style={{ display: "flex", gap: 2 }}>
+                        <button className="cd-link-btn" onClick={() => setHideReconciled(h => !h)}>
+                          {hideReconciled ? <><Eye size={13} /> Mostrar conferidas</> : <><EyeOff size={13} /> Ocultar conferidas</>}
+                        </button>
+                        {!allDone && (
+                          <button className="cd-link-btn" onClick={() => setReconciled(transactions.filter(t => !t.reconciled).map(t => t.id), true)}>
+                            <Check size={13} /> Marcar todas
+                          </button>
+                        )}
+                        {done.length > 0 && (
+                          <button className="cd-link-btn" onClick={() => setReconciled(done.map(t => t.id), false)}>
+                            Limpar
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="cd-rec-bar">
+                      <div className="cd-rec-fill" style={{ width: `${(done.length / transactions.length) * 100}%` }} />
+                    </div>
+                  </div>
+                );
+              })()}
+
               {transactions.length === 0 ? (
                 <div style={{ textAlign: "center", padding: "32px 0" }}>
                   <div style={{ width: 48, height: 48, borderRadius: 12, background: "#f8fafc", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px" }}>
@@ -381,14 +441,22 @@ const CardDetails = () => {
                 </div>
               ) : (
                 <>
-                  {transactions.map(t => (
-                    <div key={t.id} className="cd-tx-item">
+                  {transactions.filter(t => !(hideReconciled && t.reconciled)).map(t => (
+                    <div key={t.id} className={`cd-tx-item${t.reconciled ? " reconciled" : ""}`}>
+                      <button
+                        className={`cd-tx-check${t.reconciled ? " on" : ""}`}
+                        onClick={() => setReconciled([t.id], !t.reconciled)}
+                        title={t.reconciled ? "Desmarcar conferência" : "Marcar como conferida na fatura"}
+                        aria-pressed={!!t.reconciled}
+                      >
+                        {t.reconciled && <Check size={14} color="#fff" strokeWidth={3} />}
+                      </button>
                       <div style={{ width: 36, height: 36, borderRadius: 9, background: "#f5f3ff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                         <CreditCard size={16} color="#7c3aed" />
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 14, fontWeight: 500, color: "#0f172a", marginBottom: 2 }}>{t.title}</div>
-                        <div style={{ display: "flex", gap: 6, fontSize: 12, color: "#64748b", flexWrap: "wrap", alignItems: "center", marginTop: 2 }}>
+                        <div className="cd-tx-title" style={{ fontSize: 14, fontWeight: 500, color: "#0f172a", marginBottom: 2 }}>{t.title}</div>
+                        <div className="cd-tx-meta" style={{ display: "flex", gap: 6, fontSize: 12, color: "#64748b", flexWrap: "wrap", alignItems: "center", marginTop: 2 }}>
                           <span>{format(parseISO(t.date), "dd/MM/yyyy")}</span>
                           {t.Category && (
                             <><span style={{ color: "#cbd5e1" }}>·</span><span>{t.Category.parent ? `${t.Category.parent.name} › ` : ""}{t.Category.name}</span></>
@@ -398,7 +466,7 @@ const CardDetails = () => {
                           )}
                         </div>
                       </div>
-                      <span style={{ fontSize: 14, fontWeight: 600, color: "#7c3aed", whiteSpace: "nowrap" }}>
+                      <span className="cd-tx-amount" style={{ fontSize: 14, fontWeight: 600, color: "#7c3aed", whiteSpace: "nowrap" }}>
                         R$ {fmt(t.amount)}
                       </span>
                       <div style={{ display: "flex", gap: 2 }}>

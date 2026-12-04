@@ -838,7 +838,28 @@ const getMonthlyForecastByCard = async (req, res) => {
 };
 
 
+// PATCH /api/transactions/reconcile  { ids: number[], reconciled: boolean }
+// Marca/desmarca transações como conferidas na fatura (conciliação manual)
+const setReconciled = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { ids, reconciled } = req.body || {};
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ error: "Informe as transações (ids)." });
+    }
+    const [count] = await Transaction.update(
+      { reconciled: !!reconciled },
+      { where: { id: { [Op.in]: ids.map(Number) }, userId } }
+    );
+    res.json({ updated: count });
+  } catch (error) {
+    console.error("Erro ao conciliar transações:", error);
+    res.status(500).json({ error: "Erro ao conciliar transações" });
+  }
+};
+
 module.exports = {
+  setReconciled,
   // CRUD de transações
   createTransaction,
   updateTransaction,
