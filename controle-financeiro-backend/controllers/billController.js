@@ -1,6 +1,6 @@
 const { Op } = require('sequelize');
 const dayjs = require('dayjs');
-const { Bill, Card, Account, Invoice, Transaction } = require('../models');
+const { Bill, Card, Account, Invoice, Transaction, Category } = require('../models');
 const invoiceController = require('./invoiceController');
 
 /* ─── helpers de pagamento ─────────────────────────────────────────── */
@@ -53,7 +53,7 @@ async function changeBalance(accountId, userId, delta) {
  *  - demais contas       → cria a despesa em Registros (ou usa a ocorrência da despesa fixa)
  * Retorna { status, body }.
  */
-async function payBill(bill, userId, { amount, paymentDate, accountId }) {
+async function payBill(bill, userId, { amount, paymentDate, accountId, categoryId }) {
   if (bill.paid) return { status: 400, body: { error: 'Esta conta já está paga.' } };
 
   const valor = amount !== undefined && amount !== null && amount !== ''
@@ -62,6 +62,18 @@ async function payBill(bill, userId, { amount, paymentDate, accountId }) {
   if (isNaN(valor) || valor <= 0) return { status: 400, body: { error: 'Valor inválido.' } };
 
   const data = paymentDate || dayjs().format('YYYY-MM-DD');
+
+  // Categoria escolhida no pagamento (só para contas que não são de cartão — compras
+  // do cartão já têm categoria própria). undefined = não mexe; null/'' = sem categoria.
+  let catId;
+  if (categoryId !== undefined && bill.category !== 'cartao') {
+    catId = categoryId === null || categoryId === '' ? null : Number(categoryId);
+    if (catId !== null) {
+      const cat = await Category.findOne({ where: { id: catId, userId } });
+      if (!cat) return { status: 404, body: { error: 'Categoria não encontrada.' } };
+    }
+  }
+  const catFields = catId !== undefined ? { categoryId: catId } : {};
 
   let account = null;
   if (accountId) {
@@ -111,7 +123,7 @@ async function payBill(bill, userId, { amount, paymentDate, accountId }) {
 
   // ── Só marcar como paga ──
   if (!account) {
-    await bill.update({ paid: true, paymentDate: data, paidAmount: valor, accountId: null });
+    await bill.update({ paid: true, paymentDate: data, paidAmount: valor, accountId: null, ...catFields });
     return { status: 200, body: { bill } };
   }
 
@@ -123,7 +135,7 @@ async function payBill(bill, userId, { amount, paymentDate, accountId }) {
   let tx = await findFixedOccurrence(bill, userId);
   let created = false;
   if (tx) {
-    await tx.update({ fromAccountId: account.id, amount: valor, date: data });
+    await tx.update({ fromAccountId: account.id, amount: valor, date: data, ...catFields });
   } else {
     tx = await Transaction.create({
       title: bill.name,
@@ -132,6 +144,7 @@ async function payBill(bill, userId, { amount, paymentDate, accountId }) {
       date: data,
       userId,
       fromAccountId: account.id,
+      categoryId: catId !== undefined ? catId : (bill.categoryId || null),
     });
     created = true;
   }
@@ -143,6 +156,7 @@ async function payBill(bill, userId, { amount, paymentDate, accountId }) {
     paidAmount: valor,
     accountId: account.id,
     transactionId: tx.id,
+    ...catFields,
     createdTransaction: created,
   });
   return { status: 200, body: { bill, transactionId: tx.id } };
@@ -271,8 +285,8 @@ const billController = {
       const bill = await Bill.findOne({ where: { id: req.params.id, userId } });
       if (!bill) return res.status(404).json({ error: 'Conta não encontrada.' });
 
-      const { amount, paymentDate, accountId } = req.body || {};
-      const result = await payBill(bill, userId, { amount, paymentDate, accountId });
+      const { amount, paymentDate, accountId, categoryId } = req.body || {};
+      const result = await payBill(bill, userId, { amount, paymentDate, accountId, categoryId });
       res.status(result.status).json(result.body);
     } catch (err) {
       console.error(err);
@@ -338,6 +352,7 @@ const billController = {
         paid: false,
         notes: b.notes,
         cardId: b.cardId,
+        categoryId: b.categoryId,
         fixedGroupId: b.fixedGroupId,
       }));
 

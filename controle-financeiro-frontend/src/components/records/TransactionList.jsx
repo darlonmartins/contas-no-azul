@@ -6,10 +6,10 @@ import ConfirmDeleteModal from "../ui/ConfirmDeleteModal";
 import { toast } from "react-toastify";
 
 const typeConfig = {
-  income:        { label: "Ganho",         color: "#16a34a", bg: "#f0fdf4", icon: ArrowUpCircle,   prefix: "+" },
-  expense:       { label: "Despesa",        color: "#dc2626", bg: "#fef2f2", icon: ArrowDownCircle, prefix: "-" },
+  income:        { label: "Ganho",         color: "#12805a", bg: "#eaf7f1", icon: ArrowUpCircle,   prefix: "+" },
+  expense:       { label: "Despesa",        color: "#c43434", bg: "#fcefef", icon: ArrowDownCircle, prefix: "-" },
   despesa_cartao:{ label: "Cartão",         color: "#7c3aed", bg: "#f5f3ff", icon: CreditCard,      prefix: "-" },
-  transfer:      { label: "Transferência",  color: "#2563eb", bg: "#eff6ff", icon: Repeat,          prefix: ""  },
+  transfer:      { label: "Transferência",  color: "#1a5fb8", bg: "#e8f3fd", icon: Repeat,          prefix: ""  },
   goal:          { label: "Objetivo",       color: "#0891b2", bg: "#ecfeff", icon: ArrowDownCircle, prefix: "-" },
 };
 
@@ -45,9 +45,9 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
       let data = Array.isArray(res.data) ? res.data : (res.data?.data || []);
 
       if (type !== "all") data = data.filter(t => t.type === type);
-      if (category !== "all") {
-        const categoryNames = Array.isArray(category) ? category : [category];
-        data = data.filter(t => categoryNames.includes(t.Category?.name));
+      if (category !== "all" && Array.isArray(category)) {
+        const ids = new Set(category.map(id => (id === null ? null : Number(id))));
+        data = data.filter(t => ids.has(t.categoryId == null ? null : Number(t.categoryId)));
       }
       if (search.trim()) data = data.filter(t => t.title.toLowerCase().includes(search.trim().toLowerCase()));
 
@@ -74,9 +74,9 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
   return (
     <>
       <style>{`
-        .tx-list-title { font-size: 15px; font-weight: 600; color: #0f172a; margin: 0 0 14px; }
+        .tx-list-title { font-size: 15px; font-weight: 600; color: #0c2d52; margin: 0 0 14px; }
         .tx-item {
-          background: #fff; border: 1px solid #f1f5f9; border-radius: 12px;
+          background: #fff; border: 1px solid #edf2f7; border-radius: 12px;
           padding: 14px 18px; display: flex; align-items: center; gap: 14px;
           margin-bottom: 8px; transition: box-shadow 0.15s;
         }
@@ -86,13 +86,13 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
           display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
         .tx-body { flex: 1; min-width: 0; }
-        .tx-title { font-size: 14px; font-weight: 500; color: #0f172a; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tx-title { font-size: 14px; font-weight: 500; color: #0c2d52; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .tx-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .tx-date { font-size: 12px; color: #94a3b8; }
+        .tx-date { font-size: 12px; color: #8796ab; }
         .tx-badge {
           font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 999px;
         }
-        .tx-cat { font-size: 12px; color: #94a3b8; }
+        .tx-cat { font-size: 12px; color: #8796ab; }
         .tx-amount { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; white-space: nowrap; }
         .tx-actions { display: flex; gap: 4px; }
         .tx-action-btn {
@@ -100,28 +100,28 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
           display: flex; align-items: center; justify-content: center;
           cursor: pointer; background: transparent; transition: background 0.15s;
         }
-        .tx-action-btn:hover { background: #f1f5f9; }
+        .tx-action-btn:hover { background: #edf2f7; }
         .tx-empty {
           text-align: center; padding: 48px 24px;
-          background: #fff; border: 1px solid #f1f5f9; border-radius: 14px;
+          background: #fff; border: 1px solid #edf2f7; border-radius: 14px;
         }
-        .tx-empty-icon { width: 48px; height: 48px; background: #f8fafc; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
-        .tx-empty p { font-size: 14px; color: #94a3b8; margin: 0; }
+        .tx-empty-icon { width: 48px; height: 48px; background: #f6f9fc; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+        .tx-empty p { font-size: 14px; color: #8796ab; margin: 0; }
         .tx-loading { display: flex; flex-direction: column; gap: 8px; }
-        .tx-skeleton { height: 66px; border-radius: 12px; background: linear-gradient(90deg, #f8fafc 25%, #f1f5f9 50%, #f8fafc 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+        .tx-skeleton { height: 66px; border-radius: 12px; background: linear-gradient(90deg, #f6f9fc 25%, #edf2f7 50%, #f6f9fc 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
         @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
       `}</style>
 
       <div>
         <h2 className="tx-list-title">
-          Transações {transactions.length > 0 && <span style={{ fontSize: 13, fontWeight: 400, color: '#94a3b8' }}>({transactions.length})</span>}
+          Transações {transactions.length > 0 && <span style={{ fontSize: 13, fontWeight: 400, color: '#8796ab' }}>({transactions.length})</span>}
         </h2>
 
         {loading ? (
           <div className="tx-loading">{[1,2,3].map(i => <div key={i} className="tx-skeleton" />)}</div>
         ) : transactions.length === 0 ? (
           <div className="tx-empty">
-            <div className="tx-empty-icon"><ListX size={22} color="#94a3b8" /></div>
+            <div className="tx-empty-icon"><ListX size={22} color="#8796ab" /></div>
             <p>Nenhuma transação encontrada.</p>
           </div>
         ) : (
@@ -160,10 +160,10 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
                   </span>
                   <div className="tx-actions">
                     <button className="tx-action-btn" onClick={() => setEditTransaction(tx)} title="Editar">
-                      <Pencil size={15} color="#64748b" />
+                      <Pencil size={15} color="#5a6b82" />
                     </button>
                     <button className="tx-action-btn" onClick={() => setDeleteTarget(tx)} title="Excluir">
-                      <Trash2 size={15} color="#ef4444" />
+                      <Trash2 size={15} color="#d94444" />
                     </button>
                   </div>
                 </div>
@@ -177,7 +177,7 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
         <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.5)', backdropFilter: 'blur(2px)' }}>
           <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto', padding: 24, position: 'relative' }}>
             <h2 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 20px' }}>Editar Transação</h2>
-            <button onClick={() => setEditTransaction(null)} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: '#94a3b8' }}>×</button>
+            <button onClick={() => setEditTransaction(null)} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: '#8796ab' }}>×</button>
             <TransactionModal
               transaction={editTransaction}
               onClose={() => setEditTransaction(null)}

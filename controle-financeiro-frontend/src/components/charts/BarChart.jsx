@@ -17,7 +17,7 @@ const BarChart = ({ data }) => {
         <XAxis dataKey="categoria" />
         <YAxis />
         <Tooltip />
-        <Bar dataKey="valor" fill="#3b82f6" />
+        <Bar dataKey="valor" fill="#1f6fd1" />
       </ReBarChart>
     </ResponsiveContainer>
   );

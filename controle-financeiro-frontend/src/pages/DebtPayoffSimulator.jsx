@@ -81,38 +81,34 @@ const DebtPayoffSimulator = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
-        .dps-page { font-family: 'DM Sans', sans-serif; }
+        .dps-page { font-family: inherit; }
         .dps-strategy-btn {
           display: flex; align-items: center; gap: 10px; flex: 1;
-          padding: 14px 16px; border-radius: 12px; border: 1.5px solid #e2e8f0;
+          padding: 14px 16px; border-radius: 12px; border: 1.5px solid #dce4ee;
           background: #fff; cursor: pointer; text-align: left; transition: all 0.15s;
-          font-family: 'DM Sans', sans-serif;
+          font-family: inherit;
         }
-        .dps-strategy-btn:hover { border-color: #cbd5e1; }
-        .dps-strategy-btn.active { border-color: #0f172a; background: #f8fafc; }
+        .dps-strategy-btn:hover { border-color: #c6d2e0; }
+        .dps-strategy-btn.active { border-color: #0c2d52; background: #f6f9fc; }
         .dps-input {
-          width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #e2e8f0;
-          font-size: 15px; font-family: 'DM Sans', sans-serif; color: #0f172a; box-sizing: border-box;
+          width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #dce4ee;
+          font-size: 15px; font-family: inherit; color: #0c2d52; box-sizing: border-box;
         }
-        .dps-input:focus { outline: none; border-color: #3b82f6; }
-        .dps-card { background: #fff; border: 1px solid #f1f5f9; border-radius: 16px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .dps-input:focus { outline: none; border-color: #1f6fd1; }
+        .dps-card { background: #fff; border: 1px solid #edf2f7; border-radius: 16px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
       `}</style>
 
       <div className="dps-page">
         <div style={{ marginBottom: 20 }}>
-          <h1 style={{ fontSize: 22, fontWeight: 600, color: '#0f172a', letterSpacing: '-0.4px', margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Calculator size={22} />
-            Simulador de quitação de dívida
-          </h1>
-          <p style={{ fontSize: 13, color: '#94a3b8', margin: 0 }}>
+          <h1 className="page-title">Simulador de quitação de dívida</h1>
+          <p className="page-sub">
             Baseado nas faturas já vencidas e ainda não pagas — não conta parcelas futuras já agendadas nem o limite comprometido
           </p>
         </div>
 
         {/* Aviso: sem juros */}
-        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 12, padding: '12px 16px', marginBottom: 20 }}>
-          <AlertTriangle size={15} color="#d97706" style={{ flexShrink: 0, marginTop: 1 }} />
+        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: '#fdf4e3', border: '1px solid #fde68a', borderRadius: 12, padding: '12px 16px', marginBottom: 20 }}>
+          <AlertTriangle size={15} color="#a8650a" style={{ flexShrink: 0, marginTop: 1 }} />
           <p style={{ fontSize: 13, color: '#92400e', margin: 0 }}>
             Essa simulação <strong>não considera juros do rotativo do cartão</strong> — no Brasil eles costumam ser
             altíssimos (podem passar de 10% ao mês). Se você não pagar a fatura integral, sua dívida real pode
@@ -122,10 +118,10 @@ const DebtPayoffSimulator = () => {
         </div>
 
         {loading ? (
-          <p style={{ fontSize: 13, color: '#94a3b8' }}>Carregando cartões...</p>
+          <p style={{ fontSize: 13, color: '#8796ab' }}>Carregando cartões...</p>
         ) : debts.length === 0 ? (
           <div className="dps-card">
-            <p style={{ fontSize: 14, color: '#16a34a', fontWeight: 500, margin: 0 }}>
+            <p style={{ fontSize: 14, color: '#12805a', fontWeight: 500, margin: 0 }}>
               🎉 Nenhuma fatura vencida em aberto nos seus cartões no momento. Nada pra simular por aqui.
             </p>
           </div>
@@ -133,12 +129,12 @@ const DebtPayoffSimulator = () => {
           <>
             <div className="dash-grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 20 }}>
               <div className="dps-card">
-                <div style={{ fontSize: 13, color: '#64748b', marginBottom: 8 }}>Dívida total hoje</div>
-                <div style={{ fontSize: 24, fontWeight: 600, color: '#0f172a' }}>R$ {fmt(totalDebt)}</div>
-                <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>em {debts.length} cartão{debts.length > 1 ? 'ões' : ''}</div>
+                <div style={{ fontSize: 13, color: '#5a6b82', marginBottom: 8 }}>Dívida total hoje</div>
+                <div className="money" style={{ fontSize: 24, fontWeight: 600, color: '#0c2d52' }}>R$ {fmt(totalDebt)}</div>
+                <div style={{ fontSize: 12, color: '#8796ab', marginTop: 4 }}>em {debts.length} cartão{debts.length > 1 ? 'ões' : ''}</div>
               </div>
               <div className="dps-card" style={{ gridColumn: 'span 2' }}>
-                <label style={{ fontSize: 13, color: '#64748b', display: 'block', marginBottom: 8 }}>
+                <label style={{ fontSize: 13, color: '#5a6b82', display: 'block', marginBottom: 8 }}>
                   Quanto você pode dedicar por mês pra quitar essas dívidas?
                 </label>
                 <input
@@ -169,10 +165,10 @@ const DebtPayoffSimulator = () => {
                           <Icon size={17} color="#7c3aed" />
                         </div>
                         <div>
-                          <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>{s.label}</div>
-                          <div style={{ fontSize: 11, color: '#94a3b8' }}>{s.sublabel}</div>
+                          <div style={{ fontSize: 13, fontWeight: 600, color: '#0c2d52' }}>{s.label}</div>
+                          <div style={{ fontSize: 11, color: '#8796ab' }}>{s.sublabel}</div>
                           {res.months != null && (
-                            <div style={{ fontSize: 11, color: '#3b82f6', fontWeight: 500, marginTop: 2 }}>
+                            <div style={{ fontSize: 11, color: '#1f6fd1', fontWeight: 500, marginTop: 2 }}>
                               livre em {res.months} {res.months === 1 ? 'mês' : 'meses'}
                             </div>
                           )}
@@ -183,7 +179,7 @@ const DebtPayoffSimulator = () => {
                 </div>
 
                 {resultMenor.months != null && resultMaior.months === resultMenor.months && (
-                  <p style={{ fontSize: 12, color: '#94a3b8', marginTop: -12, marginBottom: 20 }}>
+                  <p style={{ fontSize: 12, color: '#8796ab', marginTop: -12, marginBottom: 20 }}>
                     Sem juros, o tempo total pra quitar tudo é o mesmo nas duas estratégias — a diferença real é qual cartão fecha primeiro.
                   </p>
                 )}
@@ -191,15 +187,15 @@ const DebtPayoffSimulator = () => {
                 {/* Resultado */}
                 <div className="dps-card" style={{ marginBottom: 20 }}>
                   {activeResult.months == null ? (
-                    <p style={{ fontSize: 14, color: '#dc2626', margin: 0 }}>
+                    <p style={{ fontSize: 14, color: '#c43434', margin: 0 }}>
                       Com esse valor por mês, a dívida não some em tempo razoável (mais de 50 anos). Tente um valor maior.
                     </p>
                   ) : (
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 16 }}>
-                      <span style={{ fontSize: 28, fontWeight: 600, color: '#0f172a' }}>
+                      <span style={{ fontSize: 28, fontWeight: 600, color: '#0c2d52' }}>
                         Livre de dívida em {activeResult.months} {activeResult.months === 1 ? 'mês' : 'meses'}
                       </span>
-                      <span style={{ fontSize: 14, color: '#94a3b8' }}>(~{monthLabel(activeResult.months)})</span>
+                      <span style={{ fontSize: 14, color: '#8796ab' }}>(~{monthLabel(activeResult.months)})</span>
                     </div>
                   )}
 
@@ -210,16 +206,16 @@ const DebtPayoffSimulator = () => {
                       return (
                         <div key={c.id}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                            <span style={{ fontSize: 13, fontWeight: 500, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <span style={{ fontSize: 11, color: '#94a3b8' }}>{i + 1}º</span>
+                            <span style={{ fontSize: 13, fontWeight: 500, color: '#0c2d52', display: 'flex', alignItems: 'center', gap: 6 }}>
+                              <span style={{ fontSize: 11, color: '#8796ab' }}>{i + 1}º</span>
                               {c.name}
                             </span>
-                            <span style={{ fontSize: 13, color: '#64748b' }}>R$ {fmt(c.balance)} hoje</span>
+                            <span className="money" style={{ fontSize: 13, color: '#5a6b82' }}>R$ {fmt(c.balance)} hoje</span>
                           </div>
-                          <div style={{ height: 6, background: '#f1f5f9', borderRadius: 99, overflow: 'hidden' }}>
+                          <div style={{ height: 6, background: '#edf2f7', borderRadius: 99, overflow: 'hidden' }}>
                             <div style={{ height: '100%', borderRadius: 99, width: `${(c.balance / maxBalance) * 100}%`, background: '#eb6834' }} />
                           </div>
-                          <div style={{ fontSize: 11, color: close ? '#16a34a' : '#94a3b8', marginTop: 4, fontWeight: close ? 600 : 400 }}>
+                          <div style={{ fontSize: 11, color: close ? '#12805a' : '#8796ab', marginTop: 4, fontWeight: close ? 600 : 400 }}>
                             {close ? `Quitado no mês ${close.month} (~${monthLabel(close.month)})` : 'Sem previsão com esse orçamento'}
                           </div>
                         </div>

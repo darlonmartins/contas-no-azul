@@ -6,10 +6,10 @@ import {
 } from 'lucide-react';
 
 const typeConfig = {
-  info:    { icon: Info,          bg: '#eff6ff', color: '#3b82f6', border: '#bfdbfe', dot: '#3b82f6' },
-  success: { icon: CheckCircle2,  bg: '#f0fdf4', color: '#16a34a', border: '#bbf7d0', dot: '#22c55e' },
-  warning: { icon: AlertTriangle, bg: '#fffbeb', color: '#d97706', border: '#fde68a', dot: '#f59e0b' },
-  danger:  { icon: AlertCircle,   bg: '#fef2f2', color: '#dc2626', border: '#fecaca', dot: '#ef4444' },
+  info:    { icon: Info,          bg: '#e8f3fd', color: '#1f6fd1', border: '#c4def7', dot: '#1f6fd1' },
+  success: { icon: CheckCircle2,  bg: '#eaf7f1', color: '#12805a', border: '#bfe6d4', dot: '#1fa274' },
+  warning: { icon: AlertTriangle, bg: '#fdf4e3', color: '#a8650a', border: '#fde68a', dot: '#f59e0b' },
+  danger:  { icon: AlertCircle,   bg: '#fcefef', color: '#c43434', border: '#fecaca', dot: '#d94444' },
 };
 
 const timeAgo = (date) => {
@@ -78,41 +78,40 @@ const Notifications = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
-        .nf { font-family: 'DM Sans', sans-serif; max-width: 680px; }
+        .nf { font-family: inherit; max-width: 680px; }
         .nf-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
         .nf-title-wrap { display: flex; align-items: center; gap: 10px; }
-        .nf-title { font-size: 22px; font-weight: 600; color: #0f172a; letter-spacing: -0.4px; }
+        .nf-title { font-size: 22px; font-weight: 600; color: #0c2d52; letter-spacing: -0.4px; }
         .nf-badge {
-          background: #ef4444; color: #fff;
+          background: #d94444; color: #fff;
           font-size: 11px; font-weight: 700;
           padding: 2px 8px; border-radius: 999px; min-width: 20px; text-align: center;
         }
         .nf-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .nf-btn {
           display: inline-flex; align-items: center; gap: 6px;
-          padding: 8px 14px; border-radius: 8px; border: 1.5px solid #e2e8f0;
-          font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif;
-          cursor: pointer; background: #fff; color: #374151; transition: all 0.15s;
+          padding: 8px 14px; border-radius: 8px; border: 1.5px solid #dce4ee;
+          font-size: 13px; font-weight: 500; font-family: inherit;
+          cursor: pointer; background: #fff; color: #34465e; transition: all 0.15s;
         }
-        .nf-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+        .nf-btn:hover { background: #f6f9fc; border-color: #c6d2e0; }
         .nf-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .nf-btn-danger { color: #dc2626; border-color: #fecaca; background: #fff; }
-        .nf-btn-danger:hover { background: #fef2f2; }
+        .nf-btn-danger { color: #c43434; border-color: #fecaca; background: #fff; }
+        .nf-btn-danger:hover { background: #fcefef; }
 
         .nf-filters { display: flex; gap: 6px; margin-bottom: 20px; }
         .nf-filter {
-          padding: 7px 16px; border-radius: 8px; border: 1.5px solid #e2e8f0;
-          font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif;
-          cursor: pointer; background: #fff; color: #64748b; transition: all 0.15s;
+          padding: 7px 16px; border-radius: 8px; border: 1.5px solid #dce4ee;
+          font-size: 13px; font-weight: 500; font-family: inherit;
+          cursor: pointer; background: #fff; color: #5a6b82; transition: all 0.15s;
         }
-        .nf-filter:hover { background: #f8fafc; }
-        .nf-filter.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+        .nf-filter:hover { background: #f6f9fc; }
+        .nf-filter.active { background: #0c2d52; color: #fff; border-color: #0c2d52; }
 
         .nf-list { display: flex; flex-direction: column; gap: 10px; }
 
         .nf-item {
-          background: #fff; border: 1.5px solid #f1f5f9;
+          background: #fff; border: 1.5px solid #edf2f7;
           border-radius: 14px; padding: 16px 18px;
           display: flex; gap: 14px; align-items: flex-start;
           transition: all 0.15s; position: relative;
@@ -126,34 +125,34 @@ const Notifications = () => {
           display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
         .nf-content { flex: 1; min-width: 0; }
-        .nf-message { font-size: 14px; color: #0f172a; line-height: 1.5; margin-bottom: 6px; }
+        .nf-message { font-size: 14px; color: #0c2d52; line-height: 1.5; margin-bottom: 6px; }
         .nf-meta { display: flex; align-items: center; gap: 10px; }
-        .nf-time { font-size: 12px; color: #94a3b8; }
+        .nf-time { font-size: 12px; color: #8796ab; }
         .nf-mark-btn {
-          font-size: 12px; color: #3b82f6; background: none; border: none;
-          cursor: pointer; padding: 0; font-family: 'DM Sans', sans-serif;
+          font-size: 12px; color: #1f6fd1; background: none; border: none;
+          cursor: pointer; padding: 0; font-family: inherit;
           font-weight: 500; transition: color 0.15s;
         }
-        .nf-mark-btn:hover { color: #1d4ed8; }
+        .nf-mark-btn:hover { color: #164f9c; }
 
         .nf-empty {
           text-align: center; padding: 64px 24px;
-          background: #fff; border: 1.5px solid #f1f5f9;
+          background: #fff; border: 1.5px solid #edf2f7;
           border-radius: 16px;
         }
         .nf-empty-icon {
           width: 56px; height: 56px; border-radius: 16px;
-          background: #f8fafc; display: flex; align-items: center;
+          background: #f6f9fc; display: flex; align-items: center;
           justify-content: center; margin: 0 auto 16px;
         }
-        .nf-empty p { font-size: 14px; color: #64748b; margin: 0; }
-        .nf-empty h3 { font-size: 16px; font-weight: 600; color: #0f172a; margin: 0 0 6px; }
+        .nf-empty p { font-size: 14px; color: #5a6b82; margin: 0; }
+        .nf-empty h3 { font-size: 16px; font-weight: 600; color: #0c2d52; margin: 0 0 6px; }
 
         .nf-loading { display: flex; flex-direction: column; gap: 10px; }
         .nf-skeleton {
-          background: #f8fafc; border-radius: 14px; height: 76px;
+          background: #f6f9fc; border-radius: 14px; height: 76px;
           animation: shimmer 1.5s infinite linear;
-          background: linear-gradient(90deg, #f8fafc 25%, #f1f5f9 50%, #f8fafc 75%);
+          background: linear-gradient(90deg, #f6f9fc 25%, #edf2f7 50%, #f6f9fc 75%);
           background-size: 200% 100%;
         }
         @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
@@ -208,7 +207,7 @@ const Notifications = () => {
         ) : filtered.length === 0 ? (
           <div className="nf-empty">
             <div className="nf-empty-icon">
-              <Bell size={24} color="#94a3b8" />
+              <Bell size={24} color="#8796ab" />
             </div>
             <h3>Nenhuma notificação</h3>
             <p>

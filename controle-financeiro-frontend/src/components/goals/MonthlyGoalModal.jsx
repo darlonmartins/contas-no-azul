@@ -51,24 +51,23 @@ const MonthlyGoalModal = ({ goal, onClose, onSaved }) => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
-        .mgm-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); font-family: 'DM Sans', sans-serif; }
+        .mgm-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); font-family: inherit; }
         .mgm-modal { background: #fff; border-radius: 18px; width: 95%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
         .mgm-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 0; }
-        .mgm-title { font-size: 17px; font-weight: 600; color: #0f172a; letter-spacing: -0.3px; }
-        .mgm-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: #f1f5f9; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #64748b; transition: background 0.15s; }
-        .mgm-close:hover { background: #e2e8f0; }
+        .mgm-title { font-size: 17px; font-weight: 600; color: #0c2d52; letter-spacing: -0.3px; }
+        .mgm-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: #edf2f7; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #5a6b82; transition: background 0.15s; }
+        .mgm-close:hover { background: #dce4ee; }
         .mgm-accent { height: 3px; border-radius: 999px; margin: 14px 24px 0; background: #10b981; }
         .mgm-body { padding: 20px 24px 24px; }
         .mgm-field { margin-bottom: 14px; }
-        .mgm-field label { font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.2px; }
-        .mgm-input, .mgm-select { width: 100%; padding: 10px 13px; border: 1.5px solid #e2e8f0; border-radius: 9px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: #0f172a; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+        .mgm-field label { font-size: 13px; font-weight: 500; color: #34465e; display: block; margin-bottom: 5px; letter-spacing: 0.2px; }
+        .mgm-input, .mgm-select { width: 100%; padding: 10px 13px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 14px; font-family: inherit; color: #0c2d52; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
         .mgm-input:focus, .mgm-select:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.1); }
-        .mgm-input::placeholder { color: #94a3b8; }
+        .mgm-input::placeholder { color: #8796ab; }
         .mgm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .mgm-divider { height: 1px; background: #f1f5f9; margin: 4px 0 14px; }
-        .mgm-btn-primary { width: 100%; padding: 11px; border-radius: 9px; border: none; background: #0f172a; color: #fff; font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background 0.15s; }
-        .mgm-btn-primary:hover { background: #1e293b; }
+        .mgm-divider { height: 1px; background: #edf2f7; margin: 4px 0 14px; }
+        .mgm-btn-primary { width: 100%; padding: 11px; border-radius: 9px; border: none; background: #0c2d52; color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+        .mgm-btn-primary:hover { background: #163d68; }
         .mgm-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
       `}</style>
 

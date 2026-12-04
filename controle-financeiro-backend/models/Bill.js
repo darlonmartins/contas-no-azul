@@ -70,6 +70,11 @@ module.exports = (sequelize) => {
       allowNull: true,
       comment: 'Transação (Registros) que representa o pagamento',
     },
+    categoryId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      comment: 'Categoria (Registros) da despesa gerada ao pagar',
+    },
     createdTransaction: {
       type: DataTypes.BOOLEAN,
       allowNull: false,

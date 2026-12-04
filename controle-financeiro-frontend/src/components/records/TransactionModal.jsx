@@ -16,13 +16,13 @@ const parseAmountToFloat = (formatted) => {
 };
 
 const typeConfig = {
-  income:         { label: "Registrar Ganho",              color: "#16a34a", bg: "#f0fdf4" },
-  expense:        { label: "Registrar Despesa",            color: "#dc2626", bg: "#fef2f2" },
+  income:         { label: "Registrar Ganho",              color: "#12805a", bg: "#eaf7f1" },
+  expense:        { label: "Registrar Despesa",            color: "#c43434", bg: "#fcefef" },
   despesa_cartao: { label: "Registrar Despesa com Cartão", color: "#7c3aed", bg: "#f5f3ff" },
-  transfer:       { label: "Registrar Transferência",      color: "#2563eb", bg: "#eff6ff" },
-  ganho:          { label: "Registrar Ganho",              color: "#16a34a", bg: "#f0fdf4" },
-  despesa:        { label: "Registrar Despesa",            color: "#dc2626", bg: "#fef2f2" },
-  transferencia:  { label: "Registrar Transferência",      color: "#2563eb", bg: "#eff6ff" },
+  transfer:       { label: "Registrar Transferência",      color: "#1a5fb8", bg: "#e8f3fd" },
+  ganho:          { label: "Registrar Ganho",              color: "#12805a", bg: "#eaf7f1" },
+  despesa:        { label: "Registrar Despesa",            color: "#c43434", bg: "#fcefef" },
+  transferencia:  { label: "Registrar Transferência",      color: "#1a5fb8", bg: "#e8f3fd" },
 };
 
 const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, defaultCardId }) => {
@@ -198,12 +198,11 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
         .tm-overlay {
           position: fixed; inset: 0; z-index: 50;
           display: flex; align-items: center; justify-content: center;
           background: rgba(15,23,42,0.55); backdrop-filter: blur(3px);
-          font-family: 'DM Sans', sans-serif;
+          font-family: inherit;
         }
         .tm-modal {
           background: #fff; border-radius: 18px;
@@ -215,56 +214,56 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
           display: flex; align-items: center; justify-content: space-between;
           padding: 20px 24px 0;
         }
-        .tm-title { font-size: 17px; font-weight: 600; color: #0f172a; letter-spacing: -0.3px; }
+        .tm-title { font-size: 17px; font-weight: 600; color: #0c2d52; letter-spacing: -0.3px; }
         .tm-close {
           width: 32px; height: 32px; border-radius: 8px; border: none;
-          background: #f1f5f9; cursor: pointer; display: flex; align-items: center;
-          justify-content: center; color: #64748b; transition: background 0.15s;
+          background: #edf2f7; cursor: pointer; display: flex; align-items: center;
+          justify-content: center; color: #5a6b82; transition: background 0.15s;
         }
-        .tm-close:hover { background: #e2e8f0; color: #0f172a; }
+        .tm-close:hover { background: #dce4ee; color: #0c2d52; }
         .tm-accent { height: 3px; border-radius: 999px; margin: 14px 24px 0; }
         .tm-body { padding: 20px 24px 24px; }
         .tm-field { margin-bottom: 14px; }
-        .tm-field label { font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 5px; letter-spacing: 0.2px; text-transform: uppercase; }
+        .tm-field label { font-size: 13px; font-weight: 500; color: #34465e; display: block; margin-bottom: 5px; letter-spacing: 0.2px; }
         .tm-input, .tm-select {
           width: 100%; padding: 10px 13px;
-          border: 1.5px solid #e2e8f0; border-radius: 9px;
-          font-size: 14px; font-family: 'DM Sans', sans-serif; color: #0f172a;
+          border: 1.5px solid #dce4ee; border-radius: 9px;
+          font-size: 14px; font-family: inherit; color: #0c2d52;
           background: #fff; outline: none;
           transition: border-color 0.15s, box-shadow 0.15s;
           box-sizing: border-box;
         }
         .tm-input:focus, .tm-select:focus {
-          border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+          border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
         }
-        .tm-input::placeholder { color: #94a3b8; }
+        .tm-input::placeholder { color: #8796ab; }
         .tm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .tm-check-wrap {
           display: flex; align-items: center; gap: 8px; padding: 10px 0;
-          cursor: pointer; font-size: 13px; color: #374151; font-weight: 500;
+          cursor: pointer; font-size: 13px; color: #34465e; font-weight: 500;
         }
-        .tm-check-wrap input[type=checkbox] { width: 16px; height: 16px; accent-color: #3b82f6; cursor: pointer; }
-        .tm-divider { height: 1px; background: #f1f5f9; margin: 4px 0 14px; }
+        .tm-check-wrap input[type=checkbox] { width: 16px; height: 16px; accent-color: #1f6fd1; cursor: pointer; }
+        .tm-divider { height: 1px; background: #edf2f7; margin: 4px 0 14px; }
         .tm-actions { display: flex; gap: 10px; justify-content: flex-end; padding-top: 8px; }
         .tm-btn-cancel {
-          padding: 10px 20px; border-radius: 9px; border: 1.5px solid #e2e8f0;
-          background: #fff; color: #374151; font-size: 14px; font-weight: 500;
-          font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.15s;
+          padding: 10px 20px; border-radius: 9px; border: 1.5px solid #dce4ee;
+          background: #fff; color: #34465e; font-size: 14px; font-weight: 500;
+          font-family: inherit; cursor: pointer; transition: all 0.15s;
         }
-        .tm-btn-cancel:hover { background: #f8fafc; }
+        .tm-btn-cancel:hover { background: #f6f9fc; }
         .tm-btn-submit {
           padding: 10px 24px; border-radius: 9px; border: none;
           color: #fff; font-size: 14px; font-weight: 600;
-          font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.15s;
+          font-family: inherit; cursor: pointer; transition: all 0.15s;
         }
         .tm-btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
         .tm-success {
           display: flex; flex-direction: column; align-items: center;
           padding: 40px 24px; text-align: center; gap: 12px;
         }
-        .tm-success-icon { width: 56px; height: 56px; border-radius: 16px; background: #f0fdf4; display: flex; align-items: center; justify-content: center; }
-        .tm-success h3 { font-size: 17px; font-weight: 600; color: #0f172a; margin: 0; }
-        .tm-success p { font-size: 14px; color: #64748b; margin: 0; }
+        .tm-success-icon { width: 56px; height: 56px; border-radius: 16px; background: #eaf7f1; display: flex; align-items: center; justify-content: center; }
+        .tm-success h3 { font-size: 17px; font-weight: 600; color: #0c2d52; margin: 0; }
+        .tm-success p { font-size: 14px; color: #5a6b82; margin: 0; }
         .tm-success-actions { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
       `}</style>
 
@@ -280,7 +279,7 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
             {success && !isEditing ? (
               <div className="tm-success">
                 <div className="tm-success-icon">
-                  <CheckCircle2 size={28} color="#16a34a" />
+                  <CheckCircle2 size={28} color="#12805a" />
                 </div>
                 <h3>Registrado com sucesso!</h3>
                 <p>{cfg.label.replace("Registrar", "")} adicionada.</p>
@@ -357,7 +356,7 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
                     <div className="tm-row">
                       <div className="tm-field">
                         <label>Categoria</label>
-                        <select className="tm-select" value={selectedCategoryId} onChange={e => setSelectedCategoryId(parseInt(e.target.value))}>
+                        <select className="tm-select" value={selectedCategoryId} onChange={e => { setSelectedCategoryId(e.target.value ? parseInt(e.target.value) : ""); setSelectedSubcategoryId(""); }}>
                           <option value="">Selecione...</option>
                           {categories.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                         </select>
@@ -365,7 +364,7 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
                       {subcategories.length > 0 && (
                         <div className="tm-field">
                           <label>Subcategoria</label>
-                          <select className="tm-select" value={selectedSubcategoryId} onChange={e => setSelectedSubcategoryId(parseInt(e.target.value))}>
+                          <select className="tm-select" value={selectedSubcategoryId} onChange={e => setSelectedSubcategoryId(e.target.value ? parseInt(e.target.value) : "")}>
                             <option value="">Selecione...</option>
                             {subcategories.map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
                           </select>
@@ -405,7 +404,7 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
                     <div className="tm-row">
                       <div className="tm-field">
                         <label>Categoria</label>
-                        <select className="tm-select" value={selectedCategoryId} onChange={e => setSelectedCategoryId(parseInt(e.target.value))}>
+                        <select className="tm-select" value={selectedCategoryId} onChange={e => { setSelectedCategoryId(e.target.value ? parseInt(e.target.value) : ""); setSelectedSubcategoryId(""); }}>
                           <option value="">Selecione...</option>
                           {categories.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                         </select>
@@ -413,7 +412,7 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
                       {subcategories.length > 0 && (
                         <div className="tm-field">
                           <label>Subcategoria</label>
-                          <select className="tm-select" value={selectedSubcategoryId} onChange={e => setSelectedSubcategoryId(parseInt(e.target.value))}>
+                          <select className="tm-select" value={selectedSubcategoryId} onChange={e => setSelectedSubcategoryId(e.target.value ? parseInt(e.target.value) : "")}>
                             <option value="">Selecione...</option>
                             {subcategories.map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
                           </select>

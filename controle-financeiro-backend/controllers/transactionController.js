@@ -610,7 +610,7 @@ const getTransactionsByDay = async (req, res) => {
 const getTransactionSummary = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { month, category } = req.query;
+    const { month, category, categoryIds } = req.query;
     const where = { userId };
 
     if (month && /^\d{4}-\d{2}$/.test(month)) {
@@ -618,7 +618,17 @@ const getTransactionSummary = async (req, res) => {
       where.date = { [Op.between]: [startDate, endDate] };
     }
 
-    if (category) {
+    // categoryIds: "12,15,none" — filtra por id (nomes como "Outros" se repetem entre
+    // categorias-pai, então filtrar por nome misturava subcategorias de pais diferentes).
+    // "none" = transações sem categoria.
+    if (categoryIds) {
+      const parts = String(categoryIds).split(",").map((p) => p.trim()).filter(Boolean);
+      const ids = parts.filter((p) => p !== "none").map(Number).filter(Number.isFinite);
+      const or = [];
+      if (ids.length) or.push({ categoryId: { [Op.in]: ids } });
+      if (parts.includes("none")) or.push({ categoryId: null });
+      if (or.length) where[Op.and] = [{ [Op.or]: or }];
+    } else if (category) {
       where["$Category.name$"] = category;
     }
 

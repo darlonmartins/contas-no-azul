@@ -234,6 +234,9 @@ const dashboardController = {
       // usado para permitir filtrar/consultar as transações reais por trás de um total agregado
       const categoryNamesByBucket = {};
       const categoryIconByBucket = {};
+      // Ids de categoria por bucket — usados no clique do dashboard para abrir as transações
+      // certas (por nome não dá: "Outros" existe dentro de várias categorias-pai)
+      const categoryIdsByBucket = {};
       // Quanto veio de cada subcategoria dentro do bucket "pai" (pra breakdown visual)
       const subcategoryAmounts = {};
       expenses.forEach((tx) => {
@@ -246,6 +249,9 @@ const dashboardController = {
 
         if (!categoryNamesByBucket[catName]) categoryNamesByBucket[catName] = new Set();
         categoryNamesByBucket[catName].add(ownName);
+
+        if (!categoryIdsByBucket[catName]) categoryIdsByBucket[catName] = new Set();
+        categoryIdsByBucket[catName].add(tx.categoryId ?? null);
 
         if (!categoryIconByBucket[catName]) {
           categoryIconByBucket[catName] = tx.Category?.parent?.icon || tx.Category?.icon || '🏷️';
@@ -339,6 +345,7 @@ const dashboardController = {
         icon: categoryIconByBucket[cat.name] || '🏷️',
         // categoria + subcategorias que compõem esse total (para permitir consultar as transações)
         categoryNames: Array.from(categoryNamesByBucket[cat.name] || [cat.name]),
+        categoryIds: Array.from(categoryIdsByBucket[cat.name] || []),
         // breakdown por subcategoria (magnitude, não identidade — sem cor própria)
         subcategories: Object.entries(subcategoryAmounts[cat.name] || {})
           .map(([name, value]) => ({ name, value: Number(value.toFixed(2)) }))
@@ -354,6 +361,7 @@ const dashboardController = {
           color: OUTROS_COLOR,
           icon: '📦',
           categoryNames: allCategoriesSorted.slice(5).flatMap((c) => Array.from(categoryNamesByBucket[c.name] || [c.name])),
+          categoryIds: allCategoriesSorted.slice(5).flatMap((c) => Array.from(categoryIdsByBucket[c.name] || [])),
           subcategories: allCategoriesSorted.slice(5)
             .map((c) => ({ name: c.name, value: Number(c.value.toFixed(2)) }))
             .sort((a, b) => b.value - a.value),

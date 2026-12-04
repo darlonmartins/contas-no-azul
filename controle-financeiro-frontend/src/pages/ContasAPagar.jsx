@@ -27,14 +27,14 @@ const monthLabel = (str) => {
 const CATEGORIES = [
   { value: 'cartao',      label: 'Cartão de crédito', icon: CreditCard,   color: '#7c3aed', bg: '#f5f3ff' },
   { value: 'moradia',     label: 'Moradia',            icon: Home,         color: '#0ea5e9', bg: '#f0f9ff' },
-  { value: 'energia',     label: 'Energia',            icon: Zap,          color: '#f59e0b', bg: '#fffbeb' },
+  { value: 'energia',     label: 'Energia',            icon: Zap,          color: '#f59e0b', bg: '#fdf4e3' },
   { value: 'agua',        label: 'Água',               icon: Droplets,     color: '#06b6d4', bg: '#ecfeff' },
-  { value: 'internet',    label: 'Internet',           icon: Wifi,         color: '#3b82f6', bg: '#eff6ff' },
-  { value: 'telefone',    label: 'Telefone',           icon: Phone,        color: '#10b981', bg: '#f0fdf4' },
+  { value: 'internet',    label: 'Internet',           icon: Wifi,         color: '#1f6fd1', bg: '#e8f3fd' },
+  { value: 'telefone',    label: 'Telefone',           icon: Phone,        color: '#10b981', bg: '#eaf7f1' },
   { value: 'aluguel',     label: 'Aluguel',            icon: Key,          color: '#f97316', bg: '#fff7ed' },
-  { value: 'emprestimo',  label: 'Empréstimo/Dívida',  icon: TrendingDown, color: '#ef4444', bg: '#fef2f2' },
+  { value: 'emprestimo',  label: 'Empréstimo/Dívida',  icon: TrendingDown, color: '#d94444', bg: '#fcefef' },
   { value: 'assinatura',  label: 'Assinatura',         icon: Repeat,       color: '#8b5cf6', bg: '#faf5ff' },
-  { value: 'outros',      label: 'Outros',             icon: Tag,          color: '#64748b', bg: '#f8fafc' },
+  { value: 'outros',      label: 'Outros',             icon: Tag,          color: '#5a6b82', bg: '#f6f9fc' },
 ];
 
 const getCat = (value) => CATEGORIES.find((c) => c.value === value) || CATEGORIES[CATEGORIES.length - 1];
@@ -71,7 +71,8 @@ const ContasAPagar = () => {
   // Pagamento
   const [accounts, setAccounts]     = useState([]);
   const [payTarget, setPayTarget]   = useState(null);   // conta sendo paga
-  const [payForm, setPayForm]       = useState({ amount: '', paymentDate: '', accountId: '' });
+  const [payForm, setPayForm]       = useState({ amount: '', paymentDate: '', accountId: '', parentCategoryId: '', subcategoryId: '' });
+  const [categories, setCategories] = useState([]); // categorias de Registros (pais com children)
   const [paying, setPaying]         = useState(false);
   const [unpayTarget, setUnpayTarget] = useState(null); // conta paga sendo desfeita
 
@@ -106,6 +107,20 @@ const ContasAPagar = () => {
 
   useEffect(() => { fetchAccounts(); }, [fetchAccounts]);
 
+  useEffect(() => {
+    api.get('/categories').then((r) => setCategories(r.data || [])).catch(() => {});
+  }, []);
+
+  // categoryId gravado na conta -> { pai, subcategoria } para preencher os selects
+  const splitCategory = (categoryId) => {
+    if (!categoryId) return { parentCategoryId: '', subcategoryId: '' };
+    const asParent = categories.find((c) => c.id === categoryId);
+    if (asParent) return { parentCategoryId: String(asParent.id), subcategoryId: '' };
+    const parent = categories.find((c) => (c.children || []).some((ch) => ch.id === categoryId));
+    return parent ? { parentCategoryId: String(parent.id), subcategoryId: String(categoryId) } : { parentCategoryId: '', subcategoryId: '' };
+  };
+  const paySubcategories = categories.find((c) => String(c.id) === String(payForm.parentCategoryId))?.children || [];
+
   const accountName = (id) => accounts.find((a) => a.id === id)?.name;
 
   /* nav */
@@ -124,6 +139,7 @@ const ContasAPagar = () => {
       amount: parseFloat(bill.amount || 0).toFixed(2),
       paymentDate: todayISO(),
       accountId: main ? String(main.id) : '',
+      ...splitCategory(bill.categoryId),
     });
     setPayTarget(bill);
     fetchAccounts();
@@ -141,6 +157,10 @@ const ContasAPagar = () => {
         amount,
         paymentDate: payForm.paymentDate || todayISO(),
         accountId: registerPayment ? Number(payForm.accountId) : null,
+        // só envia se escolheu: deixar em branco não apaga a categoria de uma despesa fixa já existente
+        ...(payTarget.category !== 'cartao' && (payForm.subcategoryId || payForm.parentCategoryId)
+          ? { categoryId: Number(payForm.subcategoryId || payForm.parentCategoryId) }
+          : {}),
       });
       if (res.data?.alreadyPaid) toast.info(res.data.message);
       else if (registerPayment) toast.success(payTarget.category === 'cartao'
@@ -360,63 +380,77 @@ const ContasAPagar = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
-        .cp-page { font-family: 'DM Sans', sans-serif; }
-        .cp-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
-        @media(max-width:640px){ .cp-summary { grid-template-columns: 1fr; } }
-        .cp-sum-card { background: #fff; border: 1.5px solid #f1f5f9; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
-        .cp-sum-label { font-size: 12px; font-weight: 600; color: #94a3b8; letter-spacing: .4px; text-transform: uppercase; }
-        .cp-sum-value { font-size: 22px; font-weight: 700; color: #0f172a; }
-        .cp-filter-btn { padding: 6px 14px; border-radius: 8px; border: 1.5px solid #e2e8f0; font-size: 12px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; background: #fff; color: #64748b; transition: all .15s; white-space: nowrap; }
-        .cp-filter-btn:hover { background: #f8fafc; }
-        .cp-filter-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-        .cp-bill { background: #fff; border: 1.5px solid #f1f5f9; border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; transition: box-shadow .15s, border-color .15s; }
-        .cp-bill:hover { box-shadow: 0 2px 12px rgba(0,0,0,.06); border-color: #e2e8f0; }
+        .cp-page { font-family: inherit; }
+        .cp-hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: center; background: #fff; border: 1px solid #dce4ee; border-radius: 16px; padding: 24px 28px; margin-bottom: 24px; }
+        @media(max-width:720px){ .cp-hero { grid-template-columns: 1fr; gap: 20px; padding: 20px; } }
+        .cp-hero-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .cp-hero-label { font-size: 14px; font-weight: 500; color: #5a6b82; }
+        .cp-hero-value { font-size: 44px; color: #0c2d52; }
+        html.dark .cp-hero-value { color: #e8f1fb; }
+        @media(max-width:720px){ .cp-hero-value { font-size: 36px; } }
+        .cp-hero-sub { font-size: 13px; color: #5a6b82; }
+        .cp-hero-side { display: flex; flex-direction: column; gap: 10px; padding-left: 28px; border-left: 1px solid #edf2f7; }
+        @media(max-width:720px){ .cp-hero-side { padding-left: 0; border-left: none; padding-top: 16px; border-top: 1px solid #edf2f7; } }
+        .cp-hero-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: #5a6b82; }
+        .cp-hero-row .money { font-size: 16px; color: #0c2d52; }
+        .cp-hero-total { padding-top: 10px; border-top: 1px solid #edf2f7; }
+        html.dark .cp-hero-total { border-color: #1f3a5a; }
+        html.dark .cp-hero { background: #0f2238; border-color: #1f3a5a; }
+        html.dark .cp-hero-side { border-color: #1f3a5a; }
+        html.dark .cp-hero-row .money { color: #e8f1fb; }
+        .cp-sum-card { background: #fff; border: 1.5px solid #edf2f7; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
+        .cp-sum-label { font-size: 12px; font-weight: 600; color: #8796ab; letter-spacing: .4px; }
+        .cp-sum-value { font-size: 22px; font-weight: 700; color: #0c2d52; }
+        .cp-filter-btn { padding: 6px 14px; border-radius: 8px; border: 1.5px solid #dce4ee; font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; background: #fff; color: #5a6b82; transition: all .15s; white-space: nowrap; }
+        .cp-filter-btn:hover { background: #f6f9fc; }
+        .cp-filter-btn.active { background: #0c2d52; color: #fff; border-color: #0c2d52; }
+        .cp-bill { background: #fff; border: 1.5px solid #edf2f7; border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; transition: box-shadow .15s, border-color .15s; }
+        .cp-bill:hover { box-shadow: 0 2px 12px rgba(0,0,0,.06); border-color: #dce4ee; }
         .cp-bill.paid { opacity: .6; }
-        .cp-bill.overdue { border-left: 3px solid #ef4444; }
+        .cp-bill.overdue { border-left: 3px solid #d94444; }
         .cp-bill.due-soon { border-left: 3px solid #f59e0b; }
-        .cp-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: all .15s; }
-        .cp-check:hover { border-color: #0f172a; }
-        .cp-check.checked { background: #16a34a; border-color: #16a34a; }
+        .cp-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #c6d2e0; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: all .15s; }
+        .cp-check:hover { border-color: #0c2d52; }
+        .cp-check.checked { background: #12805a; border-color: #12805a; }
         .cp-cat-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .cp-action { background: none; border: none; cursor: pointer; color: #94a3b8; padding: 4px; border-radius: 6px; transition: color .15s, background .15s; display: flex; }
-        .cp-action:hover { background: #f1f5f9; color: #475569; }
-        .cp-action.del:hover { background: #fef2f2; color: #ef4444; }
-        .cp-progress { height: 6px; background: #f1f5f9; border-radius: 99px; overflow: hidden; margin-top: 6px; }
-        .cp-progress-fill { height: 100%; border-radius: 99px; background: #16a34a; transition: width .4s; }
+        .cp-action { background: none; border: none; cursor: pointer; color: #8796ab; padding: 4px; border-radius: 6px; transition: color .15s, background .15s; display: flex; }
+        .cp-action:hover { background: #edf2f7; color: #46597a; }
+        .cp-action.del:hover { background: #fcefef; color: #d94444; }
+        .cp-progress { height: 8px; background: #edf2f7; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+        .cp-progress-fill { height: 100%; border-radius: 99px; background: #12805a; transition: width .4s; }
         .cp-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(4px); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; }
         .cp-modal { background: #fff; border-radius: 18px; width: 100%; max-width: 480px; box-shadow: 0 24px 60px rgba(0,0,0,.18); overflow: hidden; }
-        .cp-modal-head { background: #0f172a; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; }
+        .cp-modal-head { background: #0c2d52; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; }
         .cp-modal-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-        .cp-label { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 5px; display: block; }
-        .cp-input { width: 100%; padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 9px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: #0f172a; background: #f8fafc; outline: none; transition: border-color .15s; box-sizing: border-box; }
-        .cp-input:focus { border-color: #0f172a; background: #fff; }
+        .cp-label { font-size: 12px; font-weight: 600; color: #5a6b82; margin-bottom: 5px; display: block; }
+        .cp-input { width: 100%; padding: 10px 12px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 14px; font-family: inherit; color: #0c2d52; background: #f6f9fc; outline: none; transition: border-color .15s; box-sizing: border-box; }
+        .cp-input:focus { border-color: #0c2d52; background: #fff; }
         .cp-cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-        .cp-cat-opt { padding: 8px 10px; border-radius: 9px; border: 1.5px solid #e2e8f0; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; font-weight: 500; font-family: 'DM Sans', sans-serif; color: #475569; transition: all .15s; background: #f8fafc; }
-        .cp-cat-opt:hover { border-color: #94a3b8; }
+        .cp-cat-opt { padding: 8px 10px; border-radius: 9px; border: 1.5px solid #dce4ee; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; font-weight: 500; font-family: inherit; color: #46597a; transition: all .15s; background: #f6f9fc; }
+        .cp-cat-opt:hover { border-color: #8796ab; }
         .cp-cat-opt.selected { border-color: transparent; color: #fff; }
-        .cp-btn-primary { background: #0f172a; color: #fff; border: none; padding: 11px 24px; border-radius: 9px; font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: opacity .15s; }
+        .cp-btn-primary { background: #0c2d52; color: #fff; border: none; padding: 11px 24px; border-radius: 9px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: opacity .15s; }
         .cp-btn-primary:hover { opacity: .85; }
         .cp-btn-primary:disabled { opacity: .5; cursor: not-allowed; }
-        .cp-btn-ghost { background: #f1f5f9; color: #64748b; border: none; padding: 11px 20px; border-radius: 9px; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background .15s; }
-        .cp-btn-ghost:hover { background: #e2e8f0; }
-        .cp-skeleton { height: 68px; border-radius: 14px; background: linear-gradient(90deg, #f8fafc 25%, #f1f5f9 50%, #f8fafc 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; margin-bottom: 10px; }
+        .cp-btn-ghost { background: #edf2f7; color: #5a6b82; border: none; padding: 11px 20px; border-radius: 9px; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background .15s; }
+        .cp-btn-ghost:hover { background: #dce4ee; }
+        .cp-skeleton { height: 68px; border-radius: 14px; background: linear-gradient(90deg, #f6f9fc 25%, #edf2f7 50%, #f6f9fc 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; margin-bottom: 10px; }
         @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 
-        .cp-pay-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 8px; border: 1.5px solid #bbf7d0; background: #f0fdf4; color: #15803d; font-size: 12px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; flex-shrink: 0; transition: all .15s; }
-        .cp-pay-btn:hover { background: #16a34a; border-color: #16a34a; color: #fff; }
-        .cp-btn-green { background: #16a34a; }
+        .cp-pay-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 8px; border: 1.5px solid #bfe6d4; background: #eaf7f1; color: #0f6b4b; font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; flex-shrink: 0; transition: all .15s; }
+        .cp-pay-btn:hover { background: #12805a; border-color: #12805a; color: #fff; }
+        .cp-btn-green { background: #12805a; }
         .cp-note { font-size: 12px; line-height: 1.5; padding: 10px 12px; border-radius: 9px; background: #f5f3ff; color: #5b21b6; }
         html.dark .cp-pay-btn { background: #052e16; border-color: #166534; color: #4ade80; }
         html.dark .cp-note { background: #2e1065; color: #ddd6fe; }
 
         /* import items */
-        .cp-import-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #f1f5f9; cursor: pointer; transition: border-color .15s, background .15s; }
-        .cp-import-item:hover { border-color: #cbd5e1; background: #fafafa; }
-        .cp-import-item.selected { border-color: #0f172a; background: #f8fafc; }
+        .cp-import-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #edf2f7; cursor: pointer; transition: border-color .15s, background .15s; }
+        .cp-import-item:hover { border-color: #c6d2e0; background: #fafafa; }
+        .cp-import-item.selected { border-color: #0c2d52; background: #f6f9fc; }
         .cp-import-item.exists { opacity: .5; }
-        .cp-import-check { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; }
-        .cp-import-check.on { background: #0f172a; border-color: #0f172a; }
+        .cp-import-check { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #c6d2e0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; }
+        .cp-import-check.on { background: #0c2d52; border-color: #0c2d52; }
 
         /* dark */
         html.dark .cp-sum-card, html.dark .cp-bill, html.dark .cp-modal { background: #1e293b; border-color: #334155; }
@@ -440,10 +474,10 @@ const ContasAPagar = () => {
       <div className="cp-page">
 
         {/* ── Header ── */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
+        <div className="page-head">
           <div>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#0f172a' }}>Contas a Pagar</h1>
-            <p style={{ margin: '2px 0 0', fontSize: 13, color: '#94a3b8' }}>
+            <h1 className="page-title">Contas a pagar</h1>
+            <p className="page-sub">
               {paidCount} de {bills.length} conta{bills.length !== 1 ? 's' : ''} paga{paidCount !== 1 ? 's' : ''}
             </p>
           </div>
@@ -464,35 +498,60 @@ const ContasAPagar = () => {
 
         {/* ── Month nav ── */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-          <button className="cp-action" onClick={prevMonth} style={{ border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '6px 8px' }}>
+          <button className="cp-action" onClick={prevMonth} style={{ border: '1.5px solid #dce4ee', borderRadius: 8, padding: '6px 8px' }}>
             <ChevronLeft size={16} />
           </button>
-          <span style={{ fontSize: 16, fontWeight: 700, color: '#0f172a', minWidth: 100, textAlign: 'center' }}>
+          <span style={{ fontSize: 16, fontWeight: 700, color: '#0c2d52', minWidth: 100, textAlign: 'center' }}>
             {monthLabel(month)}
           </span>
-          <button className="cp-action" onClick={nextMonth} style={{ border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '6px 8px' }}>
+          <button className="cp-action" onClick={nextMonth} style={{ border: '1.5px solid #dce4ee', borderRadius: 8, padding: '6px 8px' }}>
             <ChevronRight size={16} />
           </button>
         </div>
 
-        {/* ── Summary cards ── */}
-        <div className="cp-summary">
-          <div className="cp-sum-card">
-            <span className="cp-sum-label">Total do mês</span>
-            <span className="cp-sum-value">{fmt(totalAll)}</span>
-            <div className="cp-progress">
-              <div className="cp-progress-fill" style={{ width: totalAll > 0 ? `${(totalPaid / totalAll) * 100}%` : '0%' }} />
-            </div>
-          </div>
-          <div className="cp-sum-card">
-            <span className="cp-sum-label">Pago</span>
-            <span className="cp-sum-value" style={{ color: '#16a34a' }}>{fmt(totalPaid)}</span>
-          </div>
-          <div className="cp-sum-card">
-            <span className="cp-sum-label">Pendente</span>
-            <span className="cp-sum-value" style={{ color: totalPending > 0 ? '#ef4444' : '#16a34a' }}>{fmt(totalPending)}</span>
-          </div>
-        </div>
+        {/* ── Resumo: o que falta pagar é o destaque ── */}
+        {(() => {
+          const pendingCount = bills.filter((b) => !b.paid).length;
+          const overdueCount = bills.filter(isOverdue).length;
+          const pct = totalAll > 0 ? Math.round((totalPaid / totalAll) * 100) : 0;
+          const allPaid = bills.length > 0 && pendingCount === 0;
+          return (
+            <section className="cp-hero" aria-label="Resumo do mês">
+              <div className="cp-hero-main">
+                <span className="cp-hero-label">{allPaid ? 'Tudo pago em ' + monthLabel(month) : 'Falta pagar'}</span>
+                <span className="cp-hero-value money-hero" style={allPaid ? { color: '#12805a' } : undefined}>
+                  {fmt(allPaid ? totalPaid : totalPending)}
+                </span>
+                <span className="cp-hero-sub">
+                  {bills.length === 0 ? 'Nenhuma conta cadastrada neste mês'
+                    : allPaid ? `${bills.length} conta${bills.length !== 1 ? 's' : ''} quitada${bills.length !== 1 ? 's' : ''}`
+                    : <>
+                        {pendingCount} conta{pendingCount !== 1 ? 's' : ''} em aberto
+                        {overdueCount > 0 && <strong style={{ color: '#c43434', fontWeight: 600 }}>, {overdueCount} vencida{overdueCount !== 1 ? 's' : ''}</strong>}
+                      </>}
+                </span>
+              </div>
+              <div className="cp-hero-side">
+                <div className="cp-hero-row">
+                  <span>Pago</span>
+                  <span className="money" style={{ color: '#12805a', fontWeight: 600 }}>{fmt(totalPaid)}</span>
+                </div>
+                <div className="cp-hero-row">
+                  <span>Pendente</span>
+                  <span className="money" style={{ color: totalPending > 0 ? '#c43434' : '#12805a', fontWeight: 600 }}>{fmt(totalPending)}</span>
+                </div>
+                <div className="cp-hero-row cp-hero-total">
+                  <span>Total do mês</span>
+                  <span className="money" style={{ fontWeight: 600 }}>{fmt(totalAll)}</span>
+                </div>
+                <div className="cp-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Percentual pago">
+                  <div className="cp-progress-fill" style={{ width: `${pct}%` }} />
+                </div>
+                <span style={{ fontSize: 12, color: '#8796ab' }}>{pct}% do mês já pago</span>
+              </div>
+            </section>
+          );
+        })()}
 
         {/* ── Category filter ── */}
         <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4, marginBottom: 16 }}>
@@ -510,14 +569,14 @@ const ContasAPagar = () => {
         {loading ? (
           <>{[1,2,3,4,5].map((i) => <div key={i} className="cp-skeleton" />)}</>
         ) : filtered.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '60px 20px', color: '#94a3b8' }}>
+          <div style={{ textAlign: 'center', padding: '60px 20px', color: '#8796ab' }}>
             <Circle size={40} style={{ marginBottom: 12, opacity: .4 }} />
             <p style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>Nenhuma conta{filterCat !== 'all' ? ' nesta categoria' : ' para este mês'}</p>
             {filterCat === 'all' && (
               <p style={{ margin: '6px 0 0', fontSize: 13 }}>
-                <span style={{ color: '#0f172a', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }} onClick={openImport}>Importar cartões e despesas fixas</span>
+                <span style={{ color: '#0c2d52', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }} onClick={openImport}>Importar cartões e despesas fixas</span>
                 {' '}ou{' '}
-                <span style={{ color: '#0f172a', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }} onClick={() => setShowCopy(true)}>copiar do mês anterior</span>
+                <span style={{ color: '#0c2d52', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }} onClick={() => setShowCopy(true)}>copiar do mês anterior</span>
               </p>
             )}
           </div>
@@ -538,25 +597,25 @@ const ContasAPagar = () => {
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 14, fontWeight: 600, color: '#0f172a', textDecoration: bill.paid ? 'line-through' : 'none' }}>
+                      <span style={{ fontSize: 14, fontWeight: 600, color: '#0c2d52', textDecoration: bill.paid ? 'line-through' : 'none' }}>
                         {bill.name}
                       </span>
-                      {overdue && <span style={{ fontSize: 10, fontWeight: 700, background: '#fef2f2', color: '#ef4444', padding: '2px 7px', borderRadius: 99 }}>VENCIDA</span>}
-                      {soon && !overdue && <span style={{ fontSize: 10, fontWeight: 700, background: '#fffbeb', color: '#d97706', padding: '2px 7px', borderRadius: 99 }}>VENCE EM BREVE</span>}
+                      {overdue && <span style={{ fontSize: 10, fontWeight: 700, background: '#fcefef', color: '#d94444', padding: '2px 7px', borderRadius: 99 }}>VENCIDA</span>}
+                      {soon && !overdue && <span style={{ fontSize: 10, fontWeight: 700, background: '#fdf4e3', color: '#a8650a', padding: '2px 7px', borderRadius: 99 }}>VENCE EM BREVE</span>}
                     </div>
                     <div style={{ display: 'flex', gap: 10, marginTop: 2, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 12, color: '#94a3b8' }}>Vence dia {bill.dueDay}</span>
+                      <span style={{ fontSize: 12, color: '#8796ab' }}>Vence dia {bill.dueDay}</span>
                       <span style={{ fontSize: 12, color: cat.color, fontWeight: 500 }}>{cat.label}</span>
-                      {bill.notes && <span style={{ fontSize: 12, color: '#94a3b8' }}>{bill.notes}</span>}
+                      {bill.notes && <span style={{ fontSize: 12, color: '#8796ab' }}>{bill.notes}</span>}
                       {bill.paid && (
-                        <span style={{ fontSize: 12, color: '#16a34a', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <span style={{ fontSize: 12, color: '#12805a', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           {bill.accountId ? <><Wallet size={12} /> Pago com {accountName(bill.accountId) || 'carteira'}</> : 'Marcada como paga'}
                           {bill.paymentDate && ` em ${fmtDate(bill.paymentDate)}`}
                         </span>
                       )}
                     </div>
                   </div>
-                  <span style={{ fontSize: 15, fontWeight: 700, color: bill.paid ? '#16a34a' : '#0f172a', flexShrink: 0 }}>
+                  <span className="money" style={{ fontSize: 16, fontWeight: 650, color: bill.paid ? '#12805a' : '#0c2d52', flexShrink: 0 }}>
                     {fmt(bill.amount)}
                   </span>
                   {!bill.paid && (
@@ -575,9 +634,9 @@ const ContasAPagar = () => {
         )}
 
         {filterCat !== 'all' && filtered.length > 0 && (
-          <div style={{ marginTop: 16, padding: '14px 18px', background: '#fff', border: '1.5px solid #f1f5f9', borderRadius: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 14, fontWeight: 600, color: '#64748b' }}>Total — {getCat(filterCat).label}</span>
-            <span style={{ fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
+          <div style={{ marginTop: 16, padding: '14px 18px', background: '#fff', border: '1.5px solid #edf2f7', borderRadius: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: 14, fontWeight: 600, color: '#5a6b82' }}>Total — {getCat(filterCat).label}</span>
+            <span className="money" style={{ fontSize: 16, fontWeight: 700, color: '#0c2d52' }}>
               {fmt(filtered.reduce((s, b) => s + parseFloat(b.amount || 0), 0))}
             </span>
           </div>
@@ -598,12 +657,12 @@ const ContasAPagar = () => {
               {importLoading ? (
                 <>{[1,2,3,4].map(i => <div key={i} className="cp-skeleton" style={{ height: 56 }} />)}</>
               ) : importItems.length === 0 ? (
-                <p style={{ margin: 0, fontSize: 14, color: '#94a3b8', textAlign: 'center', padding: '20px 0' }}>
+                <p style={{ margin: 0, fontSize: 14, color: '#8796ab', textAlign: 'center', padding: '20px 0' }}>
                   Nenhum cartão com fatura ou despesa fixa encontrada.
                 </p>
               ) : (
                 <>
-                  <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
+                  <p style={{ margin: 0, fontSize: 13, color: '#5a6b82' }}>
                     Selecione os itens para importar. Itens já existentes neste mês estão indicados.
                   </p>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -616,35 +675,35 @@ const ContasAPagar = () => {
 
                       if (item.alreadyExists) {
                         return (
-                          <div key={item.key} style={{ border: '1.5px solid #f1f5f9', borderRadius: 12, padding: '10px 14px' }}>
+                          <div key={item.key} style={{ border: '1.5px solid #edf2f7', borderRadius: 12, padding: '10px 14px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                               <div className="cp-cat-icon" style={{ background: cat.bg, width: 32, height: 32, borderRadius: 8 }}>
                                 <CatIcon size={15} color={cat.color} />
                               </div>
                               <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>{item.name}</div>
-                                <div style={{ fontSize: 11, color: '#94a3b8' }}>Dia {item.dueDay} · {item.notes}</div>
+                                <div style={{ fontSize: 13, fontWeight: 600, color: '#0c2d52' }}>{item.name}</div>
+                                <div style={{ fontSize: 11, color: '#8796ab' }}>Dia {item.dueDay} · {item.notes}</div>
                               </div>
                               <div style={{ textAlign: 'right', flexShrink: 0 }}>
                                 {valueChanged ? (
                                   <div>
-                                    <span style={{ fontSize: 11, color: '#94a3b8', textDecoration: 'line-through' }}>{fmt(item.existingAmount)}</span>
-                                    <span style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginLeft: 6 }}>{fmt(item.amount)}</span>
+                                    <span className="money" style={{ fontSize: 11, color: '#8796ab', textDecoration: 'line-through' }}>{fmt(item.existingAmount)}</span>
+                                    <span className="money" style={{ fontSize: 13, fontWeight: 700, color: '#0c2d52', marginLeft: 6 }}>{fmt(item.amount)}</span>
                                   </div>
                                 ) : (
-                                  <span style={{ fontSize: 13, fontWeight: 700, color: '#94a3b8' }}>{fmt(item.amount)}</span>
+                                  <span className="money" style={{ fontSize: 13, fontWeight: 700, color: '#8796ab' }}>{fmt(item.amount)}</span>
                                 )}
                               </div>
                             </div>
                             {valueChanged && (
                               <div
-                                style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, padding: '7px 10px', borderRadius: 8, background: selUpdate ? '#eff6ff' : '#f8fafc', border: `1.5px solid ${selUpdate ? '#3b82f6' : '#e2e8f0'}`, cursor: 'pointer' }}
+                                style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, padding: '7px 10px', borderRadius: 8, background: selUpdate ? '#e8f3fd' : '#f6f9fc', border: `1.5px solid ${selUpdate ? '#1f6fd1' : '#dce4ee'}`, cursor: 'pointer' }}
                                 onClick={() => setSelectedImport(prev => ({ ...prev, [`update-${item.key}`]: !prev[`update-${item.key}`] }))}
                               >
-                                <div className={`cp-import-check${selUpdate ? ' on' : ''}`} style={{ borderColor: selUpdate ? '#3b82f6' : '#cbd5e1', background: selUpdate ? '#3b82f6' : 'transparent' }}>
+                                <div className={`cp-import-check${selUpdate ? ' on' : ''}`} style={{ borderColor: selUpdate ? '#1f6fd1' : '#c6d2e0', background: selUpdate ? '#1f6fd1' : 'transparent' }}>
                                   {selUpdate && <Check size={11} color="#fff" strokeWidth={3} />}
                                 </div>
-                                <span style={{ fontSize: 12, fontWeight: 500, color: selUpdate ? '#1d4ed8' : '#64748b' }}>
+                                <span style={{ fontSize: 12, fontWeight: 500, color: selUpdate ? '#164f9c' : '#5a6b82' }}>
                                   Atualizar para {fmt(item.amount)}
                                 </span>
                               </div>
@@ -669,10 +728,10 @@ const ContasAPagar = () => {
                             <CatIcon size={15} color={cat.color} />
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>{item.name}</div>
-                            <div style={{ fontSize: 11, color: '#94a3b8' }}>Dia {item.dueDay} · {item.notes}</div>
+                            <div style={{ fontSize: 13, fontWeight: 600, color: '#0c2d52' }}>{item.name}</div>
+                            <div style={{ fontSize: 11, color: '#8796ab' }}>Dia {item.dueDay} · {item.notes}</div>
                           </div>
-                          <span style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', flexShrink: 0 }}>
+                          <span className="money" style={{ fontSize: 13, fontWeight: 700, color: '#0c2d52', flexShrink: 0 }}>
                             {fmt(item.amount)}
                           </span>
                         </div>
@@ -802,12 +861,34 @@ const ContasAPagar = () => {
                     <option key={a.id} value={a.id}>{a.name} ({fmt(a.saldoAtual)})</option>
                   ))}
                 </select>
-                <p style={{ margin: '6px 0 0', fontSize: 11, color: '#94a3b8' }}>
+                <p style={{ margin: '6px 0 0', fontSize: 12, color: '#8796ab' }}>
                   {payIsCard
                     ? 'O valor sai da carteira e volta para o limite do cartão.'
                     : 'O valor sai da carteira e a despesa aparece em Registros.'}
                 </p>
               </div>
+              {!payIsCard && (
+                <div style={{ display: 'grid', gridTemplateColumns: paySubcategories.length ? '1fr 1fr' : '1fr', gap: 12 }}>
+                  <div>
+                    <label className="cp-label" htmlFor="pay-category">Categoria</label>
+                    <select id="pay-category" className="cp-input" value={payForm.parentCategoryId}
+                      onChange={(e) => setPayForm({ ...payForm, parentCategoryId: e.target.value, subcategoryId: '' })}>
+                      <option value="">Sem categoria</option>
+                      {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                  </div>
+                  {paySubcategories.length > 0 && (
+                    <div>
+                      <label className="cp-label" htmlFor="pay-subcategory">Subcategoria</label>
+                      <select id="pay-subcategory" className="cp-input" value={payForm.subcategoryId}
+                        onChange={(e) => setPayForm({ ...payForm, subcategoryId: e.target.value })}>
+                        <option value="">Nenhuma</option>
+                        {paySubcategories.map((ch) => <option key={ch.id} value={ch.id}>{ch.name}</option>)}
+                      </select>
+                    </div>
+                  )}
+                </div>
+              )}
               <div style={{ display: 'flex', gap: 10, justifyContent: 'space-between', alignItems: 'center', marginTop: 4, flexWrap: 'wrap' }}>
                 <button className="cp-btn-ghost" style={{ fontSize: 13 }} onClick={() => submitPay(false)} disabled={paying}
                   title="Não registra saída de dinheiro em nenhuma carteira">
@@ -837,7 +918,7 @@ const ContasAPagar = () => {
               </button>
             </div>
             <div className="cp-modal-body">
-              <p style={{ margin: 0, fontSize: 14, color: '#475569', lineHeight: 1.5 }}>
+              <p style={{ margin: 0, fontSize: 14, color: '#46597a', lineHeight: 1.5 }}>
                 <strong>{unpayTarget.name}</strong> voltará a ficar pendente.
                 {unpayTarget.accountId && <> O valor de <strong>{fmt(unpayTarget.paidAmount || unpayTarget.amount)}</strong> volta para <strong>{accountName(unpayTarget.accountId) || 'a carteira'}</strong>.</>}
                 {unpayTarget.category === 'cartao' && <> A fatura do cartão em Cartões também será reaberta.</>}
@@ -857,19 +938,19 @@ const ContasAPagar = () => {
       {confirmDel && (
         <div className="cp-overlay" onClick={(e) => e.target === e.currentTarget && setConfirmDel(null)}>
           <div className="cp-modal" style={{ maxWidth: 380 }}>
-            <div className="cp-modal-head" style={{ background: '#ef4444' }}>
+            <div className="cp-modal-head" style={{ background: '#d94444' }}>
               <span style={{ color: '#fff', fontWeight: 700, fontSize: 16 }}>Confirmar exclusão</span>
               <button className="cp-action" style={{ color: 'rgba(255,255,255,.6)' }} onClick={() => setConfirmDel(null)}>
                 <X size={18} />
               </button>
             </div>
             <div className="cp-modal-body">
-              <p style={{ margin: 0, fontSize: 14, color: '#475569' }}>
+              <p style={{ margin: 0, fontSize: 14, color: '#46597a' }}>
                 Tem certeza que deseja remover esta conta? Esta ação não pode ser desfeita.
               </p>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
                 <button className="cp-btn-ghost" onClick={() => setConfirmDel(null)}>Cancelar</button>
-                <button className="cp-btn-primary" style={{ background: '#ef4444' }} onClick={handleDelete}>Excluir</button>
+                <button className="cp-btn-primary" style={{ background: '#d94444' }} onClick={handleDelete}>Excluir</button>
               </div>
             </div>
           </div>
@@ -887,7 +968,7 @@ const ContasAPagar = () => {
               </button>
             </div>
             <div className="cp-modal-body">
-              <p style={{ margin: 0, fontSize: 14, color: '#475569', lineHeight: 1.5 }}>
+              <p style={{ margin: 0, fontSize: 14, color: '#46597a', lineHeight: 1.5 }}>
                 Isso vai copiar todas as contas de{' '}
                 <strong>{monthLabel(toMonthStr(new Date(monthDate.getFullYear(), monthDate.getMonth() - 1, 1)))}</strong>{' '}
                 para <strong>{monthLabel(month)}</strong>, com status em aberto.

@@ -70,16 +70,16 @@ const ObjectiveForm = ({ onCancel, onObjectiveSaved, initialData = null }) => {
     <form onSubmit={handleSubmit}>
       <style>{`
         .of-field { margin-bottom: 14px; }
-        .of-field label { font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.2px; }
-        .of-input, .of-select { width: 100%; padding: 10px 13px; border: 1.5px solid #e2e8f0; border-radius: 9px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: #0f172a; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
-        .of-input:focus, .of-select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
-        .of-input::placeholder { color: #94a3b8; }
+        .of-field label { font-size: 13px; font-weight: 500; color: #34465e; display: block; margin-bottom: 5px; letter-spacing: 0.2px; }
+        .of-input, .of-select { width: 100%; padding: 10px 13px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 14px; font-family: inherit; color: #0c2d52; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+        .of-input:focus, .of-select:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .of-input::placeholder { color: #8796ab; }
         .of-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .of-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
-        .of-btn-cancel { padding: 10px 20px; border-radius: 9px; border: 1.5px solid #e2e8f0; background: #fff; color: #374151; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; }
-        .of-btn-cancel:hover { background: #f8fafc; }
-        .of-btn-submit { padding: 10px 24px; border-radius: 9px; border: none; background: #0f172a; color: #fff; font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; }
-        .of-btn-submit:hover { background: #1e293b; }
+        .of-btn-cancel { padding: 10px 20px; border-radius: 9px; border: 1.5px solid #dce4ee; background: #fff; color: #34465e; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; }
+        .of-btn-cancel:hover { background: #f6f9fc; }
+        .of-btn-submit { padding: 10px 24px; border-radius: 9px; border: none; background: #0c2d52; color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
+        .of-btn-submit:hover { background: #163d68; }
       `}</style>
 
       {!initialData && (

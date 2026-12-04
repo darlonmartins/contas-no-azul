@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { PlusCircle, Search, SlidersHorizontal, X } from "lucide-react";
 import api from "../services/api";
@@ -7,10 +7,10 @@ import TransactionModal from "../components/records/TransactionModal";
 import ResumoFinanceiro from "../components/records/ResumoFinanceiro";
 
 const TABS = [
-  { key: "ganho",         label: "Ganho",          color: "#16a34a", bg: "#f0fdf4" },
-  { key: "despesa",       label: "Despesa",         color: "#dc2626", bg: "#fef2f2" },
+  { key: "ganho",         label: "Ganho",          color: "#12805a", bg: "#eaf7f1" },
+  { key: "despesa",       label: "Despesa",         color: "#c43434", bg: "#fcefef" },
   { key: "despesa_cartao",label: "Cartão",          color: "#7c3aed", bg: "#f5f3ff" },
-  { key: "transferencia", label: "Transferência",   color: "#2563eb", bg: "#eff6ff" },
+  { key: "transferencia", label: "Transferência",   color: "#1a5fb8", bg: "#e8f3fd" },
 ];
 
 // Mapeia o "preset" (usado pelos botões +Despesa/+Ganho do Dashboard) para a tab de cadastro
@@ -32,7 +32,7 @@ const Registros = () => {
   const [categoryFilter, setCategoryFilter] = useState("all");
   // Quando chega via drill-down (clique numa categoria do Dashboard), o filtro cobre a
   // categoria pai + subcategorias — algo que o <select> de categoria (só 1 nome) não expressa
-  const [categoryNamesFilter, setCategoryNamesFilter] = useState(null);
+  const [categoryNamesFilter, setCategoryNamesFilter] = useState(null); // ids vindos do clique no Dashboard
   const [categoryLabel, setCategoryLabel] = useState("");
   const [categories, setCategories]     = useState([]);
   const [searchTerm, setSearchTerm]     = useState("");
@@ -49,10 +49,10 @@ const Registros = () => {
     const state = location.state;
     if (!state) return;
 
-    if (state.categoryNames || state.month || state.type) {
-      if (state.categoryNames) {
-        setCategoryNamesFilter(state.categoryNames);
-        setCategoryLabel(state.categoryLabel || state.categoryNames[0]);
+    if (state.categoryIds || state.month || state.type) {
+      if (state.categoryIds) {
+        setCategoryNamesFilter(state.categoryIds);
+        setCategoryLabel(state.categoryLabel || "");
       }
       if (state.month) { setFilterMode("month"); setMonthFilter(state.month); }
       if (state.type && state.type !== "all") setFilterType(state.type);
@@ -66,7 +66,15 @@ const Registros = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.state]);
 
-  const activeCategoryFilter = categoryNamesFilter || categoryFilter;
+  // Filtro sempre por ids: nomes como "Outros" se repetem entre categorias-pai.
+  // Escolher uma categoria-pai inclui as subcategorias dela.
+  const selectedCategoryIds = useMemo(() => {
+    if (categoryFilter === "all") return "all";
+    const cat = categories.find(c => String(c.id) === String(categoryFilter));
+    if (!cat) return "all";
+    return [cat.id, ...(cat.children || []).map(ch => ch.id)];
+  }, [categoryFilter, categories]);
+  const activeCategoryFilter = categoryNamesFilter || selectedCategoryIds;
   const clearCategoryDrilldown = () => { setCategoryNamesFilter(null); setCategoryLabel(""); };
 
   const getTransactionType = () => {
@@ -82,63 +90,62 @@ const Registros = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
-        .reg-page { font-family: 'DM Sans', sans-serif; }
+        .reg-page { font-family: inherit; }
         .reg-tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
         .reg-tab {
-          padding: 8px 16px; border-radius: 8px; border: 1.5px solid #e2e8f0;
-          font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif;
-          cursor: pointer; background: #fff; color: #64748b; transition: all 0.15s;
+          padding: 8px 16px; border-radius: 8px; border: 1.5px solid #dce4ee;
+          font-size: 13px; font-weight: 500; font-family: inherit;
+          cursor: pointer; background: #fff; color: #5a6b82; transition: all 0.15s;
         }
-        .reg-tab:hover { border-color: #cbd5e1; background: #f8fafc; }
+        .reg-tab:hover { border-color: #c6d2e0; background: #f6f9fc; }
         .reg-tab.active { border-color: currentColor; }
         .reg-actions { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
         .reg-btn-add {
           display: inline-flex; align-items: center; gap: 7px;
           padding: 10px 18px; border-radius: 9px; border: none;
-          font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+          font-size: 14px; font-weight: 500; font-family: inherit;
           cursor: pointer; transition: all 0.15s; color: #fff;
         }
         .reg-btn {
           display: inline-flex; align-items: center; gap: 6px;
-          padding: 9px 14px; border-radius: 8px; border: 1.5px solid #e2e8f0;
-          font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif;
-          cursor: pointer; background: #fff; color: #374151; transition: all 0.15s;
+          padding: 9px 14px; border-radius: 8px; border: 1.5px solid #dce4ee;
+          font-size: 13px; font-weight: 500; font-family: inherit;
+          cursor: pointer; background: #fff; color: #34465e; transition: all 0.15s;
         }
-        .reg-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
-        .reg-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+        .reg-btn:hover { background: #f6f9fc; border-color: #c6d2e0; }
+        .reg-btn.active { background: #0c2d52; color: #fff; border-color: #0c2d52; }
         .reg-search-wrap {
           flex: 1; position: relative; min-width: 200px;
         }
-        .reg-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+        .reg-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #8796ab; }
         .reg-search {
           width: 100%; padding: 9px 12px 9px 36px;
-          border: 1.5px solid #e2e8f0; border-radius: 9px;
-          font-size: 14px; font-family: 'DM Sans', sans-serif; color: #0f172a;
+          border: 1.5px solid #dce4ee; border-radius: 9px;
+          font-size: 14px; font-family: inherit; color: #0c2d52;
           background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
           box-sizing: border-box;
         }
-        .reg-search:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
-        .reg-search::placeholder { color: #94a3b8; }
+        .reg-search:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .reg-search::placeholder { color: #8796ab; }
         .reg-filters {
-          background: #fff; border: 1.5px solid #f1f5f9; border-radius: 14px;
+          background: #fff; border: 1.5px solid #edf2f7; border-radius: 14px;
           padding: 18px 20px; margin-bottom: 20px;
           display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px;
         }
-        .reg-field label { font-size: 12px; font-weight: 500; color: #64748b; display: block; margin-bottom: 5px; }
+        .reg-field label { font-size: 12px; font-weight: 500; color: #5a6b82; display: block; margin-bottom: 5px; }
         .reg-field select, .reg-field input {
-          width: 100%; padding: 8px 12px; border: 1.5px solid #e2e8f0; border-radius: 8px;
-          font-size: 13px; font-family: 'DM Sans', sans-serif; color: #0f172a;
+          width: 100%; padding: 8px 12px; border: 1.5px solid #dce4ee; border-radius: 8px;
+          font-size: 13px; font-family: inherit; color: #0c2d52;
           background: #fff; outline: none; transition: border-color 0.15s; box-sizing: border-box;
         }
-        .reg-field select:focus, .reg-field input:focus { border-color: #3b82f6; }
-        .reg-page-title { font-size: 22px; font-weight: 600; color: #0f172a; letter-spacing: -0.4px; margin: 0 0 6px; }
-        .reg-page-sub { font-size: 13px; color: #94a3b8; margin: 0 0 20px; }
+        .reg-field select:focus, .reg-field input:focus { border-color: #1f6fd1; }
+        .reg-page-title { font-size: 22px; font-weight: 600; color: #0c2d52; letter-spacing: -0.4px; margin: 0 0 6px; }
+        .reg-page-sub { font-size: 13px; color: #8796ab; margin: 0 0 20px; }
       `}</style>
 
       <div className="reg-page">
-        <h1 className="reg-page-title">Registros</h1>
-        <p className="reg-page-sub">Gerencie suas transações financeiras</p>
+        <h1 className="page-title">Registros</h1>
+        <p className="page-sub" style={{ marginBottom: 20 }}>Gerencie suas transações financeiras</p>
 
         {/* Tabs */}
         <div className="reg-tabs">
@@ -177,7 +184,7 @@ const Registros = () => {
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', display: 'flex' }}
+                style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#8796ab', display: 'flex' }}
               >
                 <X size={14} />
               </button>
@@ -226,10 +233,9 @@ const Registros = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, height: 38 }}>
                   <span style={{
                     display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px',
-                    borderRadius: 8, background: '#eff6ff', color: '#2563eb', fontSize: 13, fontWeight: 500,
+                    borderRadius: 8, background: '#e8f3fd', color: '#1a5fb8', fontSize: 13, fontWeight: 500,
                   }}>
                     {categoryLabel}
-                    {categoryNamesFilter.length > 1 && ` (+${categoryNamesFilter.length - 1} subcategoria${categoryNamesFilter.length > 2 ? 's' : ''})`}
                     <X size={13} style={{ cursor: 'pointer' }} onClick={clearCategoryDrilldown} />
                   </span>
                 </div>
@@ -237,7 +243,7 @@ const Registros = () => {
                 <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
                   <option value="all">Todas</option>
                   {categories.map(cat => (
-                    <option key={cat.id} value={cat.name}>{cat.name}</option>
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
                   ))}
                 </select>
               )}

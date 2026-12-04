@@ -6,7 +6,7 @@ const fmt = (v) => `R$ ${parseFloat(v || 0).toLocaleString('pt-BR', { minimumFra
 
 const SummaryCard = ({ label, value, icon: Icon, iconBg, iconColor, valueColor }) => (
   <div style={{
-    background: '#fff', border: '1px solid #f1f5f9', borderRadius: 12,
+    background: '#fff', border: '1px solid #edf2f7', borderRadius: 12,
     padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12,
     boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
   }}>
@@ -14,8 +14,8 @@ const SummaryCard = ({ label, value, icon: Icon, iconBg, iconColor, valueColor }
       <Icon size={17} color={iconColor} />
     </div>
     <div>
-      <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500, marginBottom: 2 }}>{label}</div>
-      <div style={{ fontSize: 16, fontWeight: 600, color: valueColor || '#0f172a', letterSpacing: '-0.3px' }}>{fmt(value)}</div>
+      <div style={{ fontSize: 12, color: '#8796ab', fontWeight: 500, marginBottom: 2 }}>{label}</div>
+      <div className="money" style={{ fontSize: 16, fontWeight: 600, color: valueColor || '#0c2d52', letterSpacing: '-0.3px' }}>{fmt(value)}</div>
     </div>
   </div>
 );
@@ -28,7 +28,7 @@ const ResumoFinanceiro = ({ month, category }) => {
       try {
         const params = {};
         if (month && /^\d{4}-\d{2}$/.test(month)) params.month = month;
-        if (category && category !== "all") params.category = category;
+        if (Array.isArray(category)) params.categoryIds = category.map(id => (id === null ? "none" : id)).join(",");
         const res = await api.get("/transactions/summary", { params });
         setSummary(res.data);
       } catch (err) {
@@ -36,17 +36,17 @@ const ResumoFinanceiro = ({ month, category }) => {
       }
     };
     fetchSummary();
-  }, [month, category]);
+  }, [month, Array.isArray(category) ? category.join(",") : category]);
 
   const isPositive = summary.balance >= 0;
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12, marginBottom: 20 }}>
-      <SummaryCard label="Ganhos"         value={summary.income}          icon={TrendingUp}  iconBg="#f0fdf4" iconColor="#16a34a" valueColor="#16a34a" />
-      <SummaryCard label="Despesas"       value={summary.expense}         icon={TrendingDown} iconBg="#fef2f2" iconColor="#dc2626" valueColor="#dc2626" />
+      <SummaryCard label="Ganhos"         value={summary.income}          icon={TrendingUp}  iconBg="#eaf7f1" iconColor="#12805a" valueColor="#12805a" />
+      <SummaryCard label="Despesas"       value={summary.expense}         icon={TrendingDown} iconBg="#fcefef" iconColor="#c43434" valueColor="#c43434" />
       <SummaryCard label="Cartão"         value={summary.despesa_cartao}  icon={CreditCard}  iconBg="#f5f3ff" iconColor="#7c3aed" valueColor="#7c3aed" />
-      <SummaryCard label="Transferências" value={summary.transfer}        icon={Repeat2}     iconBg="#eff6ff" iconColor="#2563eb" valueColor="#2563eb" />
-      <SummaryCard label="Saldo"          value={summary.balance}         icon={Wallet}      iconBg={isPositive ? '#f0fdf4' : '#fef2f2'} iconColor={isPositive ? '#16a34a' : '#dc2626'} valueColor={isPositive ? '#16a34a' : '#dc2626'} />
+      <SummaryCard label="Transferências" value={summary.transfer}        icon={Repeat2}     iconBg="#e8f3fd" iconColor="#1a5fb8" valueColor="#1a5fb8" />
+      <SummaryCard label="Saldo"          value={summary.balance}         icon={Wallet}      iconBg={isPositive ? '#eaf7f1' : '#fcefef'} iconColor={isPositive ? '#12805a' : '#c43434'} valueColor={isPositive ? '#12805a' : '#c43434'} />
     </div>
   );
 };

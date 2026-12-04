@@ -51,29 +51,28 @@ const CardModal = ({ isOpen, onClose, onSubmit, editingCard }) => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
-        .cm-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); font-family: 'DM Sans', sans-serif; }
+        .cm-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); font-family: inherit; }
         .cm-modal { background: #fff; border-radius: 18px; width: 95%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
         .cm-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 0; }
-        .cm-title { font-size: 17px; font-weight: 600; color: #0f172a; letter-spacing: -0.3px; }
-        .cm-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: #f1f5f9; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #64748b; transition: background 0.15s; }
-        .cm-close:hover { background: #e2e8f0; }
+        .cm-title { font-size: 17px; font-weight: 600; color: #0c2d52; letter-spacing: -0.3px; }
+        .cm-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: #edf2f7; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #5a6b82; transition: background 0.15s; }
+        .cm-close:hover { background: #dce4ee; }
         .cm-accent { height: 3px; border-radius: 999px; margin: 14px 24px 0; background: #7c3aed; }
         .cm-body { padding: 20px 24px 24px; }
         .cm-field { margin-bottom: 14px; }
-        .cm-field label { font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.2px; }
-        .cm-input, .cm-select { width: 100%; padding: 10px 13px; border: 1.5px solid #e2e8f0; border-radius: 9px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: #0f172a; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+        .cm-field label { font-size: 13px; font-weight: 500; color: #34465e; display: block; margin-bottom: 5px; letter-spacing: 0.2px; }
+        .cm-input, .cm-select { width: 100%; padding: 10px 13px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 14px; font-family: inherit; color: #0c2d52; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
         .cm-input:focus, .cm-select:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
-        .cm-input::placeholder { color: #94a3b8; }
+        .cm-input::placeholder { color: #8796ab; }
         .cm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .cm-divider { height: 1px; background: #f1f5f9; margin: 4px 0 14px; }
-        .cm-hint { font-size: 11px; color: #94a3b8; margin-top: 4px; }
-        .cm-btn-primary { width: 100%; padding: 11px; border-radius: 9px; border: none; background: #0f172a; color: #fff; font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background 0.15s; }
-        .cm-btn-primary:hover { background: #1e293b; }
-        .cm-btn-outline { width: 100%; padding: 11px; border-radius: 9px; border: 1.5px solid #e2e8f0; background: #fff; color: #374151; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background 0.15s; }
-        .cm-btn-outline:hover { background: #f8fafc; }
+        .cm-divider { height: 1px; background: #edf2f7; margin: 4px 0 14px; }
+        .cm-hint { font-size: 11px; color: #8796ab; margin-top: 4px; }
+        .cm-btn-primary { width: 100%; padding: 11px; border-radius: 9px; border: none; background: #0c2d52; color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+        .cm-btn-primary:hover { background: #163d68; }
+        .cm-btn-outline { width: 100%; padding: 11px; border-radius: 9px; border: 1.5px solid #dce4ee; background: #fff; color: #34465e; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+        .cm-btn-outline:hover { background: #f6f9fc; }
         .cm-success { display: flex; flex-direction: column; align-items: center; padding: 32px 24px; text-align: center; gap: 10px; }
-        .cm-success-icon { width: 56px; height: 56px; border-radius: 16px; background: #f0fdf4; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+        .cm-success-icon { width: 56px; height: 56px; border-radius: 16px; background: #eaf7f1; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
       `}</style>
 
       <div className="cm-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
@@ -87,11 +86,11 @@ const CardModal = ({ isOpen, onClose, onSubmit, editingCard }) => {
           <div className="cm-body">
             {success ? (
               <div className="cm-success">
-                <div className="cm-success-icon"><CheckCircle2 size={28} color="#16a34a" /></div>
-                <h3 style={{ fontSize: 17, fontWeight: 600, color: "#0f172a", margin: 0 }}>
+                <div className="cm-success-icon"><CheckCircle2 size={28} color="#12805a" /></div>
+                <h3 style={{ fontSize: 17, fontWeight: 600, color: "#0c2d52", margin: 0 }}>
                   {wasEditing ? "Cartão atualizado!" : "Cartão cadastrado!"}
                 </h3>
-                <p style={{ fontSize: 14, color: "#64748b", margin: "0 0 16px" }}>
+                <p style={{ fontSize: 14, color: "#5a6b82", margin: "0 0 16px" }}>
                   {wasEditing ? "As informações foram salvas." : "Já pode registrar seus gastos."}
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>

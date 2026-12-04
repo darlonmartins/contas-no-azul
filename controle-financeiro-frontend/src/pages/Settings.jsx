@@ -150,41 +150,40 @@ const Settings = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
-        .st { font-family: 'DM Sans', sans-serif; max-width: 680px; }
+        .st { font-family: inherit; max-width: 680px; }
         .st-section {
-          background: #fff; border: 1px solid #f1f5f9;
+          background: #fff; border: 1px solid #edf2f7;
           border-radius: 16px; margin-bottom: 20px; overflow: hidden;
         }
         .st-section-header {
           display: flex; align-items: center; gap: 10px;
-          padding: 18px 24px; border-bottom: 1px solid #f8fafc;
+          padding: 18px 24px; border-bottom: 1px solid #f6f9fc;
         }
         .st-section-icon {
           width: 34px; height: 34px; border-radius: 9px;
           display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
-        .st-section-title { font-size: 15px; font-weight: 600; color: #0f172a; letter-spacing: -0.2px; }
-        .st-section-desc { font-size: 13px; color: #94a3b8; margin-top: 1px; }
+        .st-section-title { font-size: 15px; font-weight: 600; color: #0c2d52; letter-spacing: -0.2px; }
+        .st-section-desc { font-size: 13px; color: #8796ab; margin-top: 1px; }
         .st-section-body { padding: 20px 24px; }
 
-        .st-label { font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px; display: block; }
+        .st-label { font-size: 13px; font-weight: 500; color: #34465e; margin-bottom: 6px; display: block; }
         .st-input {
-          width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0;
-          border-radius: 9px; font-size: 14px; font-family: 'DM Sans', sans-serif;
-          color: #0f172a; background: #fff; outline: none;
+          width: 100%; padding: 10px 14px; border: 1.5px solid #dce4ee;
+          border-radius: 9px; font-size: 14px; font-family: inherit;
+          color: #0c2d52; background: #fff; outline: none;
           transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box;
         }
-        .st-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
-        .st-input::placeholder { color: #94a3b8; }
+        .st-input:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .st-input::placeholder { color: #8796ab; }
         .st-input.has-toggle { padding-right: 44px; }
         .st-pw-wrap { position: relative; }
         .st-pw-toggle {
           position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-          background: none; border: none; cursor: pointer; color: #94a3b8; padding: 0;
+          background: none; border: none; cursor: pointer; color: #8796ab; padding: 0;
           display: flex; align-items: center;
         }
-        .st-pw-toggle:hover { color: #64748b; }
+        .st-pw-toggle:hover { color: #5a6b82; }
 
         .st-field { margin-bottom: 14px; }
         .st-field:last-child { margin-bottom: 0; }
@@ -194,50 +193,50 @@ const Settings = () => {
         .st-btn {
           display: inline-flex; align-items: center; gap: 6px;
           padding: 10px 20px; border-radius: 9px; border: none;
-          font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+          font-size: 14px; font-weight: 500; font-family: inherit;
           cursor: pointer; transition: all 0.15s;
         }
-        .st-btn-primary { background: #0f172a; color: #fff; }
-        .st-btn-primary:hover { background: #1e293b; }
+        .st-btn-primary { background: #0c2d52; color: #fff; }
+        .st-btn-primary:hover { background: #163d68; }
         .st-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-        .st-btn-outline { background: #fff; color: #374151; border: 1.5px solid #e2e8f0; }
-        .st-btn-outline:hover { background: #f8fafc; }
+        .st-btn-outline { background: #fff; color: #34465e; border: 1.5px solid #dce4ee; }
+        .st-btn-outline:hover { background: #f6f9fc; }
         .st-btn-outline:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .st-theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .st-theme-option {
           display: flex; flex-direction: column; align-items: center; gap: 8px;
-          padding: 14px 10px; border-radius: 10px; border: 1.5px solid #e2e8f0;
+          padding: 14px 10px; border-radius: 10px; border: 1.5px solid #dce4ee;
           cursor: pointer; transition: all 0.15s; background: #fff;
-          font-size: 13px; font-weight: 500; color: #374151; font-family: 'DM Sans', sans-serif;
+          font-size: 13px; font-weight: 500; color: #34465e; font-family: inherit;
         }
-        .st-theme-option:hover { border-color: #cbd5e1; background: #f8fafc; }
-        .st-theme-option.active { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+        .st-theme-option:hover { border-color: #c6d2e0; background: #f6f9fc; }
+        .st-theme-option.active { border-color: #1f6fd1; background: #e8f3fd; color: #164f9c; }
 
         .st-freq-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
         .st-freq-option {
-          padding: 9px 8px; border-radius: 8px; border: 1.5px solid #e2e8f0;
-          text-align: center; font-size: 13px; font-weight: 500; color: #374151;
-          cursor: pointer; transition: all 0.15s; background: #fff; font-family: 'DM Sans', sans-serif;
+          padding: 9px 8px; border-radius: 8px; border: 1.5px solid #dce4ee;
+          text-align: center; font-size: 13px; font-weight: 500; color: #34465e;
+          cursor: pointer; transition: all 0.15s; background: #fff; font-family: inherit;
         }
-        .st-freq-option:hover { border-color: #cbd5e1; background: #f8fafc; }
-        .st-freq-option.active { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+        .st-freq-option:hover { border-color: #c6d2e0; background: #f6f9fc; }
+        .st-freq-option.active { border-color: #1f6fd1; background: #e8f3fd; color: #164f9c; }
 
-        .st-divider { height: 1px; background: #f8fafc; margin: 16px 0; }
+        .st-divider { height: 1px; background: #f6f9fc; margin: 16px 0; }
 
         .st-toast {
           position: fixed; bottom: 28px; right: 28px; z-index: 999;
           display: flex; align-items: center; gap: 10px;
           padding: 12px 18px; border-radius: 10px;
-          font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+          font-size: 14px; font-weight: 500; font-family: inherit;
           box-shadow: 0 8px 24px rgba(0,0,0,0.12);
           animation: slideUp 0.2s ease;
         }
-        .st-toast.success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
-        .st-toast.error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .st-toast.success { background: #eaf7f1; color: #0f6b4b; border: 1px solid #bfe6d4; }
+        .st-toast.error   { background: #fcefef; color: #c43434; border: 1px solid #fecaca; }
         @keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-        .st-page-title { font-size: 22px; font-weight: 600; color: #0f172a; letter-spacing: -0.4px; margin-bottom: 24px; }
+        .st-page-title { font-size: 22px; font-weight: 600; color: #0c2d52; letter-spacing: -0.4px; margin-bottom: 24px; }
 
         @media (max-width: 600px) {
           .st-row { grid-template-columns: 1fr; }
@@ -247,13 +246,13 @@ const Settings = () => {
       `}</style>
 
       <div className="st">
-        <h1 className="st-page-title">Configurações</h1>
+        <div className="page-head"><h1 className="page-title">Configurações</h1></div>
 
         {/* ── Aparência ── */}
         <div className="st-section">
           <div className="st-section-header">
-            <div className="st-section-icon" style={{ background: '#eff6ff' }}>
-              <Sun size={17} color="#3b82f6" />
+            <div className="st-section-icon" style={{ background: '#e8f3fd' }}>
+              <Sun size={17} color="#1f6fd1" />
             </div>
             <div>
               <div className="st-section-title">Aparência</div>
@@ -273,7 +272,7 @@ const Settings = () => {
                 </button>
               ))}
             </div>
-            <p style={{ fontSize: 12, color: '#94a3b8', marginTop: 10 }}>
+            <p style={{ fontSize: 12, color: '#8796ab', marginTop: 10 }}>
               O modo "Sistema" acompanha a preferência do seu dispositivo automaticamente.
             </p>
           </div>
@@ -307,7 +306,7 @@ const Settings = () => {
                   className="st-input"
                   value={profile.email}
                   disabled
-                  style={{ background: '#f8fafc', color: '#94a3b8', cursor: 'not-allowed' }}
+                  style={{ background: '#f6f9fc', color: '#8796ab', cursor: 'not-allowed' }}
                   title="O e-mail não pode ser alterado"
                 />
               </div>
@@ -321,8 +320,8 @@ const Settings = () => {
         {/* ── Senha ── */}
         <div className="st-section">
           <div className="st-section-header">
-            <div className="st-section-icon" style={{ background: '#fef2f2' }}>
-              <Lock size={17} color="#ef4444" />
+            <div className="st-section-icon" style={{ background: '#fcefef' }}>
+              <Lock size={17} color="#d94444" />
             </div>
             <div>
               <div className="st-section-title">Alterar senha</div>
@@ -379,10 +378,10 @@ const Settings = () => {
                   </button>
                 </div>
                 {passwords.confirm && passwords.next !== passwords.confirm && (
-                  <p style={{ fontSize: 12, color: '#ef4444', marginTop: 4 }}>As senhas não coincidem</p>
+                  <p style={{ fontSize: 12, color: '#d94444', marginTop: 4 }}>As senhas não coincidem</p>
                 )}
                 {passwords.confirm && passwords.next === passwords.confirm && passwords.next && (
-                  <p style={{ fontSize: 12, color: '#22c55e', marginTop: 4 }}>✓ Senhas coincidem</p>
+                  <p style={{ fontSize: 12, color: '#1fa274', marginTop: 4 }}>✓ Senhas coincidem</p>
                 )}
               </div>
             </div>
@@ -395,7 +394,7 @@ const Settings = () => {
         {/* ── Notificações ── */}
         <div className="st-section">
           <div className="st-section-header">
-            <div className="st-section-icon" style={{ background: '#fffbeb' }}>
+            <div className="st-section-icon" style={{ background: '#fdf4e3' }}>
               <Bell size={17} color="#f59e0b" />
             </div>
             <div>
@@ -424,8 +423,8 @@ const Settings = () => {
         {/* ── Exportar ── */}
         <div className="st-section">
           <div className="st-section-header">
-            <div className="st-section-icon" style={{ background: '#f0fdf4' }}>
-              <Download size={17} color="#22c55e" />
+            <div className="st-section-icon" style={{ background: '#eaf7f1' }}>
+              <Download size={17} color="#1fa274" />
             </div>
             <div>
               <div className="st-section-title">Exportar dados</div>

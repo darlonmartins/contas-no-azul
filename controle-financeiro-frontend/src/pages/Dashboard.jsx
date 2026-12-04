@@ -23,7 +23,7 @@ const fmtShort = (v) => {
 };
 
 // Rampa sequencial (azul, único hue, claro→escuro) para o calendário de intensidade de gastos
-const HEATMAP_STEPS = ['#f1f5f9', '#cde2fb', '#6da7ec', '#2a78d6', '#184f95'];
+const HEATMAP_STEPS = ['#edf2f7', '#cde2fb', '#6da7ec', '#2a78d6', '#184f95'];
 // Hue único pra ranking de estabelecimentos — laranja pra não colidir com o azul do calendário
 // (dois contextos sequenciais na mesma tela usam hues distintas, cada um seu próprio "1 hue ramp")
 const MERCHANT_BAR_COLOR = '#eb6834';
@@ -31,24 +31,23 @@ const MERCHANT_BAR_COLOR = '#eb6834';
 // goodDirection: 'up' quando subir é bom (ex: Ganhos), 'down' quando subir é ruim (ex: Despesas)
 const StatCard = ({ label, value, sub, icon: Icon, iconBg, iconColor, trend, trendLabel, goodDirection = 'up' }) => {
   const isGood = trend == null ? null : (goodDirection === 'up' ? trend >= 0 : trend <= 0);
-  const trendColor = isGood === null ? '#94a3b8' : (isGood ? '#16a34a' : '#dc2626');
+  const trendColor = isGood === null ? '#8796ab' : (isGood ? '#12805a' : '#c43434');
   return (
     <div style={{
-      background: '#fff', border: '1px solid #f1f5f9', borderRadius: 16,
-      padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 12,
-      boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+      background: '#fff', border: '1px solid #dce4ee', borderRadius: 16,
+      padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 10,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: 13, fontWeight: 500, color: '#64748b' }}>{label}</span>
+        <span style={{ fontSize: 13, fontWeight: 500, color: '#5a6b82' }}>{label}</span>
         <div style={{ width: 36, height: 36, borderRadius: 10, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon size={18} color={iconColor} />
         </div>
       </div>
       <div>
-        <div style={{ fontSize: 26, fontWeight: 600, color: '#0f172a', letterSpacing: '-0.5px', lineHeight: 1 }}>
+        <div className="money-hero" style={{ fontSize: 30, color: '#0c2d52' }}>
           R$ {fmt(value)}
         </div>
-        {sub && <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>{sub}</div>}
+        {sub && <div style={{ fontSize: 12, color: '#8796ab', marginTop: 4 }}>{sub}</div>}
       </div>
       {trendLabel && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: trendColor }}>
@@ -61,15 +60,15 @@ const StatCard = ({ label, value, sub, icon: Icon, iconBg, iconColor, trend, tre
 };
 
 const SectionTitle = ({ children }) => (
-  <h3 style={{ fontSize: 15, fontWeight: 600, color: '#0f172a', letterSpacing: '-0.2px', margin: '0 0 16px' }}>
+  <h3 style={{ fontSize: 15, fontWeight: 600, color: '#0c2d52', letterSpacing: '-0.2px', margin: '0 0 16px' }}>
     {children}
   </h3>
 );
 
 const Card = ({ children, style = {} }) => (
   <div style={{
-    background: '#fff', border: '1px solid #f1f5f9', borderRadius: 16,
-    padding: '22px 24px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', ...style
+    background: '#fff', border: '1px solid #dce4ee', borderRadius: 16,
+    padding: '22px 24px', ...style
   }}>
     {children}
   </div>
@@ -78,12 +77,12 @@ const Card = ({ children, style = {} }) => (
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: '10px 14px', fontSize: 13, boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
-      <p style={{ fontWeight: 600, color: '#0f172a', marginBottom: 6 }}>{label}</p>
+    <div style={{ background: '#fff', border: '1px solid #dce4ee', borderRadius: 10, padding: '10px 14px', fontSize: 13, boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
+      <p style={{ fontWeight: 600, color: '#0c2d52', marginBottom: 6 }}>{label}</p>
       {payload.map((p, i) => (
-        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#64748b' }}>
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#5a6b82' }}>
           <div style={{ width: 8, height: 8, borderRadius: '50%', background: p.color }} />
-          {p.name}: <strong style={{ color: '#0f172a' }}>R$ {fmt(p.value)}</strong>
+          {p.name}: <strong className="money" style={{ color: '#0c2d52' }}>R$ {fmt(p.value)}</strong>
         </div>
       ))}
     </div>
@@ -178,8 +177,8 @@ const Dashboard = () => {
 
   if (!data) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 64, gap: 12, color: '#94a3b8' }}>
-        <div style={{ width: 36, height: 36, border: '3px solid #e2e8f0', borderTopColor: '#3b82f6', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 64, gap: 12, color: '#8796ab' }}>
+        <div style={{ width: 36, height: 36, border: '3px solid #dce4ee', borderTopColor: '#1f6fd1', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
         <p style={{ fontSize: 14 }}>Carregando dashboard...</p>
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       </div>
@@ -207,23 +206,49 @@ const Dashboard = () => {
   const percentual = meta > 0 ? Math.round((usado / meta) * 100) : 0;
 
   const alertIcon = { warning: AlertTriangle, danger: AlertCircle, info: Info };
-  const alertColor = { warning: { bg: '#fffbeb', color: '#d97706', border: '#fde68a' }, danger: { bg: '#fef2f2', color: '#dc2626', border: '#fecaca' }, info: { bg: '#eff6ff', color: '#3b82f6', border: '#bfdbfe' } };
+  const alertColor = { warning: { bg: '#fdf4e3', color: '#a8650a', border: '#fde68a' }, danger: { bg: '#fcefef', color: '#c43434', border: '#fecaca' }, info: { bg: '#e8f3fd', color: '#1f6fd1', border: '#c4def7' } };
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
-        .dash { font-family: 'DM Sans', sans-serif; }
+        .dash { font-family: inherit; }
         .dash-btn {
           display: inline-flex; align-items: center; gap: 6px;
-          padding: 8px 14px; border-radius: 8px; border: 1.5px solid #e2e8f0;
-          font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif;
-          cursor: pointer; background: #fff; color: #374151;
+          padding: 8px 14px; border-radius: 8px; border: 1.5px solid #dce4ee;
+          font-size: 13px; font-weight: 500; font-family: inherit;
+          cursor: pointer; background: #fff; color: #34465e;
           transition: all 0.15s; text-decoration: none;
         }
-        .dash-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
-        .dash-btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }
-        .dash-btn-primary:hover { background: #1e293b; }
+        .dash-btn:hover { background: #f6f9fc; border-color: #c6d2e0; }
+        .dash-btn-primary { background: #0c2d52; color: #fff; border-color: #0c2d52; }
+        .dash-btn-primary:hover { background: #163d68; }
+        .dash-hero {
+          display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px;
+          background: #0c2d52; color: #fff; border-radius: 18px; padding: 28px 32px; margin-bottom: 20px;
+          position: relative; overflow: hidden;
+        }
+        .dash-hero::after {
+          content: ''; position: absolute; right: -80px; top: -120px; width: 320px; height: 320px;
+          border-radius: 50%; background: radial-gradient(circle, rgba(31,111,209,.45), transparent 70%);
+          pointer-events: none;
+        }
+        .dash-hero-main, .dash-hero-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; position: relative; z-index: 1; }
+        .dash-hero-side { padding-left: 32px; border-left: 1px solid rgba(220,238,251,.16); justify-content: center; }
+        .dash-hero-label { font-size: 14px; color: rgba(220,238,251,.72); }
+        .dash-hero-value { font-size: 52px; color: #fff; }
+        .dash-hero-result { font-size: 34px; }
+        .dash-hero-result.pos { color: #8fe3bd; }
+        .dash-hero-result.neg { color: #ffb4b4; }
+        .dash-hero-verdict { font-size: 14px; font-weight: 500; color: #fff; }
+        .dash-hero-note { font-size: 12px; color: rgba(220,238,251,.55); }
+        .dash-hero-accounts { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+        .dash-hero-accounts li { font-size: 13px; padding: 5px 10px; border-radius: 999px; background: rgba(220,238,251,.1); color: rgba(220,238,251,.8); }
+        .dash-hero-accounts li .money { color: #fff; font-weight: 600; margin-left: 4px; }
+        @media (max-width: 800px) {
+          .dash-hero { grid-template-columns: 1fr; gap: 20px; padding: 22px; }
+          .dash-hero-side { padding-left: 0; border-left: none; padding-top: 18px; border-top: 1px solid rgba(220,238,251,.16); }
+          .dash-hero-value { font-size: 40px; }
+        }
         .dash-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
         .dash-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
         .dash-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
@@ -242,8 +267,8 @@ const Dashboard = () => {
         {/* ── Header ── */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 24, flexWrap: 'wrap' }}>
           <div style={{ flex: 1 }}>
-            <h2 style={{ fontSize: 22, fontWeight: 600, color: '#0f172a', letterSpacing: '-0.4px', margin: 0 }}>Dashboard</h2>
-            <p style={{ fontSize: 13, color: '#94a3b8', margin: '2px 0 0' }}>
+            <h1 className="page-title">Dashboard</h1>
+            <p className="page-sub">
               {dayjs(monthFilter + '-01').format('MMMM [de] YYYY')}
             </p>
           </div>
@@ -282,28 +307,62 @@ const Dashboard = () => {
           </div>
         )}
 
+        {/* ── Faixa principal: saldo em contas e resultado do mês ── */}
+        {(() => {
+          const income = Number(summary.income || 0);
+          const spent = Number(summary.expense || 0) + Number(summary.despesa_cartao || 0);
+          const result = income - spent;
+          const noAzul = result >= 0;
+          const mes = dayjs(monthFilter + '-01').format('MMMM');
+          return (
+            <section className="dash-hero" aria-label="Resumo financeiro">
+              <div className="dash-hero-main">
+                <span className="dash-hero-label">Saldo em contas</span>
+                <span className="money-hero dash-hero-value">R$ {fmt(summary.balance)}</span>
+                {accounts.length > 0 && (
+                  <ul className="dash-hero-accounts">
+                    {accounts.map(acc => (
+                      <li key={acc.id}><span>{acc.name}</span> <span className="money">R$ {fmt(acc.saldoAtual)}</span></li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div className="dash-hero-side">
+                <span className="dash-hero-label">Resultado de {mes}</span>
+                <span className={`money-hero dash-hero-result ${noAzul ? 'pos' : 'neg'}`}>
+                  {noAzul ? '+' : '−'}R$ {fmt(Math.abs(result))}
+                </span>
+                <span className="dash-hero-verdict">
+                  {noAzul ? 'Você está no azul este mês.' : 'Você gastou mais do que ganhou este mês.'}
+                </span>
+                <span className="dash-hero-note">Ganhos menos despesas e compras no cartão</span>
+              </div>
+            </section>
+          );
+        })()}
+
         {/* ── Cards de resumo ── */}
         <div className="dash-grid-4">
-          <StatCard label="Ganhos" value={summary.income} icon={TrendingUp} iconBg="#f0fdf4" iconColor="#16a34a" trend={deltas.income} trendLabel={trendLabelFor('income')} goodDirection="up" />
-          <StatCard label="Despesas" value={summary.expense} icon={TrendingDown} iconBg="#fef2f2" iconColor="#dc2626" trend={deltas.expense} trendLabel={trendLabelFor('expense')} goodDirection="down" />
+          <StatCard label="Ganhos" value={summary.income} icon={TrendingUp} iconBg="#eaf7f1" iconColor="#12805a" trend={deltas.income} trendLabel={trendLabelFor('income')} goodDirection="up" />
+          <StatCard label="Despesas" value={summary.expense} icon={TrendingDown} iconBg="#fcefef" iconColor="#c43434" trend={deltas.expense} trendLabel={trendLabelFor('expense')} goodDirection="down" />
           <StatCard label="Cartão" value={summary.despesa_cartao} icon={CreditCard} iconBg="#f5f3ff" iconColor="#8b5cf6" trend={deltas.despesa_cartao} trendLabel={trendLabelFor('despesa_cartao')} goodDirection="down" />
-          <StatCard label="Transferências" value={summary.transfer} icon={Repeat2} iconBg="#eff6ff" iconColor="#3b82f6" />
+          <StatCard label="Transferências" value={summary.transfer} icon={Repeat2} iconBg="#e8f3fd" iconColor="#1f6fd1" />
         </div>
 
         {/* ── Contas a Pagar — resumo do mês ── */}
         <div style={{ marginBottom: 20 }}>
           <div style={{
-            background: '#fff', border: '1px solid #f1f5f9', borderRadius: 16,
+            background: '#fff', border: '1px solid #edf2f7', borderRadius: 16,
             padding: '20px 24px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div style={{ width: 36, height: 36, borderRadius: 10, background: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <CalendarCheck size={18} color="#d97706" />
+                  <CalendarCheck size={18} color="#a8650a" />
                 </div>
                 <div>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: '#0f172a' }}>Contas a Pagar</div>
-                  <div style={{ fontSize: 12, color: '#94a3b8' }}>{bills.paidCount} de {bills.count} pagas</div>
+                  <div style={{ fontSize: 15, fontWeight: 600, color: '#0c2d52' }}>Contas a pagar</div>
+                  <div style={{ fontSize: 12, color: '#8796ab' }}>{bills.paidCount} de {bills.count} pagas</div>
                 </div>
               </div>
               <button className="dash-btn" onClick={() => navigate('/contas-a-pagar')} style={{ fontSize: 12, padding: '6px 12px' }}>
@@ -311,23 +370,23 @@ const Dashboard = () => {
               </button>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
-              <div style={{ background: '#f8fafc', borderRadius: 10, padding: '12px 16px' }}>
-                <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '.3px' }}>Total</div>
-                <div style={{ fontSize: 20, fontWeight: 700, color: '#0f172a' }}>R$ {fmt(bills.total)}</div>
+              <div style={{ background: '#f6f9fc', borderRadius: 10, padding: '12px 16px' }}>
+                <div style={{ fontSize: 13, color: '#8796ab', fontWeight: 500, marginBottom: 2 }}>Total</div>
+                <div className="money" style={{ fontSize: 22, fontWeight: 650, color: '#0c2d52' }}>R$ {fmt(bills.total)}</div>
               </div>
-              <div style={{ background: '#f0fdf4', borderRadius: 10, padding: '12px 16px' }}>
-                <div style={{ fontSize: 11, color: '#16a34a', fontWeight: 600, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '.3px' }}>Pago</div>
-                <div style={{ fontSize: 20, fontWeight: 700, color: '#16a34a' }}>R$ {fmt(bills.paid)}</div>
+              <div style={{ background: '#eaf7f1', borderRadius: 10, padding: '12px 16px' }}>
+                <div style={{ fontSize: 13, color: '#12805a', fontWeight: 500, marginBottom: 2 }}>Pago</div>
+                <div className="money" style={{ fontSize: 22, fontWeight: 650, color: '#12805a' }}>R$ {fmt(bills.paid)}</div>
               </div>
-              <div style={{ background: bills.pending > 0 ? '#fef2f2' : '#f0fdf4', borderRadius: 10, padding: '12px 16px' }}>
-                <div style={{ fontSize: 11, color: bills.pending > 0 ? '#dc2626' : '#16a34a', fontWeight: 600, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '.3px' }}>Pendente</div>
-                <div style={{ fontSize: 20, fontWeight: 700, color: bills.pending > 0 ? '#dc2626' : '#16a34a' }}>R$ {fmt(bills.pending)}</div>
+              <div style={{ background: bills.pending > 0 ? '#fcefef' : '#eaf7f1', borderRadius: 10, padding: '12px 16px' }}>
+                <div style={{ fontSize: 13, color: bills.pending > 0 ? '#c43434' : '#12805a', fontWeight: 500, marginBottom: 2 }}>Pendente</div>
+                <div className="money" style={{ fontSize: 22, fontWeight: 650, color: bills.pending > 0 ? '#c43434' : '#12805a' }}>R$ {fmt(bills.pending)}</div>
               </div>
             </div>
             {bills.total > 0 && (
               <div style={{ marginTop: 12 }}>
-                <div style={{ height: 5, background: '#f1f5f9', borderRadius: 99, overflow: 'hidden' }}>
-                  <div style={{ height: '100%', borderRadius: 99, background: '#16a34a', width: `${Math.min((bills.paid / bills.total) * 100, 100)}%`, transition: 'width 0.4s' }} />
+                <div style={{ height: 5, background: '#edf2f7', borderRadius: 99, overflow: 'hidden' }}>
+                  <div style={{ height: '100%', borderRadius: 99, background: '#12805a', width: `${Math.min((bills.paid / bills.total) * 100, 100)}%`, transition: 'width 0.4s' }} />
                 </div>
               </div>
             )}
@@ -338,12 +397,12 @@ const Dashboard = () => {
         {billsForecast.length > 0 && (
           <div style={{ marginBottom: 20 }}>
             <div style={{
-              background: '#fff', border: '1px solid #f1f5f9', borderRadius: 16,
+              background: '#fff', border: '1px solid #edf2f7', borderRadius: 16,
               padding: '22px 24px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                <h3 style={{ fontSize: 15, fontWeight: 600, color: '#0f172a', margin: 0 }}>Previsão de compromissos</h3>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 12, color: '#94a3b8' }}>
+                <h3 style={{ fontSize: 15, fontWeight: 600, color: '#0c2d52', margin: 0 }}>Previsão de compromissos</h3>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 12, color: '#8796ab' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}><div style={{ width: 10, height: 10, borderRadius: 3, background: '#8b5cf6' }} /> Cartões</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}><div style={{ width: 10, height: 10, borderRadius: 3, background: '#f59e0b' }} /> Despesas fixas</div>
                 </div>
@@ -360,12 +419,12 @@ const Dashboard = () => {
                   return (
                     <div key={item.month} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
                       <div
-                        style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 600, color: '#0f172a' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 600, color: '#0c2d52' }}
                         title={item.source === 'bills' ? 'Baseado em contas a pagar cadastradas manualmente' : 'Calculado a partir de faturas de cartão e despesas fixas'}
                       >
                         {item.total > 0 ? `R$ ${fmt(item.total)}` : '-'}
                         {item.total > 0 && (
-                          <span style={{ width: 5, height: 5, borderRadius: '50%', background: item.source === 'bills' ? '#0f172a' : 'transparent', border: item.source === 'bills' ? 'none' : '1px solid #cbd5e1' }} />
+                          <span style={{ width: 5, height: 5, borderRadius: '50%', background: item.source === 'bills' ? '#0c2d52' : 'transparent', border: item.source === 'bills' ? 'none' : '1px solid #c6d2e0' }} />
                         )}
                       </div>
                       <div style={{ width: '100%', height: 130, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center' }}>
@@ -375,21 +434,21 @@ const Dashboard = () => {
                             {cardH > 0 && <div style={{ height: cardH, background: '#8b5cf6', transition: 'height 0.4s' }} />}
                           </div>
                         ) : (
-                          <div style={{ width: '70%', height: 4, background: '#f1f5f9', borderRadius: 99 }} />
+                          <div style={{ width: '70%', height: 4, background: '#edf2f7', borderRadius: 99 }} />
                         )}
                       </div>
-                      <div style={{ fontSize: 11, color: isCurrentMonth ? '#0f172a' : '#94a3b8', fontWeight: isCurrentMonth ? 700 : 400, textTransform: 'capitalize' }}>
+                      <div style={{ fontSize: 11, color: isCurrentMonth ? '#0c2d52' : '#8796ab', fontWeight: isCurrentMonth ? 700 : 400, textTransform: 'capitalize' }}>
                         {monthName}
                       </div>
-                      {isCurrentMonth && <div style={{ width: 4, height: 4, borderRadius: '50%', background: '#3b82f6' }} />}
+                      {isCurrentMonth && <div style={{ width: 4, height: 4, borderRadius: '50%', background: '#1f6fd1' }} />}
                     </div>
                   );
                 })}
               </div>
-              <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, color: '#94a3b8' }}>
+              <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, color: '#8796ab' }}>
                 <span>Calculado de faturas de cartões + despesas fixas</span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#0f172a' }} />
+                  <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#0c2d52' }} />
                   contas a pagar cadastradas
                 </span>
               </div>
@@ -397,41 +456,22 @@ const Dashboard = () => {
           </div>
         )}
 
-        {/* ── Saldo + Gastos + Cartões ── */}
-        <div className="dash-grid-3">
-          {/* Saldo */}
-          <Card>
-            <SectionTitle>Saldo em contas</SectionTitle>
-            <div style={{ fontSize: 28, fontWeight: 600, color: '#0f172a', letterSpacing: '-0.5px', marginBottom: 16 }}>
-              R$ {fmt(summary.balance)}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {accounts.map(acc => (
-                <div key={acc.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#3b82f6' }} />
-                    <span style={{ fontSize: 13, color: '#64748b' }}>{acc.name}</span>
-                  </div>
-                  <span style={{ fontSize: 13, fontWeight: 500, color: '#0f172a' }}>R$ {fmt(acc.saldoAtual)}</span>
-                </div>
-              ))}
-            </div>
-          </Card>
-
+        {/* ── Gastos + Cartões ── */}
+        <div className="dash-grid-2">
           {/* Gastos vs Meta */}
           <Card>
             <SectionTitle>Gastos do mês</SectionTitle>
-            <div style={{ fontSize: 28, fontWeight: 600, color: '#0f172a', letterSpacing: '-0.5px', marginBottom: 6 }}>
+            <div className="money-hero" style={{ fontSize: 32, color: '#0c2d52', marginBottom: 6 }}>
               R$ {fmt(usado)}
             </div>
-            <div style={{ fontSize: 12, color: '#94a3b8', marginBottom: 14 }}>
+            <div style={{ fontSize: 12, color: '#8796ab', marginBottom: 14 }}>
               Meta: R$ {fmt(meta)} · {percentual}% utilizado
             </div>
-            <div style={{ height: 6, background: '#f1f5f9', borderRadius: 99, overflow: 'hidden' }}>
+            <div style={{ height: 6, background: '#edf2f7', borderRadius: 99, overflow: 'hidden' }}>
               <div style={{
                 height: '100%', borderRadius: 99,
                 width: `${Math.min(percentual, 100)}%`,
-                background: percentual > 100 ? '#ef4444' : percentual > 80 ? '#f59e0b' : '#22c55e',
+                background: percentual > 100 ? '#d94444' : percentual > 80 ? '#f59e0b' : '#1fa274',
                 transition: 'width 0.4s',
               }} />
             </div>
@@ -441,12 +481,12 @@ const Dashboard = () => {
                   const pct = Math.min(Math.round(g.percentageUsed || 0), 100);
                   return (
                     <div key={g.id}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#64748b', marginBottom: 3 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#5a6b82', marginBottom: 3 }}>
                         <span>{g.Category?.name}</span>
                         <span>{pct}%</span>
                       </div>
-                      <div style={{ height: 4, background: '#f1f5f9', borderRadius: 99, overflow: 'hidden' }}>
-                        <div style={{ height: '100%', borderRadius: 99, width: `${pct}%`, background: pct > 80 ? '#ef4444' : '#3b82f6' }} />
+                      <div style={{ height: 4, background: '#edf2f7', borderRadius: 99, overflow: 'hidden' }}>
+                        <div style={{ height: '100%', borderRadius: 99, width: `${pct}%`, background: pct > 80 ? '#d94444' : '#1f6fd1' }} />
                       </div>
                     </div>
                   );
@@ -464,9 +504,9 @@ const Dashboard = () => {
               const visibleCards = showAllCards ? cards : cardsWithSpend;
               return (
                 <>
-                  {cards.length === 0 && <p style={{ fontSize: 13, color: '#94a3b8' }}>Nenhum cartão cadastrado.</p>}
+                  {cards.length === 0 && <p style={{ fontSize: 13, color: '#8796ab' }}>Nenhum cartão cadastrado.</p>}
                   {cards.length > 0 && cardsWithSpend.length === 0 && !showAllCards && (
-                    <p style={{ fontSize: 13, color: '#94a3b8' }}>Nenhum gasto neste mês nos cartões cadastrados.</p>
+                    <p style={{ fontSize: 13, color: '#8796ab' }}>Nenhum gasto neste mês nos cartões cadastrados.</p>
                   )}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxHeight: 380, overflowY: 'auto', paddingRight: 4 }}>
                     {visibleCards.map(card => {
@@ -474,10 +514,10 @@ const Dashboard = () => {
                   return (
                     <div key={card.id}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-                        <span style={{ fontSize: 13, fontWeight: 500, color: '#0f172a' }}>{card.name}</span>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>R$ {fmt(card.currentMonthSpent || 0)}</span>
+                        <span style={{ fontSize: 13, fontWeight: 500, color: '#0c2d52' }}>{card.name}</span>
+                        <span className="money" style={{ fontSize: 13, fontWeight: 700, color: '#0c2d52' }}>R$ {fmt(card.currentMonthSpent || 0)}</span>
                       </div>
-                      <div style={{ fontSize: 11, color: '#94a3b8' }} title="Despesas do tipo cartão lançadas sem selecionar um cartão específico">
+                      <div style={{ fontSize: 11, color: '#8796ab' }} title="Despesas do tipo cartão lançadas sem selecionar um cartão específico">
                         Despesas de cartão sem cartão vinculado
                       </div>
                     </div>
@@ -490,30 +530,30 @@ const Dashboard = () => {
                 return (
                   <div key={card.id}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 }}>
-                      <span style={{ fontSize: 13, fontWeight: 500, color: '#0f172a' }}>{card.name}</span>
+                      <span style={{ fontSize: 13, fontWeight: 500, color: '#0c2d52' }}>{card.name}</span>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
                         <span
-                          style={{ fontSize: 13, fontWeight: 700, color: card.currentMonthSpent > 0 ? '#0f172a' : '#94a3b8' }}
+                          style={{ fontSize: 13, fontWeight: 700, color: card.currentMonthSpent > 0 ? '#0c2d52' : '#8796ab' }}
                           title="Valor da fatura no mês selecionado"
                         >
                           R$ {fmt(card.currentMonthSpent || 0)}
                         </span>
-                        <span style={{ fontSize: 9, color: '#cbd5e1' }}>fatura do mês</span>
+                        <span style={{ fontSize: 9, color: '#c6d2e0' }}>fatura do mês</span>
                       </div>
                     </div>
                     <div
-                      style={{ height: 4, background: '#f1f5f9', borderRadius: 99, overflow: 'hidden', marginBottom: 4 }}
+                      style={{ height: 4, background: '#edf2f7', borderRadius: 99, overflow: 'hidden', marginBottom: 4 }}
                       title={`${pct}% do limite total comprometido (inclui parcelas futuras)`}
                     >
-                      <div style={{ height: '100%', borderRadius: 99, width: `${Math.min(pct, 100)}%`, background: pct > 80 ? '#ef4444' : '#22c55e' }} />
+                      <div style={{ height: '100%', borderRadius: 99, width: `${Math.min(pct, 100)}%`, background: pct > 80 ? '#d94444' : '#1fa274' }} />
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: '#94a3b8' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: '#8796ab' }}>
                       <span>Disponível: R$ {fmt(available)} de R$ {fmt(card.limit)}</span>
                       <span
                         style={{
                           fontSize: 10, fontWeight: 600, padding: '1px 6px', borderRadius: 999,
-                          background: pct > 80 ? '#fef2f2' : '#f0fdf4',
-                          color: pct > 80 ? '#dc2626' : '#16a34a',
+                          background: pct > 80 ? '#fcefef' : '#eaf7f1',
+                          color: pct > 80 ? '#c43434' : '#12805a',
                         }}
                         title="% do limite total já comprometido (inclui parcelas futuras), não é a fatura do mês acima"
                       >
@@ -529,7 +569,7 @@ const Dashboard = () => {
                       onClick={() => setShowAllCards(v => !v)}
                       style={{
                         marginTop: 12, background: 'none', border: 'none', cursor: 'pointer',
-                        fontSize: 12, color: '#3b82f6', fontFamily: "'DM Sans', sans-serif", padding: 0,
+                        fontSize: 12, color: '#1f6fd1', fontFamily: "inherit", padding: 0,
                       }}
                     >
                       {showAllCards ? 'Ocultar cartões sem gasto' : `Mostrar ${zeroCount} cartão${zeroCount > 1 ? 'ões' : ''} sem gasto neste mês`}
@@ -548,13 +588,13 @@ const Dashboard = () => {
             <SectionTitle>Receitas vs Despesas</SectionTitle>
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={incomeExpenseTrend} margin={{ top: 10, right: 10, bottom: 0, left: -10 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="mes" tick={{ fontSize: 11, fill: '#94a3b8' }} tickFormatter={v => { const [a, m] = v.split('-'); return new Date(a, m-1).toLocaleDateString('pt-BR', { month: 'short' }); }} />
-                <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} tickFormatter={fmtShort} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#edf2f7" />
+                <XAxis dataKey="mes" tick={{ fontSize: 11, fill: '#8796ab' }} tickFormatter={v => { const [a, m] = v.split('-'); return new Date(a, m-1).toLocaleDateString('pt-BR', { month: 'short' }); }} />
+                <YAxis tick={{ fontSize: 11, fill: '#8796ab' }} tickFormatter={fmtShort} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="receitas" fill="#22c55e" name="Receitas" radius={[4,4,0,0]} />
-                <Bar dataKey="despesas" fill="#ef4444" name="Despesas" radius={[4,4,0,0]} />
+                <Bar dataKey="receitas" fill="#1fa274" name="Receitas" radius={[4,4,0,0]} />
+                <Bar dataKey="despesas" fill="#d94444" name="Despesas" radius={[4,4,0,0]} />
               </BarChart>
             </ResponsiveContainer>
           </Card>
@@ -564,11 +604,11 @@ const Dashboard = () => {
             <SectionTitle>Evolução do saldo</SectionTitle>
             <ResponsiveContainer width="100%" height={240}>
               <LineChart data={monthlyBalanceTrend} margin={{ top: 10, right: 10, bottom: 0, left: -10 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="mes" tick={{ fontSize: 11, fill: '#94a3b8' }} tickFormatter={v => { const [a, m] = v.split('-'); return new Date(a, m-1).toLocaleDateString('pt-BR', { month: 'short' }); }} />
-                <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} tickFormatter={fmtShort} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#edf2f7" />
+                <XAxis dataKey="mes" tick={{ fontSize: 11, fill: '#8796ab' }} tickFormatter={v => { const [a, m] = v.split('-'); return new Date(a, m-1).toLocaleDateString('pt-BR', { month: 'short' }); }} />
+                <YAxis tick={{ fontSize: 11, fill: '#8796ab' }} tickFormatter={fmtShort} />
                 <Tooltip content={<CustomTooltip />} />
-                <Line type="monotone" dataKey="saldo" stroke="#3b82f6" name="Saldo" strokeWidth={2.5} dot={{ r: 3, fill: '#3b82f6' }} activeDot={{ r: 5 }} />
+                <Line type="monotone" dataKey="saldo" stroke="#1f6fd1" name="Saldo" strokeWidth={2.5} dot={{ r: 3, fill: '#1f6fd1' }} activeDot={{ r: 5 }} />
               </LineChart>
             </ResponsiveContainer>
           </Card>
@@ -579,7 +619,7 @@ const Dashboard = () => {
           <Card>
             <SectionTitle>Gastos por categoria</SectionTitle>
             {topCategories.length === 0
-              ? <p style={{ fontSize: 13, color: '#94a3b8' }}>Nenhuma despesa no período.</p>
+              ? <p style={{ fontSize: 13, color: '#8796ab' }}>Nenhuma despesa no período.</p>
               : <>
                 <ResponsiveContainer width="100%" height={200}>
                   <PieChart>
@@ -598,24 +638,24 @@ const Dashboard = () => {
                     return (
                       <div key={i}>
                         <div
-                          onClick={clickable ? () => navigate('/registros', { state: { categoryNames: cat.categoryNames || [cat.name], categoryLabel: cat.name, month: monthFilter, type: 'all' } }) : undefined}
+                          onClick={clickable ? () => navigate('/registros', { state: { categoryIds: cat.categoryIds, categoryNames: cat.categoryNames || [cat.name], categoryLabel: cat.name, month: monthFilter, type: 'all' } }) : undefined}
                           title={clickable ? `Ver transações de "${cat.name}" em ${dayjs(monthFilter + '-01').format('MMMM/YYYY')}` : undefined}
                           style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: clickable ? 'pointer' : 'default', padding: '2px 4px', borderRadius: 6 }}
-                          onMouseEnter={e => { if (clickable) e.currentTarget.style.background = '#f8fafc'; }}
+                          onMouseEnter={e => { if (clickable) e.currentTarget.style.background = '#f6f9fc'; }}
                           onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
                         >
                           <div style={{ width: 8, height: 8, borderRadius: '50%', background: cat.color, flexShrink: 0 }} />
                           <span style={{ fontSize: 14, flexShrink: 0 }}>{cat.icon}</span>
-                          <span style={{ fontSize: 13, color: clickable ? '#3b82f6' : '#64748b', flex: 1, textDecoration: clickable ? 'underline' : 'none', textDecorationColor: '#dbeafe' }}>{cat.name}</span>
-                          <span style={{ fontSize: 13, fontWeight: 500, color: '#0f172a' }}>R$ {fmt(cat.value)}</span>
-                          <span style={{ fontSize: 11, color: '#94a3b8', minWidth: 32, textAlign: 'right' }}>{cat.percentage}%</span>
+                          <span style={{ fontSize: 13, color: clickable ? '#1f6fd1' : '#5a6b82', flex: 1, textDecoration: clickable ? 'underline' : 'none', textDecorationColor: '#dbeafe' }}>{cat.name}</span>
+                          <span className="money" style={{ fontSize: 13, fontWeight: 500, color: '#0c2d52' }}>R$ {fmt(cat.value)}</span>
+                          <span style={{ fontSize: 11, color: '#8796ab', minWidth: 32, textAlign: 'right' }}>{cat.percentage}%</span>
                           {hasSubcats && (
                             <button
                               onClick={(e) => { e.stopPropagation(); setExpandedCategory(isExpanded ? null : cat.name); }}
                               title="Ver subcategorias"
                               style={{
                                 background: 'none', border: 'none', cursor: 'pointer', padding: 2,
-                                display: 'flex', color: '#94a3b8', flexShrink: 0,
+                                display: 'flex', color: '#8796ab', flexShrink: 0,
                                 transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s',
                               }}
                             >
@@ -627,11 +667,11 @@ const Dashboard = () => {
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, padding: '6px 4px 8px 34px' }}>
                             {cat.subcategories.map((sub, si) => (
                               <div key={si} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <span style={{ fontSize: 11, color: '#64748b', width: 96, flexShrink: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub.name}</span>
-                                <div style={{ flex: 1, height: 6, background: '#f1f5f9', borderRadius: 99, overflow: 'hidden' }}>
+                                <span style={{ fontSize: 11, color: '#5a6b82', width: 96, flexShrink: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub.name}</span>
+                                <div style={{ flex: 1, height: 6, background: '#edf2f7', borderRadius: 99, overflow: 'hidden' }}>
                                   <div style={{ height: '100%', borderRadius: 99, width: `${(sub.value / maxSubValue) * 100}%`, background: cat.color, opacity: 0.55 }} />
                                 </div>
-                                <span style={{ fontSize: 11, color: '#0f172a', fontWeight: 500, width: 64, textAlign: 'right', flexShrink: 0 }}>R$ {fmt(sub.value)}</span>
+                                <span className="money" style={{ fontSize: 11, color: '#0c2d52', fontWeight: 500, width: 64, textAlign: 'right', flexShrink: 0 }}>R$ {fmt(sub.value)}</span>
                               </div>
                             ))}
                           </div>
@@ -640,7 +680,7 @@ const Dashboard = () => {
                     );
                   })}
                 </div>
-                <p style={{ fontSize: 11, color: '#cbd5e1', marginTop: 10, marginBottom: 0 }}>
+                <p style={{ fontSize: 11, color: '#c6d2e0', marginTop: 10, marginBottom: 0 }}>
                   Clique numa categoria para ver as transações que a compõem, ou na seta pra ver as subcategorias
                 </p>
               </>
@@ -651,7 +691,7 @@ const Dashboard = () => {
           <Card style={{ overflow: 'hidden', minWidth: 0 }}>
             <SectionTitle>Gastos com cartões</SectionTitle>
             {cardSummaryChart.length === 0 ? (
-              <p style={{ fontSize: 13, color: '#94a3b8' }}>Nenhum dado disponível.</p>
+              <p style={{ fontSize: 13, color: '#8796ab' }}>Nenhum dado disponível.</p>
             ) : (
               <div style={{ overflowX: 'auto', overflowY: 'hidden', width: '100%' }}>
                 <BarChart
@@ -660,20 +700,20 @@ const Dashboard = () => {
                   data={cardSummaryChart}
                   margin={{ top: 28, right: 16, bottom: 8, left: 10 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#edf2f7" />
                   <XAxis
                     dataKey="mes"
-                    tick={{ fontSize: 11, fill: '#94a3b8' }}
+                    tick={{ fontSize: 11, fill: '#8796ab' }}
                     tickFormatter={v => { const [a, m] = v.split('-'); return new Date(a, m-1).toLocaleDateString('pt-BR', { month: 'short' }); }}
                   />
-                  <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} tickFormatter={fmtShort} width={45} />
+                  <YAxis tick={{ fontSize: 11, fill: '#8796ab' }} tickFormatter={fmtShort} width={45} />
                   <Tooltip content={<CustomTooltip />} />
                   <Bar dataKey="total" fill="#8b5cf6" name="Total cartões" radius={[4,4,0,0]}>
                     <LabelList
                       dataKey="total"
                       position="top"
                       formatter={v => v > 0 ? fmtShort(v) : ''}
-                      style={{ fontSize: 10, fill: '#8b5cf6', fontWeight: 600, fontFamily: "'DM Sans', sans-serif" }}
+                      style={{ fontSize: 10, fill: '#8b5cf6', fontWeight: 600, fontFamily: "inherit" }}
                     />
                   </Bar>
                 </BarChart>
@@ -695,9 +735,9 @@ const Dashboard = () => {
                 })}
                 margin={{ top: 10, right: 20, bottom: 0, left: -10 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="mes" tick={{ fontSize: 11, fill: '#94a3b8' }} tickFormatter={v => { const [a, m] = v.split('-'); return new Date(a, m-1).toLocaleDateString('pt-BR', { month: 'short' }); }} />
-                <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} tickFormatter={fmtShort} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#edf2f7" />
+                <XAxis dataKey="mes" tick={{ fontSize: 11, fill: '#8796ab' }} tickFormatter={v => { const [a, m] = v.split('-'); return new Date(a, m-1).toLocaleDateString('pt-BR', { month: 'short' }); }} />
+                <YAxis tick={{ fontSize: 11, fill: '#8796ab' }} tickFormatter={fmtShort} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 {categoryTrend.series.map(s => (
@@ -712,11 +752,11 @@ const Dashboard = () => {
         <div className="dash-grid-2">
           <Card>
             <SectionTitle>
-              <Store size={14} style={{ display: 'inline', verticalAlign: -2, marginRight: 6, color: '#94a3b8' }} />
+              <Store size={14} style={{ display: 'inline', verticalAlign: -2, marginRight: 6, color: '#8796ab' }} />
               Top estabelecimentos
             </SectionTitle>
             {topMerchants.length === 0 ? (
-              <p style={{ fontSize: 13, color: '#94a3b8' }}>Nenhuma despesa no período.</p>
+              <p style={{ fontSize: 13, color: '#8796ab' }}>Nenhuma despesa no período.</p>
             ) : (() => {
               const maxMerchant = Math.max(...topMerchants.map(m => m.value), 1);
               return (
@@ -724,14 +764,14 @@ const Dashboard = () => {
                   {topMerchants.map((m, i) => (
                     <div key={i}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4, gap: 8 }}>
-                        <span style={{ fontSize: 13, color: '#0f172a', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                          <span style={{ fontSize: 11, color: '#94a3b8', flexShrink: 0 }}>{i + 1}º</span>
+                        <span style={{ fontSize: 13, color: '#0c2d52', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                          <span style={{ fontSize: 11, color: '#8796ab', flexShrink: 0 }}>{i + 1}º</span>
                           <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</span>
-                          {m.count > 1 && <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 400, flexShrink: 0 }}>({m.count}x)</span>}
+                          {m.count > 1 && <span style={{ fontSize: 11, color: '#8796ab', fontWeight: 400, flexShrink: 0 }}>({m.count}x)</span>}
                         </span>
-                        <span style={{ fontSize: 13, fontWeight: 600, color: '#0f172a', flexShrink: 0 }}>R$ {fmt(m.value)}</span>
+                        <span className="money" style={{ fontSize: 13, fontWeight: 600, color: '#0c2d52', flexShrink: 0 }}>R$ {fmt(m.value)}</span>
                       </div>
-                      <div style={{ height: 6, background: '#f1f5f9', borderRadius: 99, overflow: 'hidden' }}>
+                      <div style={{ height: 6, background: '#edf2f7', borderRadius: 99, overflow: 'hidden' }}>
                         <div style={{ height: '100%', borderRadius: 99, width: `${(m.value / maxMerchant) * 100}%`, background: MERCHANT_BAR_COLOR }} />
                       </div>
                     </div>
@@ -767,14 +807,14 @@ const Dashboard = () => {
               for (let d = 1; d <= daysInMonth; d++) cells.push(d);
 
               if (dailySpending.length === 0) {
-                return <p style={{ fontSize: 13, color: '#94a3b8' }}>Nenhuma despesa no período.</p>;
+                return <p style={{ fontSize: 13, color: '#8796ab' }}>Nenhuma despesa no período.</p>;
               }
 
               return (
                 <div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, marginBottom: 4 }}>
                     {weekDayLabels.map((w, i) => (
-                      <div key={i} style={{ fontSize: 10, color: '#94a3b8', textAlign: 'center', fontWeight: 600 }}>{w}</div>
+                      <div key={i} style={{ fontSize: 10, color: '#8796ab', textAlign: 'center', fontWeight: 600 }}>{w}</div>
                     ))}
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
@@ -791,8 +831,8 @@ const Dashboard = () => {
                             aspectRatio: '1', borderRadius: 6, background: HEATMAP_STEPS[idx],
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             fontSize: 10, fontWeight: 600,
-                            color: idx >= 3 ? '#fff' : '#64748b',
-                            border: dateStr === todayStr ? '1.5px solid #0f172a' : 'none',
+                            color: idx >= 3 ? '#fff' : '#5a6b82',
+                            border: dateStr === todayStr ? '1.5px solid #0c2d52' : 'none',
                             boxSizing: 'border-box',
                           }}
                         >
@@ -802,11 +842,11 @@ const Dashboard = () => {
                     })}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4, marginTop: 12 }}>
-                    <span style={{ fontSize: 10, color: '#94a3b8' }}>menos</span>
+                    <span style={{ fontSize: 10, color: '#8796ab' }}>menos</span>
                     {HEATMAP_STEPS.map((c, i) => (
                       <div key={i} style={{ width: 12, height: 12, borderRadius: 3, background: c }} />
                     ))}
-                    <span style={{ fontSize: 10, color: '#94a3b8' }}>mais</span>
+                    <span style={{ fontSize: 10, color: '#8796ab' }}>mais</span>
                   </div>
                 </div>
               );
@@ -818,7 +858,7 @@ const Dashboard = () => {
         {monthlyGoals.length > 0 && (
           <Card style={{ marginBottom: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-              <h3 style={{ fontSize: 15, fontWeight: 600, color: '#0f172a', margin: 0 }}>Metas mensais</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 600, color: '#0c2d52', margin: 0 }}>Metas mensais</h3>
               <button className="dash-btn" onClick={() => navigate('/metas')} style={{ fontSize: 12, padding: '6px 12px' }}>
                 Ver todas <ArrowRight size={12} />
               </button>
@@ -828,17 +868,17 @@ const Dashboard = () => {
                 const pct = Math.min(Math.round(goal.percentageUsed || 0), 100);
                 const over = (goal.percentageUsed || 0) > 100;
                 return (
-                  <div key={goal.id} style={{ background: '#f8fafc', borderRadius: 10, padding: '14px 16px', border: '1px solid #f1f5f9' }}>
+                  <div key={goal.id} style={{ background: '#f6f9fc', borderRadius: 10, padding: '14px 16px', border: '1px solid #edf2f7' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                      <span style={{ fontSize: 13, fontWeight: 500, color: '#0f172a' }}>{goal.Category?.name}</span>
-                      <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 999, background: over ? '#fef2f2' : '#f0fdf4', color: over ? '#dc2626' : '#16a34a' }}>
+                      <span style={{ fontSize: 13, fontWeight: 500, color: '#0c2d52' }}>{goal.Category?.name}</span>
+                      <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 999, background: over ? '#fcefef' : '#eaf7f1', color: over ? '#c43434' : '#12805a' }}>
                         {Math.round(goal.percentageUsed || 0)}%
                       </span>
                     </div>
-                    <div style={{ height: 4, background: '#e2e8f0', borderRadius: 99, overflow: 'hidden', marginBottom: 6 }}>
-                      <div style={{ height: '100%', borderRadius: 99, width: `${pct}%`, background: over ? '#ef4444' : pct > 80 ? '#f59e0b' : '#22c55e' }} />
+                    <div style={{ height: 4, background: '#dce4ee', borderRadius: 99, overflow: 'hidden', marginBottom: 6 }}>
+                      <div style={{ height: '100%', borderRadius: 99, width: `${pct}%`, background: over ? '#d94444' : pct > 80 ? '#f59e0b' : '#1fa274' }} />
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#94a3b8' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#8796ab' }}>
                       <span>R$ {fmt(goal.usedAmount)}</span>
                       <span>R$ {fmt(goal.amount)}</span>
                     </div>
@@ -853,7 +893,7 @@ const Dashboard = () => {
         {goals.length > 0 && (
           <Card>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-              <h3 style={{ fontSize: 15, fontWeight: 600, color: '#0f172a', margin: 0 }}>Objetivos financeiros</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 600, color: '#0c2d52', margin: 0 }}>Objetivos financeiros</h3>
               <button className="dash-btn" onClick={() => navigate('/goals')} style={{ fontSize: 12, padding: '6px 12px' }}>
                 Ver todos <ArrowRight size={12} />
               </button>
@@ -863,17 +903,17 @@ const Dashboard = () => {
                 const pct = Math.min(Math.round((goal.currentAmount / (goal.targetAmount || 1)) * 100), 100);
                 const done = goal.currentAmount >= goal.targetAmount;
                 return (
-                  <div key={i} style={{ background: '#f8fafc', borderRadius: 10, padding: '14px 16px', border: '1px solid #f1f5f9' }}>
+                  <div key={i} style={{ background: '#f6f9fc', borderRadius: 10, padding: '14px 16px', border: '1px solid #edf2f7' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                      <span style={{ fontSize: 13, fontWeight: 500, color: '#0f172a' }}>{goal.name}</span>
-                      <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 999, background: done ? '#f0fdf4' : '#eff6ff', color: done ? '#16a34a' : '#2563eb' }}>
+                      <span style={{ fontSize: 13, fontWeight: 500, color: '#0c2d52' }}>{goal.name}</span>
+                      <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 999, background: done ? '#eaf7f1' : '#e8f3fd', color: done ? '#12805a' : '#1a5fb8' }}>
                         {done ? 'Concluído' : `${pct}%`}
                       </span>
                     </div>
-                    <div style={{ height: 4, background: '#e2e8f0', borderRadius: 99, overflow: 'hidden', marginBottom: 6 }}>
-                      <div style={{ height: '100%', borderRadius: 99, width: `${pct}%`, background: done ? '#22c55e' : '#3b82f6' }} />
+                    <div style={{ height: 4, background: '#dce4ee', borderRadius: 99, overflow: 'hidden', marginBottom: 6 }}>
+                      <div style={{ height: '100%', borderRadius: 99, width: `${pct}%`, background: done ? '#1fa274' : '#1f6fd1' }} />
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#94a3b8' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#8796ab' }}>
                       <span>R$ {fmt(goal.currentAmount)}</span>
                       <span>R$ {fmt(goal.targetAmount)}</span>
                     </div>

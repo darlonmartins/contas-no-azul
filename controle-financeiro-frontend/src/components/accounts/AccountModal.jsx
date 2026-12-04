@@ -76,34 +76,33 @@ const AccountModal = ({ isOpen, onClose, onSubmit, editingAccount }) => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
-        .am-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); font-family: 'DM Sans', sans-serif; }
+        .am-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); font-family: inherit; }
         .am-modal { background: #fff; border-radius: 18px; width: 95%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
         .am-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 0; }
-        .am-title { font-size: 17px; font-weight: 600; color: #0f172a; letter-spacing: -0.3px; }
-        .am-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: #f1f5f9; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #64748b; transition: background 0.15s; }
-        .am-close:hover { background: #e2e8f0; }
+        .am-title { font-size: 17px; font-weight: 600; color: #0c2d52; letter-spacing: -0.3px; }
+        .am-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: #edf2f7; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #5a6b82; transition: background 0.15s; }
+        .am-close:hover { background: #dce4ee; }
         .am-body { padding: 20px 24px 24px; }
         .am-field { margin-bottom: 14px; }
-        .am-field label { font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.2px; }
-        .am-input, .am-select { width: 100%; padding: 10px 13px; border: 1.5px solid #e2e8f0; border-radius: 9px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: #0f172a; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
-        .am-input:focus, .am-select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
-        .am-input::placeholder { color: #94a3b8; }
-        .am-bank-trigger { width: 100%; padding: 10px 13px; border: 1.5px solid #e2e8f0; border-radius: 9px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: #0f172a; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
-        .am-bank-trigger:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); outline: none; }
-        .am-bank-dropdown { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1.5px solid #e2e8f0; border-radius: 10px; max-height: 220px; overflow-y: auto; z-index: 10; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+        .am-field label { font-size: 13px; font-weight: 500; color: #34465e; display: block; margin-bottom: 5px; letter-spacing: 0.2px; }
+        .am-input, .am-select { width: 100%; padding: 10px 13px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 14px; font-family: inherit; color: #0c2d52; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+        .am-input:focus, .am-select:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .am-input::placeholder { color: #8796ab; }
+        .am-bank-trigger { width: 100%; padding: 10px 13px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 14px; font-family: inherit; color: #0c2d52; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+        .am-bank-trigger:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); outline: none; }
+        .am-bank-dropdown { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1.5px solid #dce4ee; border-radius: 10px; max-height: 220px; overflow-y: auto; z-index: 10; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
         .am-bank-option { display: flex; align-items: center; gap: 10px; padding: 10px 13px; cursor: pointer; transition: background 0.1s; font-size: 14px; }
-        .am-bank-option:hover { background: #f8fafc; }
-        .am-check-wrap { display: flex; align-items: center; gap: 8px; padding: 8px 0; cursor: pointer; font-size: 13px; color: #374151; font-weight: 500; }
-        .am-check-wrap input[type=checkbox] { width: 16px; height: 16px; accent-color: #3b82f6; cursor: pointer; }
-        .am-divider { height: 1px; background: #f1f5f9; margin: 4px 0 14px; }
-        .am-btn-primary { width: 100%; padding: 11px; border-radius: 9px; border: none; background: #0f172a; color: #fff; font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background 0.15s; }
-        .am-btn-primary:hover { background: #1e293b; }
+        .am-bank-option:hover { background: #f6f9fc; }
+        .am-check-wrap { display: flex; align-items: center; gap: 8px; padding: 8px 0; cursor: pointer; font-size: 13px; color: #34465e; font-weight: 500; }
+        .am-check-wrap input[type=checkbox] { width: 16px; height: 16px; accent-color: #1f6fd1; cursor: pointer; }
+        .am-divider { height: 1px; background: #edf2f7; margin: 4px 0 14px; }
+        .am-btn-primary { width: 100%; padding: 11px; border-radius: 9px; border: none; background: #0c2d52; color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+        .am-btn-primary:hover { background: #163d68; }
         .am-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-        .am-btn-outline { width: 100%; padding: 11px; border-radius: 9px; border: 1.5px solid #e2e8f0; background: #fff; color: #374151; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background 0.15s; }
-        .am-btn-outline:hover { background: #f8fafc; }
+        .am-btn-outline { width: 100%; padding: 11px; border-radius: 9px; border: 1.5px solid #dce4ee; background: #fff; color: #34465e; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+        .am-btn-outline:hover { background: #f6f9fc; }
         .am-success { display: flex; flex-direction: column; align-items: center; padding: 32px 24px; text-align: center; gap: 10px; }
-        .am-success-icon { width: 56px; height: 56px; border-radius: 16px; background: #f0fdf4; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+        .am-success-icon { width: 56px; height: 56px; border-radius: 16px; background: #eaf7f1; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
       `}</style>
 
       <div className="am-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
@@ -115,11 +114,11 @@ const AccountModal = ({ isOpen, onClose, onSubmit, editingAccount }) => {
           <div className="am-body">
             {success ? (
               <div className="am-success">
-                <div className="am-success-icon"><CheckCircle2 size={28} color="#16a34a" /></div>
-                <h3 style={{ fontSize: 17, fontWeight: 600, color: "#0f172a", margin: 0 }}>
+                <div className="am-success-icon"><CheckCircle2 size={28} color="#12805a" /></div>
+                <h3 style={{ fontSize: 17, fontWeight: 600, color: "#0c2d52", margin: 0 }}>
                   {wasEditing ? "Conta atualizada!" : "Conta cadastrada!"}
                 </h3>
-                <p style={{ fontSize: 14, color: "#64748b", margin: "0 0 16px" }}>
+                <p style={{ fontSize: 14, color: "#5a6b82", margin: "0 0 16px" }}>
                   {wasEditing ? "As informações foram salvas." : "Sua nova conta já está disponível."}
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
@@ -147,9 +146,9 @@ const AccountModal = ({ isOpen, onClose, onSubmit, editingAccount }) => {
                         <span>{selectedBank.name}</span>
                       </div>
                     ) : (
-                      <span style={{ color: "#94a3b8" }}>Selecione um banco</span>
+                      <span style={{ color: "#8796ab" }}>Selecione um banco</span>
                     )}
-                    <ChevronDown size={16} color="#94a3b8" style={{ transform: showBanks ? "rotate(180deg)" : "none", transition: "transform 0.15s" }} />
+                    <ChevronDown size={16} color="#8796ab" style={{ transform: showBanks ? "rotate(180deg)" : "none", transition: "transform 0.15s" }} />
                   </button>
                   {showBanks && (
                     <div className="am-bank-dropdown">

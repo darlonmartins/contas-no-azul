@@ -24,9 +24,9 @@ const fmt = (v) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigit
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 14px", fontSize: 13, boxShadow: "0 4px 16px rgba(0,0,0,0.08)" }}>
-      <p style={{ fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>{label}</p>
-      <p style={{ color: "#7c3aed" }}>R$ {fmt(payload[0].value)}</p>
+    <div style={{ background: "#fff", border: "1px solid #dce4ee", borderRadius: 10, padding: "10px 14px", fontSize: 13, boxShadow: "0 4px 16px rgba(0,0,0,0.08)" }}>
+      <p style={{ fontWeight: 600, color: "#0c2d52", marginBottom: 4 }}>{label}</p>
+      <p className="money" style={{ color: "#7c3aed" }}>R$ {fmt(payload[0].value)}</p>
     </div>
   );
 };
@@ -188,54 +188,75 @@ const CardDetails = () => {
   const cardAvailable   = selectedCard.availableLimit || 0;
   const totalSpentMonth = transactions.reduce((s, t) => s + parseFloat(t.amount || 0), 0);
   const usedPercentage  = cardLimit > 0 ? Math.round(((cardLimit - cardAvailable) / cardLimit) * 100) : 0;
-  const barColor        = usedPercentage > 80 ? "#ef4444" : usedPercentage > 50 ? "#f59e0b" : "#22c55e";
+  const barColor        = usedPercentage > 80 ? "#d94444" : usedPercentage > 50 ? "#f59e0b" : "#1fa274";
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
-        .cd-page { font-family: 'DM Sans', sans-serif; }
-        .cd-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 9px; border: none; font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.15s; }
-        .cd-btn-dark { background: #0f172a; color: #fff; }
-        .cd-btn-dark:hover { background: #1e293b; }
+        .cd-page { font-family: inherit; }
+        .cd-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 9px; border: none; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; transition: all 0.15s; }
+        .cd-btn-dark { background: #0c2d52; color: #fff; }
+        .cd-btn-dark:hover { background: #163d68; }
         .cd-btn-purple { background: #7c3aed; color: #fff; }
         .cd-btn-purple:hover { background: #6d28d9; }
-        .cd-btn-outline { background: #fff; color: #374151; border: 1.5px solid #e2e8f0; }
-        .cd-btn-outline:hover { background: #f8fafc; }
-        .cd-card { background: #fff; border: 1.5px solid #f1f5f9; border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; }
-        .cd-select, .cd-month { padding: 9px 13px; border: 1.5px solid #e2e8f0; border-radius: 9px; font-size: 13px; font-family: 'DM Sans', sans-serif; color: #0f172a; background: #fff; outline: none; transition: border-color 0.15s; }
-        .cd-select:focus, .cd-month:focus { border-color: #3b82f6; }
-        .cd-tx-item { background: #fff; border: 1px solid #f1f5f9; border-radius: 12px; padding: 13px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; transition: box-shadow 0.15s; }
+        .cd-btn-outline { background: #fff; color: #34465e; border: 1.5px solid #dce4ee; }
+        .cd-btn-outline:hover { background: #f6f9fc; }
+        .cd-card { background: #fff; border: 1.5px solid #edf2f7; border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; }
+        .cd-select, .cd-month { padding: 9px 13px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 13px; font-family: inherit; color: #0c2d52; background: #fff; outline: none; transition: border-color 0.15s; }
+        .cd-select:focus, .cd-month:focus { border-color: #1f6fd1; }
+        .cd-tx-item { background: #fff; border: 1px solid #edf2f7; border-radius: 12px; padding: 13px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; transition: box-shadow 0.15s; }
         .cd-tx-item:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
         .cd-action-btn { width: 30px; height: 30px; border-radius: 7px; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
-        .cd-label { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+        .cd-label { font-size: 13px; font-weight: 500; color: #5a6b82; margin-bottom: 4px; }
         .cd-tx-item.reconciled { background: #f0fdfa; border-color: #99f6e4; }
-        .cd-tx-item.reconciled .cd-tx-title { text-decoration: line-through; color: #94a3b8; }
-        .cd-tx-item.reconciled .cd-tx-meta, .cd-tx-item.reconciled .cd-tx-amount { color: #94a3b8 !important; }
-        .cd-tx-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #cbd5e1; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; transition: all 0.15s; }
+        .cd-tx-item.reconciled .cd-tx-title { text-decoration: line-through; color: #8796ab; }
+        .cd-tx-item.reconciled .cd-tx-meta, .cd-tx-item.reconciled .cd-tx-amount { color: #8796ab !important; }
+        .cd-tx-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #c6d2e0; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; transition: all 0.15s; }
         .cd-tx-check:hover { border-color: #14b8a6; }
         .cd-tx-check.on { background: #14b8a6; border-color: #14b8a6; }
-        .cd-rec-bar { height: 6px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
+        .cd-rec-bar { height: 6px; background: #edf2f7; border-radius: 99px; overflow: hidden; }
         .cd-rec-fill { height: 100%; background: #14b8a6; border-radius: 99px; transition: width 0.3s; }
-        .cd-link-btn { background: none; border: none; padding: 4px 6px; border-radius: 6px; font-size: 12px; font-weight: 500; font-family: 'DM Sans', sans-serif; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-        .cd-link-btn:hover { background: #f1f5f9; color: #0f172a; }
-        .cd-section-title { font-size: 15px; font-weight: 600; color: '#0f172a'; letter-spacing: '-0.2px'; margin: '0 0 14px'; }
+        .cd-link-btn { background: none; border: none; padding: 4px 6px; border-radius: 6px; font-size: 12px; font-weight: 500; font-family: inherit; color: #5a6b82; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+        .cd-link-btn:hover { background: #edf2f7; color: #0c2d52; }
+        .cd-invoice { padding: 22px 24px; }
+        .cd-invoice-id { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .cd-status { margin-left: auto; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+        .cd-invoice-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid #edf2f7; }
+        .cd-invoice-value { font-size: 42px; color: #0c2d52; margin: 2px 0 8px; }
+        .cd-invoice-dates { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: #5a6b82; }
+        .cd-btn-pay { background: #12805a; color: #fff; padding: 11px 20px; font-size: 14px; font-weight: 600; }
+        .cd-btn-pay:hover { background: #0f6b4b; }
+        .cd-btn-paid { background: #eaf7f1; color: #12805a; border: 1.5px solid #bfe6d4; padding: 10px 18px; font-size: 14px; font-weight: 600; }
+        .cd-btn-paid:hover { background: #dff1e8; }
+        .cd-limit { padding-top: 18px; }
+        .cd-limit-head { display: flex; justify-content: space-between; font-size: 13px; color: #5a6b82; margin-bottom: 8px; }
+        .cd-limit-bar { height: 8px; background: #edf2f7; border-radius: 99px; overflow: hidden; }
+        .cd-limit-bar > div { height: 100%; border-radius: 99px; transition: width 0.4s; }
+        .cd-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 18px 0 0; }
+        .cd-figures dt { font-size: 13px; color: #5a6b82; margin-bottom: 2px; }
+        .cd-figures dd { margin: 0; font-size: 17px; font-weight: 600; color: #0c2d52; }
+        @media (max-width: 720px) { .cd-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cd-invoice-value { font-size: 34px; } }
+        html.dark .cd-card, html.dark .cd-tx-item { background: var(--bg-card); border-color: var(--border); }
+        html.dark .cd-invoice-value, html.dark .cd-figures dd, html.dark .cd-tx-title { color: var(--text-primary) !important; }
+        html.dark .cd-invoice-main, html.dark .cd-limit-bar { border-color: var(--border); }
+        html.dark .cd-tx-item.reconciled { background: #0d2f33; border-color: #115e59; }
+        .cd-section-title { font-size: 15px; font-weight: 600; color: '#0c2d52'; letter-spacing: '-0.2px'; margin: '0 0 14px'; }
       `}</style>
 
       <div className="cd-page">
         {/* Voltar */}
-        <Link to="/cards" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "#64748b", textDecoration: "none", marginBottom: 20 }}
-          onMouseEnter={e => e.currentTarget.style.color = "#0f172a"}
-          onMouseLeave={e => e.currentTarget.style.color = "#64748b"}
+        <Link to="/cards" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "#5a6b82", textDecoration: "none", marginBottom: 20 }}
+          onMouseEnter={e => e.currentTarget.style.color = "#0c2d52"}
+          onMouseLeave={e => e.currentTarget.style.color = "#5a6b82"}
         >
           <ArrowLeft size={15} /> Voltar para Cartões
         </Link>
 
         {/* Header */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
+        <div className="page-head">
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 600, color: "#0f172a", letterSpacing: "-0.4px", margin: "0 0 4px" }}>Fatura do Cartão</h1>
-            {dateRange && <p style={{ fontSize: 12, color: "#94a3b8", margin: 0 }}>Período: {dateRange.start} → {dateRange.end}</p>}
+            <h1 className="page-title">Fatura do cartão</h1>
+            {dateRange && <p className="page-sub">Compras de {dateRange.start} a {dateRange.end}</p>}
           </div>
         </div>
 
@@ -256,132 +277,100 @@ const CardDetails = () => {
 
         {selectedCardId && (
           <>
-            {/* Card info */}
-            <div className="cd-card">
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <div style={{ width: 40, height: 40, borderRadius: 10, background: "#f5f3ff", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <CreditCard size={20} color="#7c3aed" />
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 16, fontWeight: 600, color: "#0f172a" }}>{selectedCard.name || "Cartão"}</div>
-                    <div style={{ fontSize: 12, color: "#94a3b8" }}>{selectedCard.brand}</div>
-                  </div>
-                </div>
-                <span style={{
-                  fontSize: 12, fontWeight: 600, padding: "4px 10px", borderRadius: 999,
-                  background: usedPercentage > 80 ? "#fef2f2" : "#f0fdf4",
-                  color: usedPercentage > 80 ? "#dc2626" : "#16a34a",
-                }}>
-                  {usedPercentage}% usado
-                </span>
-              </div>
-
-              {/* Barra */}
-              <div style={{ height: 5, background: "#f1f5f9", borderRadius: 99, overflow: "hidden", marginBottom: 16 }}>
-                <div style={{ height: "100%", borderRadius: 99, width: `${Math.min(usedPercentage, 100)}%`, background: barColor, transition: "width 0.4s" }} />
-              </div>
-
-              {/* Limites + datas */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 16, marginBottom: 16 }}>
-                <div>
-                  <div className="cd-label">Limite total</div>
-                  <div style={{ fontSize: 16, fontWeight: 600, color: "#0f172a" }}>R$ {fmt(cardLimit)}</div>
-                </div>
-                <div>
-                  <div className="cd-label">Disponível</div>
-                  <div style={{ fontSize: 16, fontWeight: 600, color: "#16a34a" }}>R$ {fmt(cardAvailable)}</div>
-                </div>
-                {invoiceInfo?.closingDate && (
-                  <div>
-                    <div className="cd-label">Fechamento</div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 13, color: "#374151" }}>
-                      <Calendar size={13} color="#94a3b8" />
-                      {format(new Date(invoiceInfo.closingDate), "dd/MM/yyyy")}
+            {/* Fatura do mês: valor em destaque, pagamento ao lado, limite abaixo */}
+            {(() => {
+              const monthName = format(parseISO(month + "-01"), "MMMM", { locale: ptBR });
+              const due = invoiceInfo?.dueDate ? new Date(invoiceInfo.dueDate) : null;
+              const closing = invoiceInfo?.closingDate ? new Date(invoiceInfo.closingDate) : null;
+              const overdue = invoice && !invoice.paid && due && due < new Date(new Date().toDateString());
+              const status = invoice?.paid
+                ? { label: "Paga", bg: "#eaf7f1", color: "#12805a" }
+                : overdue
+                  ? { label: "Vencida", bg: "#fcefef", color: "#c43434" }
+                  : { label: "Em aberto", bg: "#e8f3fd", color: "#1a5fb8" };
+              return (
+                <section className="cd-card cd-invoice">
+                  <div className="cd-invoice-id">
+                    <div style={{ width: 40, height: 40, borderRadius: 10, background: "#f5f3ff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                      <CreditCard size={20} color="#7c3aed" />
                     </div>
-                  </div>
-                )}
-                {invoiceInfo?.dueDate && (
-                  <div>
-                    <div className="cd-label">Vencimento</div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 13, color: "#374151" }}>
-                      <Calendar size={13} color="#94a3b8" />
-                      {format(new Date(invoiceInfo.dueDate), "dd/MM/yyyy")}
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 16, fontWeight: 600, color: "#0c2d52" }}>{selectedCard.name || "Cartão"}</div>
+                      <div style={{ fontSize: 13, color: "#8796ab" }}>{selectedCard.brand}</div>
                     </div>
+                    {invoice && (
+                      <span className="cd-status" style={{ background: status.bg, color: status.color }}>{status.label}</span>
+                    )}
                   </div>
-                )}
-              </div>
 
-              {/* Botão pagar fatura */}
-              {invoice && (
-                <div style={{ display: "flex", justifyContent: "center" }}>
-                  {invoice.paid ? (
-                    <button
-                      onClick={() => setIsUnmarkModalOpen(true)}
-                      style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "9px 18px", borderRadius: 9, border: "1.5px solid #bbf7d0", background: "#f0fdf4", color: "#16a34a", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}
-                    >
-                      <CheckCircle2 size={15} /> Fatura paga — clique para desfazer
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => setIsPayModalOpen(true)}
-                      style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 20px", borderRadius: 9, border: "none", background: "#16a34a", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}
-                    >
-                      <CheckCircle2 size={15} /> Marcar fatura como paga
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Resumo da fatura */}
-            <div className="cd-card">
-              <h3 style={{ fontSize: 15, fontWeight: 600, color: "#0f172a", margin: "0 0 16px" }}>Resumo da fatura</h3>
-              <div>
-                {[
-                  { label: "Fatura atual", value: totalSpentMonth },
-                  { label: "Parcelas futuras", value: futureInstallmentsTotal },
-                ].map((row, i) => (
-                  <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: "1px solid #f1f5f9" }}>
-                    <span style={{ fontSize: 13, color: "#64748b" }}>{row.label}</span>
-                    <span style={{ fontSize: 14, fontWeight: 500, color: "#0f172a" }}>R$ {fmt(row.value)}</span>
+                  <div className="cd-invoice-main">
+                    <div style={{ minWidth: 0 }}>
+                      <div className="cd-label">Fatura de {monthName}</div>
+                      <div className="money-hero cd-invoice-value">R$ {fmt(invoice?.paid ? invoice.amount : totalSpentMonth)}</div>
+                      {(closing || due) && (
+                        <div className="cd-invoice-dates">
+                          <Calendar size={14} color="#8796ab" />
+                          {closing && <span>Fecha em {format(closing, "dd/MM")}</span>}
+                          {due && <span style={overdue ? { color: "#c43434", fontWeight: 600 } : undefined}>Vence em {format(due, "dd/MM/yyyy")}</span>}
+                        </div>
+                      )}
+                    </div>
+                    {invoice && (invoice.paid ? (
+                      <button className="cd-btn cd-btn-paid" onClick={() => setIsUnmarkModalOpen(true)} title="Desfazer pagamento">
+                        <CheckCircle2 size={16} /> Fatura paga
+                      </button>
+                    ) : (
+                      <button className="cd-btn cd-btn-pay" onClick={() => setIsPayModalOpen(true)}>
+                        <CheckCircle2 size={16} /> Pagar fatura
+                      </button>
+                    ))}
                   </div>
-                ))}
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 12 }}>
-                  <span style={{ fontSize: 14, fontWeight: 600, color: "#0f172a" }}>Total comprometido</span>
-                  <span style={{ fontSize: 18, fontWeight: 600, color: "#7c3aed", letterSpacing: "-0.5px" }}>
-                    R$ {fmt(totalSpentMonth + futureInstallmentsTotal)}
-                  </span>
-                </div>
-              </div>
-            </div>
+
+                  <div className="cd-limit">
+                    <div className="cd-limit-head">
+                      <span>Limite usado</span>
+                      <span className="money" style={{ fontWeight: 600, color: usedPercentage > 80 ? "#c43434" : "#0c2d52" }}>{usedPercentage}%</span>
+                    </div>
+                    <div className="cd-limit-bar" role="progressbar" aria-valuenow={usedPercentage} aria-valuemin={0} aria-valuemax={100} aria-label="Limite usado">
+                      <div style={{ width: `${Math.min(usedPercentage, 100)}%`, background: barColor }} />
+                    </div>
+                    <dl className="cd-figures">
+                      <div><dt>Disponível</dt><dd className="money" style={{ color: "#12805a" }}>R$ {fmt(cardAvailable)}</dd></div>
+                      <div><dt>Limite total</dt><dd className="money">R$ {fmt(cardLimit)}</dd></div>
+                      <div><dt>Parcelas futuras</dt><dd className="money">R$ {fmt(futureInstallmentsTotal)}</dd></div>
+                      <div><dt>Total comprometido</dt><dd className="money">R$ {fmt(totalSpentMonth + futureInstallmentsTotal)}</dd></div>
+                    </dl>
+                  </div>
+                </section>
+              );
+            })()}
 
             {/* Gráfico */}
             <div className="cd-card">
-              <h3 style={{ fontSize: 15, fontWeight: 600, color: "#0f172a", margin: "0 0 16px" }}>Previsão de gastos futuros</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 600, color: "#0c2d52", margin: "0 0 16px" }}>Previsão de gastos futuros</h3>
               {chartData.length === 0 ? (
-                <div style={{ textAlign: "center", padding: "32px 0", color: "#94a3b8", fontSize: 14 }}>
+                <div style={{ textAlign: "center", padding: "32px 0", color: "#8796ab", fontSize: 14 }}>
                   Nenhuma previsão de gastos futuros.
                 </div>
               ) : (
                 <>
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={chartData} margin={{ top: 30, right: 10, bottom: 30, left: -10 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#94a3b8" }} angle={-30} textAnchor="end" />
-                      <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} tickFormatter={v => `R$${(v/1000).toFixed(0)}k`} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#edf2f7" />
+                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#8796ab" }} angle={-30} textAnchor="end" />
+                      <YAxis tick={{ fontSize: 11, fill: "#8796ab" }} tickFormatter={v => v >= 1000 ? `R$ ${(v/1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil` : `R$ ${v}`} width={72} />
                       <Tooltip content={<CustomTooltip />} />
                       <Bar dataKey="total" fill="#7c3aed" radius={[5, 5, 0, 0]}>
                         <LabelList
                           dataKey="total"
                           position="top"
                           formatter={v => `R$ ${fmt(v)}`}
-                          style={{ fontSize: 11, fill: "#7c3aed", fontWeight: 600, fontFamily: "'DM Sans', sans-serif" }}
+                          style={{ fontSize: 11, fill: "#7c3aed", fontWeight: 600, fontFamily: "inherit" }}
                         />
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
-                  <p style={{ fontSize: 12, color: "#94a3b8", textAlign: "center", marginTop: 8 }}>
+                  <p style={{ fontSize: 12, color: "#8796ab", textAlign: "center", marginTop: 8 }}>
                     Previsão dos próximos 6 meses, incluindo parcelas futuras.
                   </p>
                 </>
@@ -390,10 +379,10 @@ const CardDetails = () => {
 
             {/* Transações */}
             <div className="cd-card">
-              <h3 style={{ fontSize: 15, fontWeight: 600, color: "#0f172a", margin: "0 0 16px" }}>
+              <h3 style={{ fontSize: 15, fontWeight: 600, color: "#0c2d52", margin: "0 0 16px" }}>
                 Transações da fatura
                 {transactions.length > 0 && (
-                  <span style={{ fontSize: 13, fontWeight: 400, color: "#94a3b8", marginLeft: 8 }}>({transactions.length})</span>
+                  <span style={{ fontSize: 13, fontWeight: 400, color: "#8796ab", marginLeft: 8 }}>({transactions.length})</span>
                 )}
               </h3>
 
@@ -402,12 +391,12 @@ const CardDetails = () => {
                 const doneTotal = done.reduce((s, t) => s + Number(t.amount || 0), 0);
                 const allDone = done.length === transactions.length;
                 return (
-                  <div style={{ marginBottom: 16, padding: "12px 14px", borderRadius: 12, background: "#f8fafc" }}>
+                  <div style={{ marginBottom: 16, padding: "12px 14px", borderRadius: 12, background: "#f6f9fc" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
-                      <span style={{ fontSize: 13, color: "#475569" }}>
-                        <strong style={{ color: allDone ? "#0d9488" : "#0f172a" }}>{done.length} de {transactions.length}</strong> conferidas
-                        <span style={{ color: "#94a3b8" }}> · R$ {fmt(doneTotal)} de R$ {fmt(totalSpentMonth)}</span>
-                        {allDone && <span style={{ color: "#0d9488", fontWeight: 600 }}> · Fatura conferida ✓</span>}
+                      <span style={{ fontSize: 13, color: "#46597a" }}>
+                        <strong style={{ color: allDone ? "#0d9488" : "#0c2d52" }}>{done.length} de {transactions.length}</strong> conferidas
+                        <span className="money" style={{ color: "#8796ab" }}>, R$ {fmt(doneTotal)} de R$ {fmt(totalSpentMonth)}</span>
+                        {allDone && <span style={{ color: "#0d9488", fontWeight: 600, marginLeft: 8 }}>Fatura conferida</span>}
                       </span>
                       <div style={{ display: "flex", gap: 2 }}>
                         <button className="cd-link-btn" onClick={() => setHideReconciled(h => !h)}>
@@ -434,10 +423,10 @@ const CardDetails = () => {
 
               {transactions.length === 0 ? (
                 <div style={{ textAlign: "center", padding: "32px 0" }}>
-                  <div style={{ width: 48, height: 48, borderRadius: 12, background: "#f8fafc", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px" }}>
-                    <ListX size={22} color="#94a3b8" />
+                  <div style={{ width: 48, height: 48, borderRadius: 12, background: "#f6f9fc", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px" }}>
+                    <ListX size={22} color="#8796ab" />
                   </div>
-                  <p style={{ fontSize: 14, color: "#94a3b8" }}>Nenhuma transação nesse mês.</p>
+                  <p style={{ fontSize: 14, color: "#8796ab" }}>Nenhuma transação nesse mês.</p>
                 </div>
               ) : (
                 <>
@@ -455,40 +444,40 @@ const CardDetails = () => {
                         <CreditCard size={16} color="#7c3aed" />
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div className="cd-tx-title" style={{ fontSize: 14, fontWeight: 500, color: "#0f172a", marginBottom: 2 }}>{t.title}</div>
-                        <div className="cd-tx-meta" style={{ display: "flex", gap: 6, fontSize: 12, color: "#64748b", flexWrap: "wrap", alignItems: "center", marginTop: 2 }}>
+                        <div className="cd-tx-title" style={{ fontSize: 14, fontWeight: 500, color: "#0c2d52", marginBottom: 2 }}>{t.title}</div>
+                        <div className="cd-tx-meta" style={{ display: "flex", gap: 12, fontSize: 13, color: "#5a6b82", flexWrap: "wrap", alignItems: "center", marginTop: 2 }}>
                           <span>{format(parseISO(t.date), "dd/MM/yyyy")}</span>
                           {t.Category && (
-                            <><span style={{ color: "#cbd5e1" }}>·</span><span>{t.Category.parent ? `${t.Category.parent.name} › ` : ""}{t.Category.name}</span></>
+                            <span>{t.Category.parent ? `${t.Category.parent.name} › ` : ""}{t.Category.name}</span>
                           )}
                           {t.installmentNumber && t.totalInstallments && (
-                            <><span style={{ color: "#cbd5e1" }}>·</span><span>{t.installmentNumber}/{t.totalInstallments}x</span></>
+                            <span>{t.installmentNumber}/{t.totalInstallments}x</span>
                           )}
                         </div>
                       </div>
-                      <span className="cd-tx-amount" style={{ fontSize: 14, fontWeight: 600, color: "#7c3aed", whiteSpace: "nowrap" }}>
+                      <span className="cd-tx-amount money" style={{ fontSize: 15, fontWeight: 600, color: "#0c2d52", whiteSpace: "nowrap" }}>
                         R$ {fmt(t.amount)}
                       </span>
                       <div style={{ display: "flex", gap: 2 }}>
                         <button className="cd-action-btn"
                           onClick={() => { setEditingTransaction(t); setIsModalOpen(true); }}
-                          onMouseEnter={e => e.currentTarget.style.background = "#f1f5f9"}
+                          onMouseEnter={e => e.currentTarget.style.background = "#edf2f7"}
                           onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                          <Pencil size={14} color="#64748b" />
+                          <Pencil size={14} color="#5a6b82" />
                         </button>
                         <button className="cd-action-btn"
                           onClick={() => { setConfirmDeleteId(t.id); setConfirmDeleteTx(t); }}
-                          onMouseEnter={e => e.currentTarget.style.background = "#fef2f2"}
+                          onMouseEnter={e => e.currentTarget.style.background = "#fcefef"}
                           onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                          <Trash2 size={14} color="#ef4444" />
+                          <Trash2 size={14} color="#d94444" />
                         </button>
                       </div>
                     </div>
                   ))}
 
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 14, marginTop: 6, borderTop: "1px solid #f1f5f9" }}>
-                    <span style={{ fontSize: 14, fontWeight: 500, color: "#64748b" }}>Total do mês</span>
-                    <span style={{ fontSize: 18, fontWeight: 600, color: "#0f172a", letterSpacing: "-0.5px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 14, marginTop: 6, borderTop: "1px solid #edf2f7" }}>
+                    <span style={{ fontSize: 14, fontWeight: 500, color: "#5a6b82" }}>Total do mês</span>
+                    <span className="money" style={{ fontSize: 20, fontWeight: 650, color: "#0c2d52" }}>
                       R$ {fmt(totalSpentMonth)}
                     </span>
                   </div>
@@ -523,31 +512,31 @@ const CardDetails = () => {
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
             <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 400, padding: 28, textAlign: 'center', boxShadow: '0 24px 60px rgba(0,0,0,.18)' }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-                <Trash2 size={40} color="#ef4444" />
+                <Trash2 size={40} color="#d94444" />
               </div>
               <h2 style={{ fontSize: 17, fontWeight: 700, margin: '0 0 8px' }}>Excluir parcela?</h2>
-              <p style={{ fontSize: 13, color: '#64748b', margin: '0 0 20px' }}>
+              <p style={{ fontSize: 13, color: '#5a6b82', margin: '0 0 20px' }}>
                 Esta é a parcela <strong>{confirmDeleteTx.installmentNumber}/{confirmDeleteTx.totalInstallments}</strong>. O que deseja fazer?
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <button
                   disabled={isDeleting}
                   onClick={() => handleDelete(false)}
-                  style={{ padding: '11px 16px', borderRadius: 9, border: '1.5px solid #e2e8f0', background: '#f8fafc', fontSize: 14, fontWeight: 500, cursor: 'pointer', color: '#0f172a' }}
+                  style={{ padding: '11px 16px', borderRadius: 9, border: '1.5px solid #dce4ee', background: '#f6f9fc', fontSize: 14, fontWeight: 500, cursor: 'pointer', color: '#0c2d52' }}
                 >
                   Excluir só esta parcela ({confirmDeleteTx.installmentNumber}/{confirmDeleteTx.totalInstallments}x)
                 </button>
                 <button
                   disabled={isDeleting}
                   onClick={() => handleDelete(true)}
-                  style={{ padding: '11px 16px', borderRadius: 9, border: 'none', background: '#ef4444', fontSize: 14, fontWeight: 600, cursor: 'pointer', color: '#fff' }}
+                  style={{ padding: '11px 16px', borderRadius: 9, border: 'none', background: '#d94444', fontSize: 14, fontWeight: 600, cursor: 'pointer', color: '#fff' }}
                 >
                   {isDeleting ? 'Excluindo…' : `Excluir todas as ${confirmDeleteTx.totalInstallments} parcelas`}
                 </button>
                 <button
                   disabled={isDeleting}
                   onClick={() => { setConfirmDeleteId(null); setConfirmDeleteTx(null); }}
-                  style={{ padding: '10px 16px', borderRadius: 9, border: 'none', background: '#f1f5f9', fontSize: 14, fontWeight: 500, cursor: 'pointer', color: '#64748b' }}
+                  style={{ padding: '10px 16px', borderRadius: 9, border: 'none', background: '#edf2f7', fontSize: 14, fontWeight: 500, cursor: 'pointer', color: '#5a6b82' }}
                 >
                   Cancelar
                 </button>

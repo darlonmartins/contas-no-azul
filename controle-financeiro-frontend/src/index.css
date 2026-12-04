@@ -2,56 +2,132 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Variáveis de cor ── */
+/* ═══════════════════════════════════════════════════════════════════
+   Contas no Azul — base visual
+   Paleta: tinta azul (texto e ação principal), azul (ações), céu (estados
+   ativos), papel (fundo). Verde só para pago/positivo, vermelho só para débito.
+   Tipografia: Instrument Sans; valores em dinheiro com algarismos tabulares
+   numa largura semicondensada (classe .money).
+   ═══════════════════════════════════════════════════════════════════ */
 :root {
-  --bg-page:       #f1f5f9;
+  --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* marca */
+  --tinta:    #0c2d52;
+  --tinta-2:  #163d68;
+  --azul:     #1f6fd1;
+  --azul-2:   #1a5fb8;
+  --ceu:      #dceefb;
+  --ceu-2:    #eef6fd;
+
+  /* semântica */
+  --verde:     #12805a;
+  --verde-bg:  #eaf7f1;
+  --vermelho:  #c43434;
+  --vermelho-bg: #fcefef;
+  --ambar:     #a8650a;
+  --ambar-bg:  #fdf4e3;
+
+  /* superfícies e texto */
+  --bg-page:       #f2f5f9;
   --bg-card:       #ffffff;
   --bg-input:      #ffffff;
-  --bg-sidebar:    #0f172a;
-  --bg-topbar:     #ffffff;
-  --bg-hover:      #f8fafc;
+  --bg-sidebar:    #081f3a;
+  --bg-topbar:     #f2f5f9;
+  --bg-hover:      #f6f9fc;
 
-  --text-primary:   #0f172a;
-  --text-secondary: #64748b;
-  --text-muted:     #94a3b8;
-  --text-sidebar:   rgba(255,255,255,0.55);
+  --text-primary:   #0c2d52;
+  --text-secondary: #5a6b82;
+  --text-muted:     #8796ab;
+  --text-sidebar:   rgba(220,238,251,0.62);
   --text-sidebar-active: #ffffff;
 
-  --border:         #e2e8f0;
-  --border-focus:   #3b82f6;
+  --border:         #dce4ee;
+  --border-soft:    #edf2f7;
+  --border-focus:   #1f6fd1;
 
-  --shadow-card:    0 1px 3px rgba(0,0,0,0.06);
+  --shadow-card:    0 1px 2px rgba(12,45,82,0.05);
+  --shadow-pop:     0 18px 48px rgba(12,45,82,0.18);
+
+  /* escala tipográfica */
+  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px;
+  --fs-xl: 20px; --fs-2xl: 26px; --fs-3xl: 34px;
+
+  /* raios: controles < cartões < modais */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
 }
 
 html.dark {
-  --bg-page:       #0f172a;
-  --bg-card:       #1e293b;
-  --bg-input:      #1e293b;
-  --bg-sidebar:    #0a0f1a;
-  --bg-topbar:     #1e293b;
-  --bg-hover:      #283548;
+  --bg-page:       #08172a;
+  --bg-card:       #0f2238;
+  --bg-input:      #0f2238;
+  --bg-sidebar:    #061223;
+  --bg-topbar:     #08172a;
+  --bg-hover:      #17304d;
 
-  --text-primary:   #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted:     #64748b;
-  --text-sidebar:   rgba(255,255,255,0.45);
-  --text-sidebar-active: #ffffff;
+  --text-primary:   #e8f1fb;
+  --text-secondary: #9fb2c8;
+  --text-muted:     #6f849c;
+  --text-sidebar:   rgba(220,238,251,0.5);
 
-  --border:         #334155;
-  --border-focus:   #3b82f6;
+  --border:         #1f3a5a;
+  --border-soft:    #172f4b;
+  --ceu:            #17375c;
+  --ceu-2:          #112a47;
 
-  --shadow-card:    0 1px 3px rgba(0,0,0,0.3);
+  --shadow-card:    0 1px 2px rgba(0,0,0,0.3);
 }
 
 /* ── Reset base ── */
 * { box-sizing: border-box; }
 
+html { -webkit-text-size-adjust: 100%; }
+
 body {
   margin: 0;
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font);
+  font-size: var(--fs-md);
+  line-height: 1.5;
   background: var(--bg-page);
   color: var(--text-primary);
-  transition: background 0.2s, color 0.2s;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+h1, h2, h3, h4 { text-wrap: balance; }
+
+/* Foco visível e consistente para navegação por teclado */
+:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Valores em dinheiro: algarismos tabulares, levemente condensados */
+.money {
+  font-variant-numeric: tabular-nums;
+  font-stretch: 88%;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.01em;
+}
+.money-hero {
+  font-variant-numeric: tabular-nums;
+  font-stretch: 80%;
+  font-variation-settings: "wdth" 80;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+/* Cabeçalho de página (título + descrição + ações) */
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.page-title { margin: 0; font-size: var(--fs-2xl); font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; color: var(--text-primary); }
+.page-sub { margin: 4px 0 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 /* ── Layout ── */
@@ -80,6 +156,20 @@ body {
   background: var(--bg-page);
 }
 
+/* ── Estilos inline (o React grava as cores em rgb()) ──
+   As telas usam muitas cores fixas no atributo style; no modo escuro elas
+   são remapeadas aqui para os tokens do tema. */
+html.dark [style*="color: rgb(12, 45, 82)"]   { color: var(--text-primary) !important; }
+html.dark [style*="color: rgb(52, 70, 94)"]   { color: var(--text-primary) !important; }
+html.dark [style*="color: rgb(90, 107, 130)"] { color: var(--text-secondary) !important; }
+html.dark [style*="background: rgb(255, 255, 255)"] { background: var(--bg-card) !important; }
+html.dark [style*="background: rgb(246, 249, 252)"],
+html.dark [style*="background: rgb(237, 242, 247)"] { background: var(--bg-hover) !important; }
+html.dark [style*="border: 1px solid rgb(220, 228, 238)"],
+html.dark [style*="border: 1px solid rgb(237, 242, 247)"],
+html.dark [style*="border: 1.5px solid rgb(237, 242, 247)"],
+html.dark [style*="border: 1.5px solid rgb(220, 228, 238)"] { border-color: var(--border) !important; }
+
 /* ── Cards e containers brancos ── */
 html.dark .bg-white,
 html.dark [class*="bg-white"] {
@@ -92,7 +182,7 @@ html.dark .bg-gray-100 {
 }
 
 html.dark .bg-gray-200 {
-  background-color: #334155 !important;
+  background-color: #1f3a5a !important;
 }
 
 /* ── Bordas ── */
@@ -140,7 +230,7 @@ html.dark textarea::placeholder {
 
 html.dark input:disabled,
 html.dark select:disabled {
-  background: #283548 !important;
+  background: #17304d !important;
   color: var(--text-muted) !important;
 }
 
@@ -182,9 +272,9 @@ html.dark .st-freq-option:hover {
 
 html.dark .st-theme-option.active,
 html.dark .st-freq-option.active {
-  background: #1e3a5f !important;
-  border-color: #3b82f6 !important;
-  color: #93c5fd !important;
+  background: #17375c !important;
+  border-color: #1f6fd1 !important;
+  color: #9cc8f2 !important;
 }
 
 html.dark .st-btn-outline {
@@ -242,10 +332,6 @@ html.dark .bg-purple-100 { background: rgba(168,85,247,0.15) !important; }
 /* ── Scrollbar no dark ── */
 html.dark ::-webkit-scrollbar { width: 6px; height: 6px; }
 html.dark ::-webkit-scrollbar-track { background: var(--bg-page); }
-html.dark ::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
-html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
+html.dark ::-webkit-scrollbar-thumb { background: #1f3a5a; border-radius: 99px; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #2b4a6e; }
 
-/* ── Transição suave ao trocar tema ── */
-*, *::before, *::after {
-  transition: background-color 0.2s, border-color 0.2s, color 0.15s;
-}

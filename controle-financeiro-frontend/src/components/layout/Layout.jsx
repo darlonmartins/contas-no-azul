@@ -11,7 +11,6 @@ import {
   Bell,
   Settings,
   LogOut,
-  ChevronRight,
   Menu,
   X,
   Repeat2,
@@ -25,20 +24,20 @@ const sections = [
     title: "Principal",
     items: [
       { path: "/dashboard",  label: "Dashboard",    icon: LayoutDashboard },
-      { path: '/contas-a-pagar', label: 'Contas a Pagar', icon: ClipboardList },
+      { path: '/contas-a-pagar', label: 'Contas a pagar', icon: ClipboardList },
       { path: "/accounts",   label: "Contas",        icon: Landmark },
       { path: "/cards",      label: "Cartões",       icon: CreditCard },
     ],
   },
   {
-    title: "Gestão Financeira",
+    title: "Gestão financeira",
     items: [
       { path: "/registros",   label: "Registros",   icon: ListChecks },
       { path: "/goals",       label: "Objetivos",   icon: Flag },
       { path: "/metas",       label: "Metas",       icon: DollarSign },
       { path: "/categories",  label: "Categorias",  icon: FolderKanban },
-      { path: '/fixed-expenses', label: 'Despesas Fixas', icon: Repeat2 },
-      { path: '/simulador-divida', label: 'Simulador de Dívida', icon: Calculator },
+      { path: '/fixed-expenses', label: 'Despesas fixas', icon: Repeat2 },
+      { path: '/simulador-divida', label: 'Simulador de dívida', icon: Calculator },
     ],
   },
   {
@@ -95,78 +94,34 @@ const Layout = () => {
     .join("")
     .toUpperCase();
 
+  const isActive = (path) =>
+    location.pathname === path || location.pathname.startsWith(path + "/");
+
   const SidebarContent = () => (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+    <div className="sb">
+      <Link to="/dashboard" className="sb-brand" onClick={() => setMobileOpen(false)}>
+        <img src={logo} alt="Contas no Azul" />
+      </Link>
 
-      {/* Logo — igual ao original: box branco, largura total, max 180px */}
-      <div style={{ padding: "20px 16px 16px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-        <div style={{
-          background: "#fff", borderRadius: 10, padding: "8px 12px",
-          width: "100%", maxWidth: 180,
-        }}>
-          <img
-            src={logo}
-            alt="Logo Contas no Azul"
-            style={{ width: "100%", height: "auto", display: "block", objectFit: "contain" }}
-          />
-        </div>
-        <div style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", marginTop: 10, paddingLeft: 2 }}>
-          {userName}
-        </div>
-      </div>
-
-      {/* Nav */}
-      <nav style={{ flex: 1, padding: "16px 12px", overflowY: "auto" }}>
+      <nav className="sb-nav" aria-label="Navegação principal">
         {sections.map((section) => (
-          <div key={section.title} style={{ marginBottom: 24 }}>
-            <div style={{
-              fontSize: 10, fontWeight: 700, letterSpacing: "1.2px",
-              textTransform: "uppercase", color: "rgba(255,255,255,0.3)",
-              padding: "0 8px", marginBottom: 6,
-            }}>
-              {section.title}
-            </div>
+          <div key={section.title} className="sb-group">
+            <div className="sb-group-title">{section.title}</div>
             {section.items.map((item) => {
               const Icon = item.icon;
-              const active = location.pathname === item.path;
+              const active = isActive(item.path);
               return (
                 <Link
                   key={item.path}
                   to={item.path}
                   onClick={() => setMobileOpen(false)}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 10,
-                    padding: "9px 10px", borderRadius: 8, marginBottom: 2,
-                    textDecoration: "none", fontSize: 14, fontWeight: active ? 600 : 400,
-                    color: active ? "#fff" : "rgba(255,255,255,0.55)",
-                    background: active ? "rgba(255,255,255,0.1)" : "transparent",
-                    transition: "all 0.15s",
-                  }}
-                  onMouseEnter={e => { if (!active) { e.currentTarget.style.background = "rgba(255,255,255,0.06)"; e.currentTarget.style.color = "rgba(255,255,255,0.85)"; }}}
-                  onMouseLeave={e => { if (!active) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "rgba(255,255,255,0.55)"; }}}
+                  className={`sb-link${active ? " active" : ""}`}
+                  aria-current={active ? "page" : undefined}
                 >
-                  <Icon size={16} />
-                  {item.label}
+                  <Icon size={17} strokeWidth={active ? 2.2 : 1.8} />
+                  <span>{item.label}</span>
                   {item.path === "/notifications" && unreadCount > 0 && (
-                    <span style={{
-                      marginLeft: "auto",
-                      background: "#ef4444",
-                      color: "#fff",
-                      fontSize: 10,
-                      fontWeight: 700,
-                      padding: "1px 6px",
-                      borderRadius: 999,
-                      minWidth: 18,
-                      textAlign: "center",
-                    }}>
-                      {unreadCount > 99 ? "99+" : unreadCount}
-                    </span>
-                  )}
-                  {active && item.path !== "/notifications" && (
-                    <ChevronRight size={14} style={{ marginLeft: "auto", opacity: 0.5 }} />
-                  )}
-                  {active && item.path === "/notifications" && unreadCount === 0 && (
-                    <ChevronRight size={14} style={{ marginLeft: "auto", opacity: 0.5 }} />
+                    <span className="sb-count">{unreadCount > 99 ? "99+" : unreadCount}</span>
                   )}
                 </Link>
               );
@@ -175,42 +130,11 @@ const Layout = () => {
         ))}
       </nav>
 
-      {/* User + logout */}
-      <div style={{ padding: "16px 12px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-        <div style={{
-          display: "flex", alignItems: "center", gap: 10,
-          padding: "10px 10px", borderRadius: 8,
-          background: "rgba(255,255,255,0.05)", marginBottom: 8,
-        }}>
-          <div style={{
-            width: 32, height: 32, borderRadius: "50%",
-            background: "linear-gradient(135deg, #3b82f6, #6366f1)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 12, fontWeight: 700, color: "#fff", flexShrink: 0,
-          }}>
-            {initials}
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {userName}
-            </div>
-            <div style={{ fontSize: 11, color: "rgba(255,255,255,0.35)" }}>Conta ativa</div>
-          </div>
-        </div>
-        <button
-          onClick={handleLogout}
-          style={{
-            width: "100%", display: "flex", alignItems: "center", gap: 8,
-            padding: "9px 10px", borderRadius: 8, border: "none",
-            background: "transparent", cursor: "pointer",
-            fontSize: 14, color: "rgba(255,255,255,0.45)",
-            fontFamily: "inherit", transition: "all 0.15s",
-          }}
-          onMouseEnter={e => { e.currentTarget.style.background = "rgba(239,68,68,0.12)"; e.currentTarget.style.color = "#fca5a5"; }}
-          onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "rgba(255,255,255,0.45)"; }}
-        >
-          <LogOut size={15} />
-          Sair da conta
+      <div className="sb-user">
+        <div className="sb-avatar" aria-hidden="true">{initials}</div>
+        <div className="sb-user-name" title={userName}>{userName}</div>
+        <button className="sb-logout" onClick={handleLogout} title="Sair da conta" aria-label="Sair da conta">
+          <LogOut size={16} />
         </button>
       </div>
     </div>
@@ -219,50 +143,106 @@ const Layout = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap');
-
-        .layout-root { font-family: 'DM Sans', sans-serif; display: flex; min-height: 100vh; background: #f1f5f9; }
+        .layout-root { display: flex; min-height: 100vh; background: var(--bg-page); }
 
         .layout-sidebar {
-          width: 240px; flex-shrink: 0;
-          background: #0f172a;
+          width: 248px; flex-shrink: 0;
+          background: var(--bg-sidebar);
           position: fixed; top: 0; left: 0; bottom: 0;
           z-index: 40; display: flex; flex-direction: column; overflow: hidden;
         }
+        .sb { display: flex; flex-direction: column; height: 100%; }
+        .sb-brand { display: block; padding: 20px 20px 8px; }
+        .sb-brand img { display: block; width: 168px; max-width: 100%; height: auto; border-radius: 14px; }
 
-        .layout-sidebar nav::-webkit-scrollbar { width: 3px; }
-        .layout-sidebar nav::-webkit-scrollbar-track { background: transparent; }
-        .layout-sidebar nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 99px; }
+        .sb-nav { flex: 1; padding: 12px 12px 8px; overflow-y: auto; }
+        .sb-nav::-webkit-scrollbar { width: 3px; }
+        .sb-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+        .sb-group { margin-bottom: 18px; }
+        .sb-group-title { font-size: 12px; font-weight: 500; color: rgba(220,238,251,0.42); padding: 0 10px; margin-bottom: 4px; }
 
-        .layout-main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .sb-link {
+          display: flex; align-items: center; gap: 11px;
+          padding: 8px 10px; border-radius: 10px; margin-bottom: 1px;
+          text-decoration: none; font-size: 14px; font-weight: 500;
+          color: var(--text-sidebar);
+          transition: background-color 0.15s, color 0.15s;
+        }
+        .sb-link:hover { background: rgba(220,238,251,0.08); color: #fff; }
+        .sb-link.active { background: var(--ceu); color: var(--tinta); font-weight: 600; }
+        html.dark .sb-link.active { background: #dceefb; color: #0c2d52; }
+        .sb-link:focus-visible { outline-color: #9cc8f2; }
+        .sb-count {
+          margin-left: auto; background: #d94444; color: #fff;
+          font-size: 11px; font-weight: 600; padding: 0 6px; line-height: 18px;
+          border-radius: 999px; min-width: 18px; text-align: center;
+          font-variant-numeric: tabular-nums;
+        }
+
+        .sb-user {
+          display: flex; align-items: center; gap: 10px;
+          margin: 8px 12px 14px; padding: 10px 8px 10px 10px; border-radius: 12px;
+          background: rgba(220,238,251,0.07);
+        }
+        .sb-avatar {
+          width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+          background: var(--ceu); color: var(--tinta);
+          display: flex; align-items: center; justify-content: center;
+          font-size: 12px; font-weight: 700;
+        }
+        .sb-user-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sb-logout {
+          width: 32px; height: 32px; border-radius: 8px; border: none; flex-shrink: 0;
+          background: transparent; color: rgba(220,238,251,0.55); cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+          transition: background-color 0.15s, color 0.15s;
+        }
+        .sb-logout:hover { background: rgba(217,68,68,0.18); color: #fca5a5; }
+
+        .layout-main { margin-left: 248px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; min-width: 0; }
 
         .layout-topbar {
-          background: #fff; border-bottom: 1px solid #f1f5f9;
-          padding: 0 28px; height: 60px;
+          background: var(--bg-topbar); border-bottom: 1px solid var(--border-soft);
+          padding: 0 32px; height: 56px;
           display: flex; align-items: center; justify-content: space-between;
           position: sticky; top: 0; z-index: 30;
         }
-        .layout-page-title { font-size: 15px; font-weight: 600; color: #0f172a; letter-spacing: -0.2px; }
-        .layout-topbar-right { display: flex; align-items: center; gap: 12px; }
-        .layout-greeting { font-size: 14px; color: #64748b; }
-        .layout-content { flex: 1; padding: 28px; overflow-y: auto; }
+        .layout-topbar-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+        .layout-greeting { font-size: 14px; color: var(--text-secondary); padding-left: 6px; }
+        .layout-bell {
+          position: relative; width: 36px; height: 36px; border-radius: 10px;
+          display: flex; align-items: center; justify-content: center;
+          color: var(--text-secondary); text-decoration: none;
+          transition: background-color 0.15s;
+        }
+        .layout-bell:hover { background: var(--border-soft); color: var(--text-primary); }
+        .layout-bell-dot {
+          position: absolute; top: 3px; right: 1px;
+          background: #d94444; color: #fff; font-size: 10px; font-weight: 600;
+          padding: 0 5px; line-height: 16px; border-radius: 999px; min-width: 16px; text-align: center;
+          border: 2px solid var(--bg-topbar); font-variant-numeric: tabular-nums;
+        }
+        .layout-content { flex: 1; padding: 28px 32px 48px; width: 100%; max-width: 1360px; }
 
         .layout-mobile-toggle {
           display: none; background: none; border: none; cursor: pointer;
-          color: #64748b; padding: 4px;
+          color: var(--text-secondary); padding: 6px; border-radius: 8px;
         }
+        .layout-mobile-brand { display: none; font-size: 15px; font-weight: 650; color: var(--text-primary); }
         .layout-mobile-overlay {
           display: none; position: fixed; inset: 0;
-          background: rgba(0,0,0,0.5); z-index: 39; backdrop-filter: blur(2px);
+          background: rgba(6,18,35,0.5); z-index: 39; backdrop-filter: blur(2px);
         }
 
         @media (max-width: 768px) {
           .layout-sidebar { transform: translateX(-100%); transition: transform 0.25s; }
           .layout-sidebar.open { transform: translateX(0); }
           .layout-main { margin-left: 0; }
-          .layout-mobile-toggle { display: flex; }
+          .layout-mobile-toggle, .layout-mobile-brand { display: flex; }
           .layout-mobile-overlay.open { display: block; }
-          .layout-content { padding: 20px 16px; }
+          .layout-topbar { padding: 0 16px; }
+          .layout-content { padding: 20px 16px 40px; }
+          .layout-greeting { display: none; }
         }
       `}</style>
 
@@ -278,30 +258,24 @@ const Layout = () => {
 
         <div className="layout-main">
           <header className="layout-topbar">
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <button className="layout-mobile-toggle" onClick={() => setMobileOpen(!mobileOpen)}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <button className="layout-mobile-toggle" onClick={() => setMobileOpen(!mobileOpen)} aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}>
                 {mobileOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
-              <span className="layout-page-title">
-                {sections.flatMap(s => s.items).find(i => i.path === location.pathname)?.label || "Contas no Azul"}
-              </span>
+              <span className="layout-mobile-brand">Contas no Azul</span>
             </div>
             <div className="layout-topbar-right">
-              {unreadCount > 0 && (
-                <Link to="/notifications" style={{ position: "relative", display: "flex", alignItems: "center", color: "#64748b", textDecoration: "none" }}>
-                  <Bell size={20} />
-                  <span style={{
-                    position: "absolute", top: -6, right: -6,
-                    background: "#ef4444", color: "#fff",
-                    fontSize: 9, fontWeight: 700,
-                    padding: "1px 5px", borderRadius: 999,
-                    minWidth: 16, textAlign: "center",
-                  }}>
-                    {unreadCount > 99 ? "99+" : unreadCount}
-                  </span>
-                </Link>
-              )}
-              <span className="layout-greeting">Olá, {userName.split(" ")[0]} 👋</span>
+              <Link
+                to="/notifications"
+                className="layout-bell"
+                aria-label={unreadCount > 0 ? `${unreadCount} notificações não lidas` : "Notificações"}
+              >
+                <Bell size={19} />
+                {unreadCount > 0 && (
+                  <span className="layout-bell-dot">{unreadCount > 99 ? "99+" : unreadCount}</span>
+                )}
+              </Link>
+              <span className="layout-greeting">Olá, {userName.split(" ")[0]}</span>
             </div>
           </header>
 
