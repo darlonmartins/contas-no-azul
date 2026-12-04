@@ -1,85 +1,78 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, PlusCircle } from 'lucide-react';
 import ObjectiveDepositModal from '../components/goals/ObjectiveDepositModal';
 import api from '@/services/api';
 
+const fmtBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
 const ObjectiveDetails = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
   const [objective, setObjective] = useState(null);
+  const [error, setError] = useState(false);
   const [showDepositModal, setShowDepositModal] = useState(false);
 
-const fetchObjective = async () => {
-  try {
-    const res = await api.get(`/goals/${id}`);
-    setObjective(res.data);
-  } catch (err) {
-    console.error('Erro ao buscar objetivo:', err);
-  }
-};
-
-  useEffect(() => {
-    fetchObjective();
-  }, []);
-
-  const getProgressPercent = () => {
-    if (!objective) return 0;
-    return Math.min((objective.currentAmount / objective.targetAmount) * 100, 100);
+  const fetchObjective = async () => {
+    try {
+      const res = await api.get(`/goals/${id}`);
+      setObjective(res.data);
+      setError(false);
+    } catch {
+      setError(true);
+    }
   };
 
+  useEffect(() => { fetchObjective(); }, [id]);
+
+  const current = Number(objective?.currentAmount || 0);
+  const target = Number(objective?.targetAmount || 0);
+  const pct = target > 0 ? Math.min(Math.round((current / target) * 100), 100) : 0;
+  const missing = Math.max(target - current, 0);
+  const due = objective?.dueDate ? new Date(objective.dueDate) : null;
+
   return (
-    <div className="p-6 max-w-3xl mx-auto">
-      <button
-        onClick={() => navigate('/objectives')}
-        className="mb-4 text-indigo-600 hover:underline flex items-center gap-1"
-      >
-        <ArrowLeft size={18} />
-        Voltar
-      </button>
+    <div style={{ maxWidth: 760 }}>
+      <Link to="/objectives" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 14, color: 'var(--text-secondary)', textDecoration: 'none', marginBottom: 16 }}>
+        <ArrowLeft size={15} /> Voltar para Objetivos
+      </Link>
 
-      {objective ? (
-        <div className="bg-white p-6 rounded-lg shadow space-y-4">
-          <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-            {objective.name}
-          </h2>
-
-          <div className="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
-            <div
-              className="bg-indigo-600 h-full"
-              style={{ width: `${getProgressPercent()}%` }}
-            ></div>
+      {error ? (
+        <p style={{ color: 'var(--text-secondary)' }}>Não foi possível carregar este objetivo. Recarregue a página ou volte para a lista.</p>
+      ) : !objective ? (
+        <p style={{ color: 'var(--text-muted)' }}>Carregando…</p>
+      ) : (
+        <>
+          <div className="page-head">
+            <div>
+              <h1 className="page-title">{objective.name}</h1>
+              {due && <p className="page-sub">Prazo: {due.toLocaleDateString('pt-BR')}</p>}
+            </div>
+            <button className="btn btn-primary" onClick={() => setShowDepositModal(true)}>
+              <PlusCircle size={16} /> Guardar valor
+            </button>
           </div>
 
-          <p className="text-sm text-gray-700">
-            Progresso: R${objective.currentAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} / R${objective.targetAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-          </p>
-
-          <p className="text-sm text-gray-600">
-            Data limite: {new Date(objective.dueDate).toLocaleDateString('pt-BR')}
-          </p>
-
-          <button
-            onClick={() => setShowDepositModal(true)}
-            className="mt-4 bg-indigo-600 text-white px-4 py-2 rounded flex items-center gap-2 hover:bg-indigo-700"
-          >
-            <PlusCircle size={18} />
-            Registrar depósito
-          </button>
-        </div>
-      ) : (
-        <p>Carregando...</p>
+          <section style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 16, padding: '24px 28px' }}>
+            <div style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 4 }}>Guardado até agora</div>
+            <div className="money-hero" style={{ fontSize: 44, color: 'var(--text-primary)' }}>{fmtBRL(current)}</div>
+            <div style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 6 }}>
+              de <span className="money" style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{fmtBRL(target)}</span>
+              {missing > 0 ? <>, faltam <span className="money" style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{fmtBRL(missing)}</span></> : <span style={{ color: 'var(--verde)', fontWeight: 600 }}>, objetivo alcançado</span>}
+            </div>
+            <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso do objetivo"
+              style={{ height: 10, background: 'var(--border-soft)', borderRadius: 99, overflow: 'hidden', marginTop: 18 }}>
+              <div style={{ height: '100%', width: `${pct}%`, background: pct >= 100 ? 'var(--verde)' : 'var(--azul)', borderRadius: 99, transition: 'width .4s' }} />
+            </div>
+            <div className="money" style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>{pct}% do objetivo</div>
+          </section>
+        </>
       )}
 
       {showDepositModal && (
         <ObjectiveDepositModal
           objective={objective}
           onClose={() => setShowDepositModal(false)}
-          onDepositSuccess={() => {
-            setShowDepositModal(false);
-            fetchObjective();
-          }}
+          onDepositSuccess={() => { setShowDepositModal(false); fetchObjective(); }}
         />
       )}
     </div>

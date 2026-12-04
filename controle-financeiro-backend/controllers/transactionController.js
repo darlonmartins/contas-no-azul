@@ -6,6 +6,7 @@ const { getCardBillingPeriod } = require("../utils/getCardBillingPeriod");
 const { getExactMonthRange } = require("../utils/getExactMonthRange");
 const parseInstallments = require("../utils/parseInstallments");
 const { v4: uuidv4 } = require('uuid');
+const dayjs = require('dayjs');
 const getInvoiceMonth = require("../utils/getInvoiceMonth");
 const invoiceController = require("./invoiceController"); // se ainda não estiver importado
 
@@ -306,38 +307,104 @@ const updateTransaction = async (req, res) => {
     const transaction = await Transaction.findByPk(id);
     if (!transaction) return res.status(404).json({ error: "Transação não encontrada" });
 
-    // 🔁 Atualizar todas as parcelas
-    if (updateAllInstallments && transaction.isInstallment) {
-      const card = await Card.findByPk(transaction.cardId);
-      if (card && transaction.installmentNumber === 1) {
-        const valorAntigo = parseFloat(transaction.amount) * parseInt(transaction.totalInstallments);
-        card.availableLimit += valorAntigo;
+    // 🔁 Atualizar todas as parcelas da compra
+    // Antes: apagava o grupo inteiro e recriava a partir da parcela editada — o valor da
+    // parcela virava o total da compra (dividido de novo), as datas recomeçavam na parcela
+    // editada e o limite do cartão era descontado de novo. Agora as parcelas existentes são
+    // atualizadas no lugar (mantém ids, conciliação e a sequência de datas).
+    if (updateAllInstallments && transaction.isInstallment && transaction.installmentGroupId) {
+      const group = await Transaction.findAll({
+        where: { installmentGroupId: transaction.installmentGroupId, userId: transaction.userId },
+        order: [["installmentNumber", "ASC"], ["date", "ASC"]],
+      });
+
+      const valorParcela = Number(parseFloat(amount).toFixed(2));
+      const novoTotal = parseInt(totalInstallments, 10) || transaction.totalInstallments;
+      if (!(valorParcela > 0) || !(novoTotal >= 1)) {
+        return res.status(400).json({ error: "Valor ou número de parcelas inválido." });
       }
 
-      await Transaction.destroy({ where: { installmentGroupId: transaction.installmentGroupId } });
+      const valorMudou = Math.abs(valorParcela - parseFloat(transaction.amount)) > 0.009;
+      const totalMudou = novoTotal !== transaction.totalInstallments;
+      const dataMudou = String(date).slice(0, 10) !== String(transaction.date).slice(0, 10);
+      const novoCardId = translatedType === "despesa_cartao" ? Number(cardId) : null;
+      const cartaoMudou = novoCardId !== null && novoCardId !== transaction.cardId;
 
-      const novasParcelas = parseInstallments({
+      const camposComuns = {
         title,
-        amount,
-        type: translatedType,
-        date,
-        userId: transaction.userId,
-        categoryId,
-        fromAccountId,
-        toAccountId,
-        cardId
-      }, parseInt(totalInstallments));
+        categoryId: categoryId || null,
+        ...(novoCardId !== null ? { cardId: novoCardId } : {}),
+      };
 
-      if (card) {
-        const novoTotal = parseFloat(amount) * parseInt(totalInstallments);
-        card.availableLimit -= novoTotal;
-        await card.save();
+      // Só título / categoria (e nada que mexa em valores ou datas): aplica e pronto
+      if (!valorMudou && !totalMudou && !dataMudou && !cartaoMudou) {
+        await Transaction.update(camposComuns, {
+          where: { installmentGroupId: transaction.installmentGroupId, userId: transaction.userId },
+        });
+        return res.json({ message: "Parcelas atualizadas.", updated: group.length });
       }
 
-      const criadas = await Transaction.bulkCreate(
-        novasParcelas.map((p) => ({ ...p, limitReserved: true })),
-      );
-      return res.json({ message: "Parcelas atualizadas com sucesso", data: criadas });
+      // Mudou valor, quantidade, data ou cartão: refaz a sequência a partir da 1ª parcela
+      // (data da parcela editada recuada pelo número dela), sem duplicar parcelas
+      const numEditada = transaction.installmentNumber || 1;
+      const dataBase = dayjs(String(date).slice(0, 10)).subtract(numEditada - 1, "month");
+      const reservadoAntes = group
+        .filter((p) => p.limitReserved)
+        .reduce((sum, p) => sum + parseFloat(p.amount || 0), 0);
+
+      const porNumero = new Map(group.map((p) => [p.installmentNumber, p]));
+      for (let n = 1; n <= novoTotal; n++) {
+        const dados = {
+          ...camposComuns,
+          amount: valorParcela,
+          date: dataBase.add(n - 1, "month").format("YYYY-MM-DD"),
+          totalInstallments: novoTotal,
+          installmentNumber: n,
+          isInstallment: true,
+          limitReserved: true,
+        };
+        const existente = porNumero.get(n);
+        if (existente) {
+          await existente.update(dados);
+        } else {
+          await Transaction.create({
+            ...dados,
+            type: transaction.type,
+            userId: transaction.userId,
+            cardId: novoCardId ?? transaction.cardId,
+            installmentGroupId: transaction.installmentGroupId,
+          });
+        }
+      }
+      // parcelas além do novo total (ex: de 6x para 4x)
+      const sobrando = group.filter((p) => p.installmentNumber > novoTotal);
+      for (const p of sobrando) await p.destroy();
+
+      // Limite: devolve o que estava reservado e reserva o novo total
+      const reservadoDepois = Number((valorParcela * novoTotal).toFixed(2));
+      const ajustarLimite = async (id, delta) => {
+        const card = await Card.findByPk(id);
+        if (!card) return;
+        card.availableLimit = Math.min(
+          Math.max(0, parseFloat(card.availableLimit) + delta),
+          parseFloat(card.limit ?? Infinity)
+        );
+        await card.save();
+      };
+      if (transaction.type === "despesa_cartao") {
+        if (cartaoMudou) {
+          await ajustarLimite(transaction.cardId, reservadoAntes);
+          await ajustarLimite(novoCardId, -reservadoDepois);
+        } else {
+          await ajustarLimite(transaction.cardId, reservadoAntes - reservadoDepois);
+        }
+      }
+
+      const atualizadas = await Transaction.findAll({
+        where: { installmentGroupId: transaction.installmentGroupId, userId: transaction.userId },
+        order: [["installmentNumber", "ASC"]],
+      });
+      return res.json({ message: "Parcelas atualizadas.", data: atualizadas });
     }
 
     // 🔁 Atualizar despesas fixas

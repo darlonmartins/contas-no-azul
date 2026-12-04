@@ -81,7 +81,7 @@ const Notifications = () => {
         .nf { font-family: inherit; max-width: 680px; }
         .nf-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
         .nf-title-wrap { display: flex; align-items: center; gap: 10px; }
-        .nf-title { font-size: 22px; font-weight: 600; color: #0c2d52; letter-spacing: -0.4px; }
+        .nf-title { font-size: 22px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.4px; }
         .nf-badge {
           background: #d94444; color: #fff;
           font-size: 11px; font-weight: 700;
@@ -90,28 +90,28 @@ const Notifications = () => {
         .nf-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .nf-btn {
           display: inline-flex; align-items: center; gap: 6px;
-          padding: 8px 14px; border-radius: 8px; border: 1.5px solid #dce4ee;
+          padding: 8px 14px; border-radius: 8px; border: 1.5px solid var(--border);
           font-size: 13px; font-weight: 500; font-family: inherit;
-          cursor: pointer; background: #fff; color: #34465e; transition: all 0.15s;
+          cursor: pointer; background: var(--bg-card); color: var(--text-primary); transition: all 0.15s;
         }
-        .nf-btn:hover { background: #f6f9fc; border-color: #c6d2e0; }
+        .nf-btn:hover { background: var(--bg-hover); border-color: #c6d2e0; }
         .nf-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .nf-btn-danger { color: #c43434; border-color: #fecaca; background: #fff; }
+        .nf-btn-danger { color: #c43434; border-color: #fecaca; background: var(--bg-card); }
         .nf-btn-danger:hover { background: #fcefef; }
 
         .nf-filters { display: flex; gap: 6px; margin-bottom: 20px; }
         .nf-filter {
-          padding: 7px 16px; border-radius: 8px; border: 1.5px solid #dce4ee;
+          padding: 7px 16px; border-radius: 8px; border: 1.5px solid var(--border);
           font-size: 13px; font-weight: 500; font-family: inherit;
-          cursor: pointer; background: #fff; color: #5a6b82; transition: all 0.15s;
+          cursor: pointer; background: var(--bg-card); color: var(--text-secondary); transition: all 0.15s;
         }
-        .nf-filter:hover { background: #f6f9fc; }
-        .nf-filter.active { background: #0c2d52; color: #fff; border-color: #0c2d52; }
+        .nf-filter:hover { background: var(--bg-hover); }
+        .nf-filter.active { background: var(--tinta); color: #fff; border-color: #0c2d52; }
 
         .nf-list { display: flex; flex-direction: column; gap: 10px; }
 
         .nf-item {
-          background: #fff; border: 1.5px solid #edf2f7;
+          background: var(--bg-card); border: 1.5px solid var(--border-soft);
           border-radius: 14px; padding: 16px 18px;
           display: flex; gap: 14px; align-items: flex-start;
           transition: all 0.15s; position: relative;
@@ -125,9 +125,9 @@ const Notifications = () => {
           display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
         .nf-content { flex: 1; min-width: 0; }
-        .nf-message { font-size: 14px; color: #0c2d52; line-height: 1.5; margin-bottom: 6px; }
+        .nf-message { font-size: 14px; color: var(--text-primary); line-height: 1.5; margin-bottom: 6px; }
         .nf-meta { display: flex; align-items: center; gap: 10px; }
-        .nf-time { font-size: 12px; color: #8796ab; }
+        .nf-time { font-size: 12px; color: var(--text-muted); }
         .nf-mark-btn {
           font-size: 12px; color: #1f6fd1; background: none; border: none;
           cursor: pointer; padding: 0; font-family: inherit;
@@ -137,20 +137,20 @@ const Notifications = () => {
 
         .nf-empty {
           text-align: center; padding: 64px 24px;
-          background: #fff; border: 1.5px solid #edf2f7;
+          background: var(--bg-card); border: 1.5px solid var(--border-soft);
           border-radius: 16px;
         }
         .nf-empty-icon {
           width: 56px; height: 56px; border-radius: 16px;
-          background: #f6f9fc; display: flex; align-items: center;
+          background: var(--bg-hover); display: flex; align-items: center;
           justify-content: center; margin: 0 auto 16px;
         }
-        .nf-empty p { font-size: 14px; color: #5a6b82; margin: 0; }
-        .nf-empty h3 { font-size: 16px; font-weight: 600; color: #0c2d52; margin: 0 0 6px; }
+        .nf-empty p { font-size: 14px; color: var(--text-secondary); margin: 0; }
+        .nf-empty h3 { font-size: 16px; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
 
         .nf-loading { display: flex; flex-direction: column; gap: 10px; }
         .nf-skeleton {
-          background: #f6f9fc; border-radius: 14px; height: 76px;
+          background: var(--bg-hover); border-radius: 14px; height: 76px;
           animation: shimmer 1.5s infinite linear;
           background: linear-gradient(90deg, #f6f9fc 25%, #edf2f7 50%, #f6f9fc 75%);
           background-size: 200% 100%;

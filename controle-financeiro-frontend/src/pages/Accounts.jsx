@@ -143,12 +143,12 @@ const Accounts = () => {
         .acc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
         .acc-btn-primary {
           display: inline-flex; align-items: center; gap: 7px;
-          padding: 10px 18px; border-radius: 9px; border: none;
-          background: #0c2d52; color: #fff; font-size: 14px; font-weight: 500;
+          padding: 10px 18px; border-radius: 10px; border: none;
+          background: var(--tinta); color: #fff; font-size: 14px; font-weight: 500;
           font-family: inherit; cursor: pointer; transition: background 0.15s;
         }
-        .acc-btn-primary:hover { background: #163d68; }
-        .acc-section-title { font-size: 14px; font-weight: 600; color: #5a6b82; margin: 0 0 12px; }
+        .acc-btn-primary:hover { background: var(--tinta-2); }
+        .acc-section-title { font-size: 14px; font-weight: 600; color: var(--text-secondary); margin: 0 0 12px; }
       `}</style>
 
       <div className="acc-page">

@@ -126,6 +126,32 @@ h1, h2, h3, h4 { text-wrap: balance; }
 .page-title { margin: 0; font-size: var(--fs-2xl); font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; color: var(--text-primary); }
 .page-sub { margin: 4px 0 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 
+/* Campo base (inputs, selects e gatilhos de filtro) */
+.field { height: 38px; padding: 0 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg-card); color: var(--text-primary); font-size: 14px; outline: none; transition: border-color .15s; }
+.field:hover { border-color: #c6d2e0; }
+.field:focus, .field:focus-visible { border-color: var(--azul); outline: none; }
+.popover { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px rgba(12,45,82,.14); overflow: hidden; }
+.popover-item { padding: 8px 12px; font-size: 14px; cursor: pointer; display: flex; align-items: center; }
+.popover-item:hover { background: var(--bg-hover); }
+
+/* Diálogos de confirmação e botões compartilhados */
+.dlg-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(6,18,35,.5); backdrop-filter: blur(3px); }
+.dlg { background: var(--bg-card); color: var(--text-primary); border-radius: var(--r-lg); width: 100%; max-width: 420px; padding: 24px; box-shadow: var(--shadow-pop); }
+.dlg-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+.dlg-title { margin: 0 0 6px; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+.dlg-text { margin: 0 0 22px; font-size: 14px; line-height: 1.55; color: var(--text-secondary); }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; border-radius: 10px; border: 1.5px solid transparent; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .15s, border-color .15s, opacity .15s; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-primary { background: var(--tinta); color: #fff; }
+.btn-primary:hover { background: var(--tinta-2); }
+html.dark .btn-primary { background: var(--azul); }
+.btn-ghost { background: var(--bg-card); color: var(--text-primary); border-color: var(--border); font-weight: 500; }
+.btn-ghost:hover { background: var(--bg-hover); }
+.btn-danger { background: var(--vermelho); color: #fff; }
+.btn-danger:hover { background: #a82b2b; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

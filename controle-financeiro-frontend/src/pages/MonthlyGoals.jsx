@@ -56,9 +56,9 @@ const MonthlyGoals = () => {
       <style>{`
         .mg-page { font-family: inherit; }
         .mg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-        .mg-btn-primary { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: 9px; border: none; background: #0c2d52; color: #fff; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background 0.15s; }
-        .mg-btn-primary:hover { background: #163d68; }
-        .mg-card { background: #fff; border: 1.5px solid #edf2f7; border-radius: 16px; padding: 18px 20px; transition: box-shadow 0.15s; }
+        .mg-btn-primary { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: 10px; border: none; background: var(--tinta); color: #fff; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+        .mg-btn-primary:hover { background: var(--tinta-2); }
+        .mg-card { background: var(--bg-card); border: 1.5px solid var(--border-soft); border-radius: 16px; padding: 18px 20px; transition: box-shadow 0.15s; }
         .mg-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
         .mg-action-btn { width: 30px; height: 30px; border-radius: 7px; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
       `}</style>

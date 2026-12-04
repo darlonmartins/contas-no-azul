@@ -5,6 +5,7 @@ import {
   LineChart, Line, ResponsiveContainer, PieChart, Pie, Cell, LabelList,
 } from 'recharts';
 import MonthSelector from '../components/dashboard/MonthSelector';
+import CardSpendChart from '../components/dashboard/CardSpendChart';
 import CategorySelectorCompact from '../components/dashboard/CategorySelector.compact';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
@@ -214,17 +215,17 @@ const Dashboard = () => {
         .dash { font-family: inherit; }
         .dash-btn {
           display: inline-flex; align-items: center; gap: 6px;
-          padding: 8px 14px; border-radius: 8px; border: 1.5px solid #dce4ee;
+          padding: 8px 14px; border-radius: 8px; border: 1.5px solid var(--border);
           font-size: 13px; font-weight: 500; font-family: inherit;
-          cursor: pointer; background: #fff; color: #34465e;
+          cursor: pointer; background: var(--bg-card); color: var(--text-primary);
           transition: all 0.15s; text-decoration: none;
         }
-        .dash-btn:hover { background: #f6f9fc; border-color: #c6d2e0; }
-        .dash-btn-primary { background: #0c2d52; color: #fff; border-color: #0c2d52; }
-        .dash-btn-primary:hover { background: #163d68; }
+        .dash-btn:hover { background: var(--bg-hover); border-color: #c6d2e0; }
+        .dash-btn-primary { background: var(--tinta); color: #fff; border-color: #0c2d52; }
+        .dash-btn-primary:hover { background: var(--tinta-2); }
         .dash-hero {
           display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px;
-          background: #0c2d52; color: #fff; border-radius: 18px; padding: 28px 32px; margin-bottom: 20px;
+          background: var(--tinta); color: #fff; border-radius: 16px; padding: 28px 32px; margin-bottom: 20px;
           position: relative; overflow: hidden;
         }
         .dash-hero::after {
@@ -690,35 +691,7 @@ const Dashboard = () => {
           {/* Gastos com cartões */}
           <Card style={{ overflow: 'hidden', minWidth: 0 }}>
             <SectionTitle>Gastos com cartões</SectionTitle>
-            {cardSummaryChart.length === 0 ? (
-              <p style={{ fontSize: 13, color: '#8796ab' }}>Nenhum dado disponível.</p>
-            ) : (
-              <div style={{ overflowX: 'auto', overflowY: 'hidden', width: '100%' }}>
-                <BarChart
-                  width={Math.max(cardSummaryChart.length * 72, 300)}
-                  height={260}
-                  data={cardSummaryChart}
-                  margin={{ top: 28, right: 16, bottom: 8, left: 10 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#edf2f7" />
-                  <XAxis
-                    dataKey="mes"
-                    tick={{ fontSize: 11, fill: '#8796ab' }}
-                    tickFormatter={v => { const [a, m] = v.split('-'); return new Date(a, m-1).toLocaleDateString('pt-BR', { month: 'short' }); }}
-                  />
-                  <YAxis tick={{ fontSize: 11, fill: '#8796ab' }} tickFormatter={fmtShort} width={45} />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="total" fill="#8b5cf6" name="Total cartões" radius={[4,4,0,0]}>
-                    <LabelList
-                      dataKey="total"
-                      position="top"
-                      formatter={v => v > 0 ? fmtShort(v) : ''}
-                      style={{ fontSize: 10, fill: '#8b5cf6', fontWeight: 600, fontFamily: "inherit" }}
-                    />
-                  </Bar>
-                </BarChart>
-              </div>
-            )}
+            <CardSpendChart data={cardSummaryChart} anchorMonth={monthFilter} />
           </Card>
         </div>
 

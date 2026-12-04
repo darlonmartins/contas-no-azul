@@ -16,14 +16,14 @@ const parseAmountToFloat = (formatted) => {
 };
 
 const typeConfig = {
-  income:         { label: "Registrar Ganho",              color: "#12805a", bg: "#eaf7f1" },
-  expense:        { label: "Registrar Despesa",            color: "#c43434", bg: "#fcefef" },
-  despesa_cartao: { label: "Registrar Despesa com Cartão", color: "#7c3aed", bg: "#f5f3ff" },
-  transfer:       { label: "Registrar Transferência",      color: "#1a5fb8", bg: "#e8f3fd" },
-  ganho:          { label: "Registrar Ganho",              color: "#12805a", bg: "#eaf7f1" },
-  despesa:        { label: "Registrar Despesa",            color: "#c43434", bg: "#fcefef" },
-  transferencia:  { label: "Registrar Transferência",      color: "#1a5fb8", bg: "#e8f3fd" },
+  income:         { label: "Registrar ganho",             name: "Ganho",             done: "Ganho registrado",             color: "#12805a", bg: "#eaf7f1" },
+  expense:        { label: "Registrar despesa",           name: "Despesa",           done: "Despesa registrada",           color: "#c43434", bg: "#fcefef" },
+  despesa_cartao: { label: "Registrar despesa no cartão", name: "Despesa no cartão", done: "Despesa no cartão registrada", color: "#7c3aed", bg: "#f5f3ff" },
+  transfer:       { label: "Registrar transferência",     name: "Transferência",     done: "Transferência registrada",     color: "#1a5fb8", bg: "#e8f3fd" },
 };
+typeConfig.ganho = typeConfig.income;
+typeConfig.despesa = typeConfig.expense;
+typeConfig.transferencia = typeConfig.transfer;
 
 const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, defaultCardId }) => {
   const isEditing = !!transaction;
@@ -140,13 +140,8 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
 
     const payload = {
       title,
-      amount: (() => {
-        const editedAmount = parseAmountToFloat(amount);
-        if (isEditing && isInstallment && transaction?.totalInstallments > 1) {
-          return showConfirmUpdate ? editedAmount * totalInstallments : editedAmount;
-        }
-        return editedAmount;
-      })(),
+      // Na edição de parcela, o valor é sempre o da parcela (o backend aplica às demais)
+      amount: parseAmountToFloat(amount),
       type: convertedType,
       date,
       isInstallment,
@@ -193,87 +188,92 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
   };
 
   const cfg = typeConfig[type] || typeConfig.expense;
-  const modalTitle = isEditing ? "Editar Transação" : cfg.label;
+  const modalTitle = isEditing ? "Editar transação" : cfg.label;
 
   return (
     <>
       <style>{`
         .tm-overlay {
           position: fixed; inset: 0; z-index: 50;
-          display: flex; align-items: center; justify-content: center;
-          background: rgba(15,23,42,0.55); backdrop-filter: blur(3px);
-          font-family: inherit;
+          display: flex; align-items: center; justify-content: center; padding: 16px;
+          background: rgba(6,18,35,0.5); backdrop-filter: blur(3px);
         }
         .tm-modal {
-          background: #fff; border-radius: 18px;
-          width: 95%; max-width: 500px; max-height: 92vh;
-          overflow-y: auto; position: relative;
-          box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+          background: var(--bg-card); color: var(--text-primary); border-radius: 16px;
+          width: 100%; max-width: 520px; max-height: 92vh;
+          display: flex; flex-direction: column; overflow: hidden;
+          box-shadow: var(--shadow-pop);
         }
         .tm-header {
-          display: flex; align-items: center; justify-content: space-between;
-          padding: 20px 24px 0;
+          display: flex; align-items: center; gap: 10px;
+          padding: 18px 20px 16px 24px; border-bottom: 1px solid var(--border-soft); flex-shrink: 0;
         }
-        .tm-title { font-size: 17px; font-weight: 600; color: #0c2d52; letter-spacing: -0.3px; }
+        .tm-title { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+        .tm-type { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
         .tm-close {
-          width: 32px; height: 32px; border-radius: 8px; border: none;
-          background: #edf2f7; cursor: pointer; display: flex; align-items: center;
-          justify-content: center; color: #5a6b82; transition: background 0.15s;
+          margin-left: auto; width: 34px; height: 34px; border-radius: 10px; border: none; flex-shrink: 0;
+          background: transparent; cursor: pointer; display: flex; align-items: center;
+          justify-content: center; color: var(--text-secondary); transition: background-color 0.15s;
         }
-        .tm-close:hover { background: #dce4ee; color: #0c2d52; }
-        .tm-accent { height: 3px; border-radius: 999px; margin: 14px 24px 0; }
-        .tm-body { padding: 20px 24px 24px; }
-        .tm-field { margin-bottom: 14px; }
-        .tm-field label { font-size: 13px; font-weight: 500; color: #34465e; display: block; margin-bottom: 5px; letter-spacing: 0.2px; }
+        .tm-close:hover { background: var(--border-soft); color: var(--text-primary); }
+        .tm-body { padding: 20px 24px 0; overflow-y: auto; flex: 1; }
+        .tm-field { margin-bottom: 16px; }
+        .tm-field label { font-size: 13px; font-weight: 500; color: var(--text-secondary); display: block; margin-bottom: 6px; }
         .tm-input, .tm-select {
-          width: 100%; padding: 10px 13px;
-          border: 1.5px solid #dce4ee; border-radius: 9px;
-          font-size: 14px; font-family: inherit; color: #0c2d52;
-          background: #fff; outline: none;
+          width: 100%; padding: 10px 12px;
+          border: 1.5px solid var(--border); border-radius: 10px;
+          font-size: 14px; color: var(--text-primary);
+          background: var(--bg-input); outline: none;
           transition: border-color 0.15s, box-shadow 0.15s;
-          box-sizing: border-box;
         }
-        .tm-input:focus, .tm-select:focus {
-          border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
-        }
-        .tm-input::placeholder { color: #8796ab; }
+        .tm-input:focus, .tm-select:focus { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(31,111,209,0.12); }
+        .tm-input::placeholder { color: var(--text-muted); }
+        .tm-input.tm-amount { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
         .tm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 480px) { .tm-row { grid-template-columns: 1fr; gap: 0; } }
         .tm-check-wrap {
-          display: flex; align-items: center; gap: 8px; padding: 10px 0;
-          cursor: pointer; font-size: 13px; color: #34465e; font-weight: 500;
+          display: flex; align-items: center; gap: 10px; padding: 8px 0;
+          cursor: pointer; font-size: 14px; color: var(--text-primary);
         }
-        .tm-check-wrap input[type=checkbox] { width: 16px; height: 16px; accent-color: #1f6fd1; cursor: pointer; }
-        .tm-divider { height: 1px; background: #edf2f7; margin: 4px 0 14px; }
-        .tm-actions { display: flex; gap: 10px; justify-content: flex-end; padding-top: 8px; }
+        .tm-check-wrap input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--tinta); cursor: pointer; flex-shrink: 0; }
+        html.dark .tm-check-wrap input[type=checkbox] { accent-color: var(--azul); }
+        .tm-divider { height: 1px; background: var(--border-soft); margin: 6px 0 16px; }
+        .tm-actions {
+          position: sticky; bottom: 0; margin: 8px -24px 0; padding: 14px 24px 18px;
+          display: flex; gap: 10px; justify-content: flex-end;
+          background: var(--bg-card); border-top: 1px solid var(--border-soft);
+        }
         .tm-btn-cancel {
-          padding: 10px 20px; border-radius: 9px; border: 1.5px solid #dce4ee;
-          background: #fff; color: #34465e; font-size: 14px; font-weight: 500;
-          font-family: inherit; cursor: pointer; transition: all 0.15s;
+          padding: 11px 20px; border-radius: 10px; border: 1.5px solid var(--border);
+          background: var(--bg-card); color: var(--text-primary); font-size: 14px; font-weight: 500;
+          cursor: pointer; transition: background-color 0.15s;
         }
-        .tm-btn-cancel:hover { background: #f6f9fc; }
+        .tm-btn-cancel:hover { background: var(--bg-hover); }
         .tm-btn-submit {
-          padding: 10px 24px; border-radius: 9px; border: none;
-          color: #fff; font-size: 14px; font-weight: 600;
-          font-family: inherit; cursor: pointer; transition: all 0.15s;
+          padding: 11px 24px; border-radius: 10px; border: none;
+          background: var(--tinta); color: #fff; font-size: 14px; font-weight: 600;
+          cursor: pointer; transition: background-color 0.15s, opacity 0.15s;
         }
+        .tm-btn-submit:hover { background: var(--tinta-2); }
+        html.dark .tm-btn-submit { background: var(--azul); }
         .tm-btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
         .tm-success {
           display: flex; flex-direction: column; align-items: center;
-          padding: 40px 24px; text-align: center; gap: 12px;
+          padding: 36px 8px 28px; text-align: center; gap: 10px;
         }
-        .tm-success-icon { width: 56px; height: 56px; border-radius: 16px; background: #eaf7f1; display: flex; align-items: center; justify-content: center; }
-        .tm-success h3 { font-size: 17px; font-weight: 600; color: #0c2d52; margin: 0; }
-        .tm-success p { font-size: 14px; color: #5a6b82; margin: 0; }
-        .tm-success-actions { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+        .tm-success-icon { width: 56px; height: 56px; border-radius: 16px; background: var(--verde-bg); display: flex; align-items: center; justify-content: center; }
+        .tm-success h3 { font-size: 18px; font-weight: 650; margin: 0; }
+        .tm-success p { font-size: 14px; color: var(--text-secondary); margin: 0; }
+        .tm-success-actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
       `}</style>
 
       <div className="tm-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-        <div className="tm-modal">
+        <div className="tm-modal" role="dialog" aria-modal="true" aria-label={modalTitle}>
           <div className="tm-header">
-            <span className="tm-title">{modalTitle}</span>
-            <button className="tm-close" onClick={onClose}><X size={16} /></button>
+            <h2 className="tm-title" style={{ margin: 0 }}>{modalTitle}</h2>
+            {isEditing && <span className="tm-type" style={{ background: cfg.bg, color: cfg.color }}>{cfg.name}</span>}
+            <button className="tm-close" onClick={onClose} aria-label="Fechar"><X size={18} /></button>
           </div>
-          <div className="tm-accent" style={{ background: cfg.color }} />
 
           <div className="tm-body">
             {success && !isEditing ? (
@@ -281,12 +281,11 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
                 <div className="tm-success-icon">
                   <CheckCircle2 size={28} color="#12805a" />
                 </div>
-                <h3>Registrado com sucesso!</h3>
-                <p>{cfg.label.replace("Registrar", "")} adicionada.</p>
+                <h3>{cfg.done}</h3>
+                <p>Já aparece em Registros e no Dashboard.</p>
                 <div className="tm-success-actions">
                   <button
                     className="tm-btn-submit"
-                    style={{ background: cfg.color }}
                     onClick={resetForm}
                   >
                     Adicionar outro
@@ -307,7 +306,7 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
                   <div className="tm-field">
                     <label>Valor (R$)</label>
                     <input
-                      className="tm-input" type="text" inputMode="numeric"
+                      className="tm-input tm-amount" type="text" inputMode="numeric"
                       value={amount}
                       onChange={e => {
                         setAmount(formatCurrencyInput(e.target.value));
@@ -435,10 +434,9 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
                   <button
                     type="submit"
                     className="tm-btn-submit"
-                    style={{ background: cfg.color }}
                     disabled={isSubmitting}
                   >
-                    {isSubmitting ? "Salvando..." : isEditing ? "Salvar alterações" : "Registrar"}
+                    {isSubmitting ? "Salvando…" : isEditing ? "Salvar alterações" : cfg.label}
                   </button>
                 </div>
               </form>
@@ -453,7 +451,10 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
           onClose={() => { setShowConfirmUpdate(false); setPendingPayload(null); }}
           onConfirm={async () => { if (pendingPayload) await saveTransaction({ ...pendingPayload, updateAllInstallments: true }); setShowConfirmUpdate(false); setPendingPayload(null); }}
           onCancel={async () => { if (pendingPayload) await saveTransaction({ ...pendingPayload, updateAllInstallments: false }); setShowConfirmUpdate(false); setPendingPayload(null); }}
-          message="Deseja aplicar esta alteração a todas as parcelas futuras?"
+          title="Editar compra parcelada"
+          message={`Esta é a parcela ${transaction?.installmentNumber || ""}/${transaction?.totalInstallments || ""}. Aplicar a alteração a todas as ${totalInstallments} parcelas desta compra? Título e categoria são copiados para todas; se você mudou valor, data ou número de parcelas, a sequência é refeita mantendo as datas a partir da 1ª parcela.`}
+          confirmLabel={`Todas as ${totalInstallments} parcelas`}
+          cancelLabel="Só esta parcela"
         />
       )}
 
@@ -463,7 +464,10 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
           onClose={() => { setShowConfirmFixedExpense(false); setPendingPayload(null); }}
           onConfirm={async () => { if (pendingPayload) await saveTransaction({ ...pendingPayload, updateFixedExpense: true }); setShowConfirmFixedExpense(false); setPendingPayload(null); }}
           onCancel={async () => { if (pendingPayload) await saveTransaction({ ...pendingPayload, updateFixedExpense: false }); setShowConfirmFixedExpense(false); setPendingPayload(null); }}
-          message="Deseja aplicar esta alteração às despesas fixas futuras?"
+          title="Editar despesa fixa"
+          message="Aplicar esta alteração também aos próximos meses desta despesa fixa?"
+          confirmLabel="Este e os próximos meses"
+          cancelLabel="Só este mês"
         />
       )}
     </>

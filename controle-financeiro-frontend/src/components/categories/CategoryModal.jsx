@@ -53,31 +53,31 @@ const CategoryModal = ({ onClose, onSave, category }) => {
   return (
     <>
       <style>{`
-        .catm-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); font-family: inherit; }
-        .catm-modal { background: #fff; border-radius: 18px; width: 95%; max-width: 460px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .catm-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(6,18,35,0.5); backdrop-filter: blur(3px); font-family: inherit; }
+        .catm-modal { background: var(--bg-card); border-radius: 16px; width: 95%; max-width: 460px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-pop); }
         .catm-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 0; }
-        .catm-title { font-size: 17px; font-weight: 600; color: #0c2d52; letter-spacing: -0.3px; }
-        .catm-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: #edf2f7; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #5a6b82; transition: background 0.15s; }
+        .catm-title { font-size: 18px; font-weight: 650; color: var(--text-primary); letter-spacing: -0.3px; }
+        .catm-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: var(--border-soft); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: background 0.15s; }
         .catm-close:hover { background: #dce4ee; }
         .catm-accent { height: 3px; border-radius: 999px; margin: 14px 24px 0; background: #8b5cf6; }
         .catm-body { padding: 20px 24px 24px; }
         .catm-field { margin-bottom: 16px; }
-        .catm-field label { font-size: 13px; font-weight: 500; color: #34465e; display: block; margin-bottom: 6px; letter-spacing: 0.2px; }
-        .catm-input { width: 100%; padding: 10px 13px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 14px; font-family: inherit; color: #0c2d52; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+        .catm-field label { font-size: 13px; font-weight: 500; color: var(--text-primary); display: block; margin-bottom: 6px; letter-spacing: 0.2px; }
+        .catm-input { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; color: var(--text-primary); background: var(--bg-card); outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
         .catm-input:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139,92,246,0.1); }
-        .catm-input::placeholder { color: #8796ab; }
+        .catm-input::placeholder { color: var(--text-muted); }
         .catm-icon-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
-        .catm-icon-btn { width: 100%; aspect-ratio: 1; border-radius: 8px; border: 1.5px solid #dce4ee; background: #fff; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: all 0.1s; }
-        .catm-icon-btn:hover { background: #f6f9fc; border-color: #c6d2e0; }
+        .catm-icon-btn { width: 100%; aspect-ratio: 1; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg-card); cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: all 0.1s; }
+        .catm-icon-btn:hover { background: var(--bg-hover); border-color: #c6d2e0; }
         .catm-icon-btn.selected { background: #f5f3ff; border-color: #8b5cf6; }
         .catm-sub-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
         .catm-sub-remove { width: 30px; height: 30px; border-radius: 7px; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: "#d94444"; transition: background 0.15s; flex-shrink: 0; }
         .catm-sub-remove:hover { background: #fcefef; }
         .catm-add-sub { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: #8b5cf6; background: none; border: none; cursor: pointer; font-family: inherit; font-weight: 500; padding: 0; transition: color 0.15s; }
         .catm-add-sub:hover { color: #7c3aed; }
-        .catm-divider { height: 1px; background: #edf2f7; margin: 4px 0 16px; }
-        .catm-btn-primary { width: 100%; padding: 11px; border-radius: 9px; border: none; background: #0c2d52; color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.15s; }
-        .catm-btn-primary:hover { background: #163d68; }
+        .catm-divider { height: 1px; background: var(--border-soft); margin: 4px 0 16px; }
+        .catm-btn-primary { width: 100%; padding: 11px; border-radius: 10px; border: none; background: var(--tinta); color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+        .catm-btn-primary:hover { background: var(--tinta-2); }
         .catm-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
       `}</style>
 

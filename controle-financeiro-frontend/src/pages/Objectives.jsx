@@ -61,10 +61,10 @@ const Objectives = () => {
       <style>{`
         .obj-page { font-family: inherit; }
         .obj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-        .obj-btn-primary { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: 9px; border: none; background: #0c2d52; color: #fff; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background 0.15s; }
-        .obj-btn-primary:hover { background: #163d68; }
-        .obj-card { background: #fff; border: 1.5px solid #edf2f7; border-radius: 16px; padding: 18px 20px; cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s; }
-        .obj-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); border-color: #dce4ee; }
+        .obj-btn-primary { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: 10px; border: none; background: var(--tinta); color: #fff; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+        .obj-btn-primary:hover { background: var(--tinta-2); }
+        .obj-card { background: var(--bg-card); border: 1.5px solid var(--border-soft); border-radius: 16px; padding: 18px 20px; cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s; }
+        .obj-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); border-color: var(--border); }
         .obj-action-btn { width: 30px; height: 30px; border-radius: 7px; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
       `}</style>
 

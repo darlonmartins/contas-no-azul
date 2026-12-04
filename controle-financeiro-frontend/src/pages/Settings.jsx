@@ -152,7 +152,7 @@ const Settings = () => {
       <style>{`
         .st { font-family: inherit; max-width: 680px; }
         .st-section {
-          background: #fff; border: 1px solid #edf2f7;
+          background: var(--bg-card); border: 1px solid var(--border-soft);
           border-radius: 16px; margin-bottom: 20px; overflow: hidden;
         }
         .st-section-header {
@@ -160,30 +160,30 @@ const Settings = () => {
           padding: 18px 24px; border-bottom: 1px solid #f6f9fc;
         }
         .st-section-icon {
-          width: 34px; height: 34px; border-radius: 9px;
+          width: 34px; height: 34px; border-radius: 10px;
           display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
-        .st-section-title { font-size: 15px; font-weight: 600; color: #0c2d52; letter-spacing: -0.2px; }
-        .st-section-desc { font-size: 13px; color: #8796ab; margin-top: 1px; }
+        .st-section-title { font-size: 15px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.2px; }
+        .st-section-desc { font-size: 13px; color: var(--text-muted); margin-top: 1px; }
         .st-section-body { padding: 20px 24px; }
 
-        .st-label { font-size: 13px; font-weight: 500; color: #34465e; margin-bottom: 6px; display: block; }
+        .st-label { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-bottom: 6px; display: block; }
         .st-input {
-          width: 100%; padding: 10px 14px; border: 1.5px solid #dce4ee;
-          border-radius: 9px; font-size: 14px; font-family: inherit;
-          color: #0c2d52; background: #fff; outline: none;
+          width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+          border-radius: 10px; font-size: 14px; font-family: inherit;
+          color: var(--text-primary); background: var(--bg-card); outline: none;
           transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box;
         }
-        .st-input:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
-        .st-input::placeholder { color: #8796ab; }
+        .st-input:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(31,111,209,0.12); }
+        .st-input::placeholder { color: var(--text-muted); }
         .st-input.has-toggle { padding-right: 44px; }
         .st-pw-wrap { position: relative; }
         .st-pw-toggle {
           position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-          background: none; border: none; cursor: pointer; color: #8796ab; padding: 0;
+          background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 0;
           display: flex; align-items: center;
         }
-        .st-pw-toggle:hover { color: #5a6b82; }
+        .st-pw-toggle:hover { color: var(--text-secondary); }
 
         .st-field { margin-bottom: 14px; }
         .st-field:last-child { margin-bottom: 0; }
@@ -192,37 +192,37 @@ const Settings = () => {
 
         .st-btn {
           display: inline-flex; align-items: center; gap: 6px;
-          padding: 10px 20px; border-radius: 9px; border: none;
+          padding: 10px 20px; border-radius: 10px; border: none;
           font-size: 14px; font-weight: 500; font-family: inherit;
           cursor: pointer; transition: all 0.15s;
         }
-        .st-btn-primary { background: #0c2d52; color: #fff; }
-        .st-btn-primary:hover { background: #163d68; }
+        .st-btn-primary { background: var(--tinta); color: #fff; }
+        .st-btn-primary:hover { background: var(--tinta-2); }
         .st-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-        .st-btn-outline { background: #fff; color: #34465e; border: 1.5px solid #dce4ee; }
-        .st-btn-outline:hover { background: #f6f9fc; }
+        .st-btn-outline { background: var(--bg-card); color: var(--text-primary); border: 1.5px solid var(--border); }
+        .st-btn-outline:hover { background: var(--bg-hover); }
         .st-btn-outline:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .st-theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .st-theme-option {
           display: flex; flex-direction: column; align-items: center; gap: 8px;
-          padding: 14px 10px; border-radius: 10px; border: 1.5px solid #dce4ee;
-          cursor: pointer; transition: all 0.15s; background: #fff;
-          font-size: 13px; font-weight: 500; color: #34465e; font-family: inherit;
+          padding: 14px 10px; border-radius: 10px; border: 1.5px solid var(--border);
+          cursor: pointer; transition: all 0.15s; background: var(--bg-card);
+          font-size: 13px; font-weight: 500; color: var(--text-primary); font-family: inherit;
         }
-        .st-theme-option:hover { border-color: #c6d2e0; background: #f6f9fc; }
+        .st-theme-option:hover { border-color: #c6d2e0; background: var(--bg-hover); }
         .st-theme-option.active { border-color: #1f6fd1; background: #e8f3fd; color: #164f9c; }
 
         .st-freq-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
         .st-freq-option {
-          padding: 9px 8px; border-radius: 8px; border: 1.5px solid #dce4ee;
-          text-align: center; font-size: 13px; font-weight: 500; color: #34465e;
-          cursor: pointer; transition: all 0.15s; background: #fff; font-family: inherit;
+          padding: 9px 8px; border-radius: 8px; border: 1.5px solid var(--border);
+          text-align: center; font-size: 13px; font-weight: 500; color: var(--text-primary);
+          cursor: pointer; transition: all 0.15s; background: var(--bg-card); font-family: inherit;
         }
-        .st-freq-option:hover { border-color: #c6d2e0; background: #f6f9fc; }
+        .st-freq-option:hover { border-color: #c6d2e0; background: var(--bg-hover); }
         .st-freq-option.active { border-color: #1f6fd1; background: #e8f3fd; color: #164f9c; }
 
-        .st-divider { height: 1px; background: #f6f9fc; margin: 16px 0; }
+        .st-divider { height: 1px; background: var(--bg-hover); margin: 16px 0; }
 
         .st-toast {
           position: fixed; bottom: 28px; right: 28px; z-index: 999;
@@ -236,7 +236,7 @@ const Settings = () => {
         .st-toast.error   { background: #fcefef; color: #c43434; border: 1px solid #fecaca; }
         @keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-        .st-page-title { font-size: 22px; font-weight: 600; color: #0c2d52; letter-spacing: -0.4px; margin-bottom: 24px; }
+        .st-page-title { font-size: 22px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.4px; margin-bottom: 24px; }
 
         @media (max-width: 600px) {
           .st-row { grid-template-columns: 1fr; }

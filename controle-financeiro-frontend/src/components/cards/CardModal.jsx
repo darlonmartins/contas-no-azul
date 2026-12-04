@@ -51,26 +51,26 @@ const CardModal = ({ isOpen, onClose, onSubmit, editingCard }) => {
   return (
     <>
       <style>{`
-        .cm-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); font-family: inherit; }
-        .cm-modal { background: #fff; border-radius: 18px; width: 95%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .cm-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(6,18,35,0.5); backdrop-filter: blur(3px); font-family: inherit; }
+        .cm-modal { background: var(--bg-card); border-radius: 16px; width: 95%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-pop); }
         .cm-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 0; }
-        .cm-title { font-size: 17px; font-weight: 600; color: #0c2d52; letter-spacing: -0.3px; }
-        .cm-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: #edf2f7; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #5a6b82; transition: background 0.15s; }
+        .cm-title { font-size: 18px; font-weight: 650; color: var(--text-primary); letter-spacing: -0.3px; }
+        .cm-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: var(--border-soft); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: background 0.15s; }
         .cm-close:hover { background: #dce4ee; }
         .cm-accent { height: 3px; border-radius: 999px; margin: 14px 24px 0; background: #7c3aed; }
         .cm-body { padding: 20px 24px 24px; }
         .cm-field { margin-bottom: 14px; }
-        .cm-field label { font-size: 13px; font-weight: 500; color: #34465e; display: block; margin-bottom: 5px; letter-spacing: 0.2px; }
-        .cm-input, .cm-select { width: 100%; padding: 10px 13px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 14px; font-family: inherit; color: #0c2d52; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+        .cm-field label { font-size: 13px; font-weight: 500; color: var(--text-primary); display: block; margin-bottom: 5px; letter-spacing: 0.2px; }
+        .cm-input, .cm-select { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; color: var(--text-primary); background: var(--bg-card); outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
         .cm-input:focus, .cm-select:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
-        .cm-input::placeholder { color: #8796ab; }
+        .cm-input::placeholder { color: var(--text-muted); }
         .cm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .cm-divider { height: 1px; background: #edf2f7; margin: 4px 0 14px; }
-        .cm-hint { font-size: 11px; color: #8796ab; margin-top: 4px; }
-        .cm-btn-primary { width: 100%; padding: 11px; border-radius: 9px; border: none; background: #0c2d52; color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.15s; }
-        .cm-btn-primary:hover { background: #163d68; }
-        .cm-btn-outline { width: 100%; padding: 11px; border-radius: 9px; border: 1.5px solid #dce4ee; background: #fff; color: #34465e; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background 0.15s; }
-        .cm-btn-outline:hover { background: #f6f9fc; }
+        .cm-divider { height: 1px; background: var(--border-soft); margin: 4px 0 14px; }
+        .cm-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+        .cm-btn-primary { width: 100%; padding: 11px; border-radius: 10px; border: none; background: var(--tinta); color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+        .cm-btn-primary:hover { background: var(--tinta-2); }
+        .cm-btn-outline { width: 100%; padding: 11px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-primary); font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+        .cm-btn-outline:hover { background: var(--bg-hover); }
         .cm-success { display: flex; flex-direction: column; align-items: center; padding: 32px 24px; text-align: center; gap: 10px; }
         .cm-success-icon { width: 56px; height: 56px; border-radius: 16px; background: #eaf7f1; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
       `}</style>

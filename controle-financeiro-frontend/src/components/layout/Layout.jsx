@@ -33,7 +33,7 @@ const sections = [
     title: "Gestão financeira",
     items: [
       { path: "/registros",   label: "Registros",   icon: ListChecks },
-      { path: "/goals",       label: "Objetivos",   icon: Flag },
+      { path: "/objectives",  label: "Objetivos",   icon: Flag },
       { path: "/metas",       label: "Metas",       icon: DollarSign },
       { path: "/categories",  label: "Categorias",  icon: FolderKanban },
       { path: '/fixed-expenses', label: 'Despesas fixas', icon: Repeat2 },

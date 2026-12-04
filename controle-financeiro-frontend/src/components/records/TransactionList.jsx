@@ -74,9 +74,9 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
   return (
     <>
       <style>{`
-        .tx-list-title { font-size: 15px; font-weight: 600; color: #0c2d52; margin: 0 0 14px; }
+        .tx-list-title { font-size: 15px; font-weight: 600; color: var(--text-primary); margin: 0 0 14px; }
         .tx-item {
-          background: #fff; border: 1px solid #edf2f7; border-radius: 12px;
+          background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 12px;
           padding: 14px 18px; display: flex; align-items: center; gap: 14px;
           margin-bottom: 8px; transition: box-shadow 0.15s;
         }
@@ -86,13 +86,13 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
           display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
         .tx-body { flex: 1; min-width: 0; }
-        .tx-title { font-size: 14px; font-weight: 500; color: #0c2d52; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tx-title { font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .tx-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .tx-date { font-size: 12px; color: #8796ab; }
+        .tx-date { font-size: 12px; color: var(--text-muted); }
         .tx-badge {
           font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 999px;
         }
-        .tx-cat { font-size: 12px; color: #8796ab; }
+        .tx-cat { font-size: 12px; color: var(--text-muted); }
         .tx-amount { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; white-space: nowrap; }
         .tx-actions { display: flex; gap: 4px; }
         .tx-action-btn {
@@ -100,13 +100,13 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
           display: flex; align-items: center; justify-content: center;
           cursor: pointer; background: transparent; transition: background 0.15s;
         }
-        .tx-action-btn:hover { background: #edf2f7; }
+        .tx-action-btn:hover { background: var(--border-soft); }
         .tx-empty {
           text-align: center; padding: 48px 24px;
-          background: #fff; border: 1px solid #edf2f7; border-radius: 14px;
+          background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 14px;
         }
-        .tx-empty-icon { width: 48px; height: 48px; background: #f6f9fc; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
-        .tx-empty p { font-size: 14px; color: #8796ab; margin: 0; }
+        .tx-empty-icon { width: 48px; height: 48px; background: var(--bg-hover); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+        .tx-empty p { font-size: 14px; color: var(--text-muted); margin: 0; }
         .tx-loading { display: flex; flex-direction: column; gap: 8px; }
         .tx-skeleton { height: 66px; border-radius: 12px; background: linear-gradient(90deg, #f6f9fc 25%, #edf2f7 50%, #f6f9fc 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
         @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
@@ -174,24 +174,20 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
       </div>
 
       {editTransaction && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.5)', backdropFilter: 'blur(2px)' }}>
-          <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto', padding: 24, position: 'relative' }}>
-            <h2 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 20px' }}>Editar Transação</h2>
-            <button onClick={() => setEditTransaction(null)} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: '#8796ab' }}>×</button>
-            <TransactionModal
-              transaction={editTransaction}
-              onClose={() => setEditTransaction(null)}
-              onSave={() => { fetchTransactions(); setEditTransaction(null); }}
-              initialType={editTransaction.type}
-            />
-          </div>
-        </div>
+        <TransactionModal
+          transaction={editTransaction}
+          onClose={() => setEditTransaction(null)}
+          onSave={() => { fetchTransactions(); setEditTransaction(null); }}
+          initialType={editTransaction.type}
+        />
       )}
 
       <ConfirmDeleteModal
         isOpen={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
+        title="Excluir transação"
+        message={deleteTarget ? `"${deleteTarget.title}" será removida de Registros e o saldo da conta ou o limite do cartão é ajustado. Esta ação não pode ser desfeita.` : ""}
       />
     </>
   );

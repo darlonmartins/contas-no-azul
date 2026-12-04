@@ -1,35 +1,21 @@
 import React from "react";
-import { AlertTriangle } from "lucide-react";
+import { Undo2 } from "lucide-react";
 
-const ConfirmInvoiceModal = ({ isOpen, onClose, onConfirm, message }) => {
+// Confirmação para desfazer o pagamento de uma fatura
+const ConfirmInvoiceModal = ({ isOpen, onClose, onConfirm, message, title = "Desfazer pagamento da fatura", confirmText = "Desfazer pagamento" }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
-        {/* Cabeçalho com ícone */}
-        <div className="flex items-center mb-4 text-yellow-600">
-          <AlertTriangle className="w-6 h-6 mr-2" />
-          <h2 className="text-lg font-semibold">Confirmação de Fatura</h2>
+    <div className="dlg-overlay" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
+      <div className="dlg" role="alertdialog" aria-modal="true" aria-labelledby="cim-title" aria-describedby="cim-text">
+        <div className="dlg-icon" style={{ background: "var(--ambar-bg)" }}>
+          <Undo2 size={20} color="var(--ambar)" />
         </div>
-
-        {/* Mensagem */}
-        <p className="text-sm text-gray-700 mb-6">{message}</p>
-
-        {/* Ações */}
-        <div className="flex justify-end gap-3">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300 text-sm"
-          >
-            Cancelar
-          </button>
-          <button
-            onClick={onConfirm}
-            className="px-4 py-2 rounded bg-green-600 hover:bg-green-700 text-white text-sm"
-          >
-            Confirmar
-          </button>
+        <h2 id="cim-title" className="dlg-title">{title}</h2>
+        <p id="cim-text" className="dlg-text">{message}</p>
+        <div className="dlg-actions">
+          <button className="btn btn-ghost" onClick={onClose}>Cancelar</button>
+          <button className="btn btn-primary" onClick={onConfirm}>{confirmText}</button>
         </div>
       </div>
     </div>

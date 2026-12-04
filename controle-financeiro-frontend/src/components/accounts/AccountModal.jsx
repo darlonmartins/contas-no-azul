@@ -76,31 +76,31 @@ const AccountModal = ({ isOpen, onClose, onSubmit, editingAccount }) => {
   return (
     <>
       <style>{`
-        .am-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); font-family: inherit; }
-        .am-modal { background: #fff; border-radius: 18px; width: 95%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .am-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(6,18,35,0.5); backdrop-filter: blur(3px); font-family: inherit; }
+        .am-modal { background: var(--bg-card); border-radius: 16px; width: 95%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-pop); }
         .am-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 0; }
-        .am-title { font-size: 17px; font-weight: 600; color: #0c2d52; letter-spacing: -0.3px; }
-        .am-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: #edf2f7; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #5a6b82; transition: background 0.15s; }
+        .am-title { font-size: 18px; font-weight: 650; color: var(--text-primary); letter-spacing: -0.3px; }
+        .am-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: var(--border-soft); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: background 0.15s; }
         .am-close:hover { background: #dce4ee; }
         .am-body { padding: 20px 24px 24px; }
         .am-field { margin-bottom: 14px; }
-        .am-field label { font-size: 13px; font-weight: 500; color: #34465e; display: block; margin-bottom: 5px; letter-spacing: 0.2px; }
-        .am-input, .am-select { width: 100%; padding: 10px 13px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 14px; font-family: inherit; color: #0c2d52; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
-        .am-input:focus, .am-select:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
-        .am-input::placeholder { color: #8796ab; }
-        .am-bank-trigger { width: 100%; padding: 10px 13px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 14px; font-family: inherit; color: #0c2d52; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
-        .am-bank-trigger:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); outline: none; }
-        .am-bank-dropdown { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1.5px solid #dce4ee; border-radius: 10px; max-height: 220px; overflow-y: auto; z-index: 10; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+        .am-field label { font-size: 13px; font-weight: 500; color: var(--text-primary); display: block; margin-bottom: 5px; letter-spacing: 0.2px; }
+        .am-input, .am-select { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; color: var(--text-primary); background: var(--bg-card); outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+        .am-input:focus, .am-select:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(31,111,209,0.12); }
+        .am-input::placeholder { color: var(--text-muted); }
+        .am-bank-trigger { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; color: var(--text-primary); background: var(--bg-card); cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+        .am-bank-trigger:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(31,111,209,0.12); outline: none; }
+        .am-bank-dropdown { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 10px; max-height: 220px; overflow-y: auto; z-index: 10; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
         .am-bank-option { display: flex; align-items: center; gap: 10px; padding: 10px 13px; cursor: pointer; transition: background 0.1s; font-size: 14px; }
-        .am-bank-option:hover { background: #f6f9fc; }
-        .am-check-wrap { display: flex; align-items: center; gap: 8px; padding: 8px 0; cursor: pointer; font-size: 13px; color: #34465e; font-weight: 500; }
-        .am-check-wrap input[type=checkbox] { width: 16px; height: 16px; accent-color: #1f6fd1; cursor: pointer; }
-        .am-divider { height: 1px; background: #edf2f7; margin: 4px 0 14px; }
-        .am-btn-primary { width: 100%; padding: 11px; border-radius: 9px; border: none; background: #0c2d52; color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.15s; }
-        .am-btn-primary:hover { background: #163d68; }
+        .am-bank-option:hover { background: var(--bg-hover); }
+        .am-check-wrap { display: flex; align-items: center; gap: 8px; padding: 8px 0; cursor: pointer; font-size: 13px; color: var(--text-primary); font-weight: 500; }
+        .am-check-wrap input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--tinta); cursor: pointer; }
+        .am-divider { height: 1px; background: var(--border-soft); margin: 4px 0 14px; }
+        .am-btn-primary { width: 100%; padding: 11px; border-radius: 10px; border: none; background: var(--tinta); color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+        .am-btn-primary:hover { background: var(--tinta-2); }
         .am-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-        .am-btn-outline { width: 100%; padding: 11px; border-radius: 9px; border: 1.5px solid #dce4ee; background: #fff; color: #34465e; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background 0.15s; }
-        .am-btn-outline:hover { background: #f6f9fc; }
+        .am-btn-outline { width: 100%; padding: 11px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-primary); font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background 0.15s; }
+        .am-btn-outline:hover { background: var(--bg-hover); }
         .am-success { display: flex; flex-direction: column; align-items: center; padding: 32px 24px; text-align: center; gap: 10px; }
         .am-success-icon { width: 56px; height: 56px; border-radius: 16px; background: #eaf7f1; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
       `}</style>
@@ -166,7 +166,7 @@ const AccountModal = ({ isOpen, onClose, onSubmit, editingAccount }) => {
                   <label>Tipo de conta</label>
                   <select className="am-select" name="type" value={form.type} onChange={handleChange} required>
                     <option value="principal">Carteira</option>
-                    <option value="corrente">Conta Corrente</option>
+                    <option value="corrente">Conta corrente</option>
                     <option value="poupança">Poupança</option>
                     <option value="outro">Outro</option>
                   </select>

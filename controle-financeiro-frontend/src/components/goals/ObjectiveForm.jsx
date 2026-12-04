@@ -9,9 +9,9 @@ const formatCurrencyInput = (value) => {
 };
 
 const TEMPLATES = [
-  { label: '🚗 Novo Carro',        name: 'Novo Carro',        category: 'Transporte' },
-  { label: '🏠 Nova Casa',         name: 'Nova Casa',         category: 'Moradia' },
-  { label: '✈️ Viagem de Férias',  name: 'Viagem de Férias',  category: 'Lazer' },
+  { label: '🚗 Novo carro',        name: 'Novo carro',        category: 'Transporte' },
+  { label: '🏠 Nova casa',         name: 'Nova casa',         category: 'Moradia' },
+  { label: '✈️ Viagem de férias',  name: 'Viagem de férias',  category: 'Lazer' },
   { label: '🎓 Educação',          name: 'Educação',          category: 'Educação' },
   { label: '💰 Fundo de Emergência', name: 'Fundo de emergência', category: 'Reserva' },
   { label: '❤️ Saúde',            name: 'Saúde',             category: 'Saúde' },
@@ -70,16 +70,16 @@ const ObjectiveForm = ({ onCancel, onObjectiveSaved, initialData = null }) => {
     <form onSubmit={handleSubmit}>
       <style>{`
         .of-field { margin-bottom: 14px; }
-        .of-field label { font-size: 13px; font-weight: 500; color: #34465e; display: block; margin-bottom: 5px; letter-spacing: 0.2px; }
-        .of-input, .of-select { width: 100%; padding: 10px 13px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 14px; font-family: inherit; color: #0c2d52; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
-        .of-input:focus, .of-select:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
-        .of-input::placeholder { color: #8796ab; }
+        .of-field label { font-size: 13px; font-weight: 500; color: var(--text-primary); display: block; margin-bottom: 5px; letter-spacing: 0.2px; }
+        .of-input, .of-select { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; color: var(--text-primary); background: var(--bg-card); outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+        .of-input:focus, .of-select:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(31,111,209,0.12); }
+        .of-input::placeholder { color: var(--text-muted); }
         .of-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .of-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
-        .of-btn-cancel { padding: 10px 20px; border-radius: 9px; border: 1.5px solid #dce4ee; background: #fff; color: #34465e; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; }
-        .of-btn-cancel:hover { background: #f6f9fc; }
-        .of-btn-submit { padding: 10px 24px; border-radius: 9px; border: none; background: #0c2d52; color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
-        .of-btn-submit:hover { background: #163d68; }
+        .of-btn-cancel { padding: 10px 20px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-primary); font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; }
+        .of-btn-cancel:hover { background: var(--bg-hover); }
+        .of-btn-submit { padding: 10px 24px; border-radius: 10px; border: none; background: var(--tinta); color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
+        .of-btn-submit:hover { background: var(--tinta-2); }
       `}</style>
 
       {!initialData && (

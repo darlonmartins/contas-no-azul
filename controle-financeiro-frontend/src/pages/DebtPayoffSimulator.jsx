@@ -84,18 +84,18 @@ const DebtPayoffSimulator = () => {
         .dps-page { font-family: inherit; }
         .dps-strategy-btn {
           display: flex; align-items: center; gap: 10px; flex: 1;
-          padding: 14px 16px; border-radius: 12px; border: 1.5px solid #dce4ee;
-          background: #fff; cursor: pointer; text-align: left; transition: all 0.15s;
+          padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--border);
+          background: var(--bg-card); cursor: pointer; text-align: left; transition: all 0.15s;
           font-family: inherit;
         }
         .dps-strategy-btn:hover { border-color: #c6d2e0; }
-        .dps-strategy-btn.active { border-color: #0c2d52; background: #f6f9fc; }
+        .dps-strategy-btn.active { border-color: #0c2d52; background: var(--bg-hover); }
         .dps-input {
-          width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #dce4ee;
-          font-size: 15px; font-family: inherit; color: #0c2d52; box-sizing: border-box;
+          width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border);
+          font-size: 15px; font-family: inherit; color: var(--text-primary); box-sizing: border-box;
         }
         .dps-input:focus { outline: none; border-color: #1f6fd1; }
-        .dps-card { background: #fff; border: 1px solid #edf2f7; border-radius: 16px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .dps-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 16px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
       `}</style>
 
       <div className="dps-page">

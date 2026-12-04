@@ -62,15 +62,15 @@ const FixedExpenses = () => {
     <>
       <style>{`
         .fe-page { font-family: inherit; }
-        .fe-filter { padding: 7px 16px; border-radius: 8px; border: 1.5px solid #dce4ee; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; background: #fff; color: #5a6b82; transition: all 0.15s; }
-        .fe-filter:hover { background: #f6f9fc; }
-        .fe-filter.active { background: #0c2d52; color: #fff; border-color: #0c2d52; }
-        .fe-card { background: #fff; border: 1.5px solid #edf2f7; border-radius: 16px; padding: 18px 20px; margin-bottom: 10px; transition: box-shadow 0.15s; }
+        .fe-filter { padding: 7px 16px; border-radius: 8px; border: 1.5px solid var(--border); font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; background: var(--bg-card); color: var(--text-secondary); transition: all 0.15s; }
+        .fe-filter:hover { background: var(--bg-hover); }
+        .fe-filter.active { background: var(--tinta); color: #fff; border-color: #0c2d52; }
+        .fe-card { background: var(--bg-card); border: 1.5px solid var(--border-soft); border-radius: 16px; padding: 18px 20px; margin-bottom: 10px; transition: box-shadow 0.15s; }
         .fe-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
         .fe-action-btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 8px; border: 1.5px solid; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer; transition: all 0.15s; }
         .fe-skeleton { height: 88px; border-radius: 16px; background: linear-gradient(90deg, #f6f9fc 25%, #edf2f7 50%, #f6f9fc 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; margin-bottom: 10px; }
         @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-        .fe-progress-bar { height: 4px; background: #edf2f7; border-radius: 99px; overflow: hidden; margin-top: 10px; }
+        .fe-progress-bar { height: 4px; background: var(--border-soft); border-radius: 99px; overflow: hidden; margin-top: 10px; }
         .fe-progress-fill { height: 100%; border-radius: 99px; transition: width 0.4s; }
       `}</style>
 

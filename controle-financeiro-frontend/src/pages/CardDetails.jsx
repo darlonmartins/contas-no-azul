@@ -194,47 +194,47 @@ const CardDetails = () => {
     <>
       <style>{`
         .cd-page { font-family: inherit; }
-        .cd-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 9px; border: none; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; transition: all 0.15s; }
-        .cd-btn-dark { background: #0c2d52; color: #fff; }
-        .cd-btn-dark:hover { background: #163d68; }
+        .cd-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 10px; border: none; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; transition: all 0.15s; }
+        .cd-btn-dark { background: var(--tinta); color: #fff; }
+        .cd-btn-dark:hover { background: var(--tinta-2); }
         .cd-btn-purple { background: #7c3aed; color: #fff; }
         .cd-btn-purple:hover { background: #6d28d9; }
-        .cd-btn-outline { background: #fff; color: #34465e; border: 1.5px solid #dce4ee; }
-        .cd-btn-outline:hover { background: #f6f9fc; }
-        .cd-card { background: #fff; border: 1.5px solid #edf2f7; border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; }
-        .cd-select, .cd-month { padding: 9px 13px; border: 1.5px solid #dce4ee; border-radius: 9px; font-size: 13px; font-family: inherit; color: #0c2d52; background: #fff; outline: none; transition: border-color 0.15s; }
+        .cd-btn-outline { background: var(--bg-card); color: var(--text-primary); border: 1.5px solid var(--border); }
+        .cd-btn-outline:hover { background: var(--bg-hover); }
+        .cd-card { background: var(--bg-card); border: 1.5px solid var(--border-soft); border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; }
+        .cd-select, .cd-month { padding: 9px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13px; font-family: inherit; color: var(--text-primary); background: var(--bg-card); outline: none; transition: border-color 0.15s; }
         .cd-select:focus, .cd-month:focus { border-color: #1f6fd1; }
-        .cd-tx-item { background: #fff; border: 1px solid #edf2f7; border-radius: 12px; padding: 13px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; transition: box-shadow 0.15s; }
+        .cd-tx-item { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 12px; padding: 13px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; transition: box-shadow 0.15s; }
         .cd-tx-item:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
         .cd-action-btn { width: 30px; height: 30px; border-radius: 7px; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
-        .cd-label { font-size: 13px; font-weight: 500; color: #5a6b82; margin-bottom: 4px; }
+        .cd-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; }
         .cd-tx-item.reconciled { background: #f0fdfa; border-color: #99f6e4; }
-        .cd-tx-item.reconciled .cd-tx-title { text-decoration: line-through; color: #8796ab; }
-        .cd-tx-item.reconciled .cd-tx-meta, .cd-tx-item.reconciled .cd-tx-amount { color: #8796ab !important; }
-        .cd-tx-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #c6d2e0; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; transition: all 0.15s; }
+        .cd-tx-item.reconciled .cd-tx-title { text-decoration: line-through; color: var(--text-muted); }
+        .cd-tx-item.reconciled .cd-tx-meta, .cd-tx-item.reconciled .cd-tx-amount { color: var(--text-muted) !important; }
+        .cd-tx-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #c6d2e0; background: var(--bg-card); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; transition: all 0.15s; }
         .cd-tx-check:hover { border-color: #14b8a6; }
         .cd-tx-check.on { background: #14b8a6; border-color: #14b8a6; }
-        .cd-rec-bar { height: 6px; background: #edf2f7; border-radius: 99px; overflow: hidden; }
+        .cd-rec-bar { height: 6px; background: var(--border-soft); border-radius: 99px; overflow: hidden; }
         .cd-rec-fill { height: 100%; background: #14b8a6; border-radius: 99px; transition: width 0.3s; }
-        .cd-link-btn { background: none; border: none; padding: 4px 6px; border-radius: 6px; font-size: 12px; font-weight: 500; font-family: inherit; color: #5a6b82; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-        .cd-link-btn:hover { background: #edf2f7; color: #0c2d52; }
+        .cd-link-btn { background: none; border: none; padding: 4px 6px; border-radius: 6px; font-size: 12px; font-weight: 500; font-family: inherit; color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+        .cd-link-btn:hover { background: var(--border-soft); color: var(--text-primary); }
         .cd-invoice { padding: 22px 24px; }
         .cd-invoice-id { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
         .cd-status { margin-left: auto; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
-        .cd-invoice-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid #edf2f7; }
-        .cd-invoice-value { font-size: 42px; color: #0c2d52; margin: 2px 0 8px; }
-        .cd-invoice-dates { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: #5a6b82; }
+        .cd-invoice-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--border-soft); }
+        .cd-invoice-value { font-size: 42px; color: var(--text-primary); margin: 2px 0 8px; }
+        .cd-invoice-dates { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); }
         .cd-btn-pay { background: #12805a; color: #fff; padding: 11px 20px; font-size: 14px; font-weight: 600; }
         .cd-btn-pay:hover { background: #0f6b4b; }
         .cd-btn-paid { background: #eaf7f1; color: #12805a; border: 1.5px solid #bfe6d4; padding: 10px 18px; font-size: 14px; font-weight: 600; }
         .cd-btn-paid:hover { background: #dff1e8; }
         .cd-limit { padding-top: 18px; }
-        .cd-limit-head { display: flex; justify-content: space-between; font-size: 13px; color: #5a6b82; margin-bottom: 8px; }
-        .cd-limit-bar { height: 8px; background: #edf2f7; border-radius: 99px; overflow: hidden; }
+        .cd-limit-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+        .cd-limit-bar { height: 8px; background: var(--border-soft); border-radius: 99px; overflow: hidden; }
         .cd-limit-bar > div { height: 100%; border-radius: 99px; transition: width 0.4s; }
         .cd-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 18px 0 0; }
-        .cd-figures dt { font-size: 13px; color: #5a6b82; margin-bottom: 2px; }
-        .cd-figures dd { margin: 0; font-size: 17px; font-weight: 600; color: #0c2d52; }
+        .cd-figures dt { font-size: 13px; color: var(--text-secondary); margin-bottom: 2px; }
+        .cd-figures dd { margin: 0; font-size: 18px; font-weight: 650; color: var(--text-primary); }
         @media (max-width: 720px) { .cd-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cd-invoice-value { font-size: 34px; } }
         html.dark .cd-card, html.dark .cd-tx-item { background: var(--bg-card); border-color: var(--border); }
         html.dark .cd-invoice-value, html.dark .cd-figures dd, html.dark .cd-tx-title { color: var(--text-primary) !important; }
@@ -561,7 +561,7 @@ const CardDetails = () => {
           isOpen={isUnmarkModalOpen}
           onClose={() => setIsUnmarkModalOpen(false)}
           onConfirm={handleUnmarkInvoice}
-          message="Tem certeza que deseja marcar esta fatura como NÃO paga?"
+          message="A fatura volta a ficar em aberto, o limite reservado volta a ser descontado e, se a carteira usada ficou registrada no pagamento, o valor volta para ela."
         />
       )}
 

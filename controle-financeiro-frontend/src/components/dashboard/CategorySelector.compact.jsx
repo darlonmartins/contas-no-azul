@@ -43,28 +43,28 @@ const CategorySelectorCompact = ({ value, onChange, categories = [] }) => {
       <button
         type="button"
         onClick={() => setOpen((s) => !s)}
-        className="h-9 px-3 border rounded text-sm flex items-center gap-2 hover:bg-gray-50"
+        className="field flex items-center gap-2"
         title={selected ? selected.name : "Todas as categorias"}
       >
         <span className="truncate max-w-[160px]">
           {selected ? selected.name : "Todas as categorias"}
         </span>
-        <span className="text-gray-400">▾</span>
+        <span aria-hidden="true" style={{ color: "var(--text-muted)", fontSize: 11 }}>▾</span>
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-[260px] bg-white border rounded shadow">
+        <div className="popover absolute z-50 mt-1 w-[280px]">
           <div className="p-2">
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Buscar categoria..."
-              className="w-full h-8 px-2 border rounded text-sm"
+              className="field w-full" style={{ height: 34 }}
             />
           </div>
 
           <div
-            className="px-3 py-2 text-sm cursor-pointer hover:bg-indigo-50"
+            className="popover-item"
             onClick={() => {
               onChange("");
               setQ("");
@@ -78,7 +78,7 @@ const CategorySelectorCompact = ({ value, onChange, categories = [] }) => {
             {filtered.map((i) => (
               <div
                 key={i.id + (i.isChild ? "-c" : "-p")}
-                className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-50 flex items-center"
+                className="popover-item"
                 onClick={() => {
                   onChange({ id: Number(i.id), name: i.name });
                   setQ("");
@@ -87,7 +87,7 @@ const CategorySelectorCompact = ({ value, onChange, categories = [] }) => {
               >
                 {i.isChild ? (
                   <>
-                    <span className="text-gray-400 mr-1">└─</span>
+                    <span aria-hidden="true" style={{ color: "var(--text-muted)", marginRight: 6, paddingLeft: 8 }}>↳</span>
                     <span>{i.name}</span>
                   </>
                 ) : (
@@ -96,7 +96,7 @@ const CategorySelectorCompact = ({ value, onChange, categories = [] }) => {
               </div>
             ))}
             {filtered.length === 0 && (
-              <div className="px-3 py-6 text-center text-sm text-gray-500">
+              <div className="px-3 py-6 text-center text-sm" style={{ color: "var(--text-muted)" }}>
                 Nenhum resultado
               </div>
             )}

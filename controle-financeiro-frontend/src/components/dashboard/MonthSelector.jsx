@@ -25,7 +25,7 @@ const MonthSelector = ({
           aria-label="Mês"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className={`border rounded px-3 h-9 ${inputClassName}`}
+          className={`field ${inputClassName}`}
         />
       </div>
     );
@@ -33,14 +33,14 @@ const MonthSelector = ({
 
   return (
     <div className={`flex flex-col ${className}`}>
-      <label className={`text-sm font-medium text-gray-700 mb-1 ${labelClassName}`}>
-        Mês:
+      <label className={`text-sm font-medium mb-1 ${labelClassName}`} style={{ color: "var(--text-secondary)" }}>
+        Mês
       </label>
       <input
         type="month"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`border rounded px-3 h-9 ${inputClassName}`}
+        className={`field ${inputClassName}`}
       />
     </div>
   );

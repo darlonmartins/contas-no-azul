@@ -7,10 +7,10 @@ import TransactionModal from "../components/records/TransactionModal";
 import ResumoFinanceiro from "../components/records/ResumoFinanceiro";
 
 const TABS = [
-  { key: "ganho",         label: "Ganho",          color: "#12805a", bg: "#eaf7f1" },
-  { key: "despesa",       label: "Despesa",         color: "#c43434", bg: "#fcefef" },
-  { key: "despesa_cartao",label: "Cartão",          color: "#7c3aed", bg: "#f5f3ff" },
-  { key: "transferencia", label: "Transferência",   color: "#1a5fb8", bg: "#e8f3fd" },
+  { key: "ganho",         label: "Ganho",         action: "Registrar ganho",          color: "#12805a", bg: "#eaf7f1" },
+  { key: "despesa",       label: "Despesa",       action: "Registrar despesa",         color: "#c43434", bg: "#fcefef" },
+  { key: "despesa_cartao",label: "Cartão",        action: "Registrar compra no cartão",          color: "#7c3aed", bg: "#f5f3ff" },
+  { key: "transferencia", label: "Transferência", action: "Registrar transferência",   color: "#1a5fb8", bg: "#e8f3fd" },
 ];
 
 // Mapeia o "preset" (usado pelos botões +Despesa/+Ganho do Dashboard) para a tab de cadastro
@@ -93,54 +93,54 @@ const Registros = () => {
         .reg-page { font-family: inherit; }
         .reg-tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
         .reg-tab {
-          padding: 8px 16px; border-radius: 8px; border: 1.5px solid #dce4ee;
+          padding: 8px 16px; border-radius: 8px; border: 1.5px solid var(--border);
           font-size: 13px; font-weight: 500; font-family: inherit;
-          cursor: pointer; background: #fff; color: #5a6b82; transition: all 0.15s;
+          cursor: pointer; background: var(--bg-card); color: var(--text-secondary); transition: all 0.15s;
         }
-        .reg-tab:hover { border-color: #c6d2e0; background: #f6f9fc; }
+        .reg-tab:hover { border-color: #c6d2e0; background: var(--bg-hover); }
         .reg-tab.active { border-color: currentColor; }
         .reg-actions { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
         .reg-btn-add {
           display: inline-flex; align-items: center; gap: 7px;
-          padding: 10px 18px; border-radius: 9px; border: none;
+          padding: 10px 18px; border-radius: 10px; border: none;
           font-size: 14px; font-weight: 500; font-family: inherit;
           cursor: pointer; transition: all 0.15s; color: #fff;
         }
         .reg-btn {
           display: inline-flex; align-items: center; gap: 6px;
-          padding: 9px 14px; border-radius: 8px; border: 1.5px solid #dce4ee;
+          padding: 9px 14px; border-radius: 8px; border: 1.5px solid var(--border);
           font-size: 13px; font-weight: 500; font-family: inherit;
-          cursor: pointer; background: #fff; color: #34465e; transition: all 0.15s;
+          cursor: pointer; background: var(--bg-card); color: var(--text-primary); transition: all 0.15s;
         }
-        .reg-btn:hover { background: #f6f9fc; border-color: #c6d2e0; }
-        .reg-btn.active { background: #0c2d52; color: #fff; border-color: #0c2d52; }
+        .reg-btn:hover { background: var(--bg-hover); border-color: #c6d2e0; }
+        .reg-btn.active { background: var(--tinta); color: #fff; border-color: #0c2d52; }
         .reg-search-wrap {
           flex: 1; position: relative; min-width: 200px;
         }
-        .reg-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #8796ab; }
+        .reg-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
         .reg-search {
           width: 100%; padding: 9px 12px 9px 36px;
-          border: 1.5px solid #dce4ee; border-radius: 9px;
-          font-size: 14px; font-family: inherit; color: #0c2d52;
-          background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+          border: 1.5px solid var(--border); border-radius: 10px;
+          font-size: 14px; font-family: inherit; color: var(--text-primary);
+          background: var(--bg-card); outline: none; transition: border-color 0.15s, box-shadow 0.15s;
           box-sizing: border-box;
         }
-        .reg-search:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
-        .reg-search::placeholder { color: #8796ab; }
+        .reg-search:focus { border-color: #1f6fd1; box-shadow: 0 0 0 3px rgba(31,111,209,0.12); }
+        .reg-search::placeholder { color: var(--text-muted); }
         .reg-filters {
-          background: #fff; border: 1.5px solid #edf2f7; border-radius: 14px;
+          background: var(--bg-card); border: 1.5px solid var(--border-soft); border-radius: 14px;
           padding: 18px 20px; margin-bottom: 20px;
           display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px;
         }
-        .reg-field label { font-size: 12px; font-weight: 500; color: #5a6b82; display: block; margin-bottom: 5px; }
+        .reg-field label { font-size: 12px; font-weight: 500; color: var(--text-secondary); display: block; margin-bottom: 5px; }
         .reg-field select, .reg-field input {
-          width: 100%; padding: 8px 12px; border: 1.5px solid #dce4ee; border-radius: 8px;
-          font-size: 13px; font-family: inherit; color: #0c2d52;
-          background: #fff; outline: none; transition: border-color 0.15s; box-sizing: border-box;
+          width: 100%; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+          font-size: 13px; font-family: inherit; color: var(--text-primary);
+          background: var(--bg-card); outline: none; transition: border-color 0.15s; box-sizing: border-box;
         }
         .reg-field select:focus, .reg-field input:focus { border-color: #1f6fd1; }
-        .reg-page-title { font-size: 22px; font-weight: 600; color: #0c2d52; letter-spacing: -0.4px; margin: 0 0 6px; }
-        .reg-page-sub { font-size: 13px; color: #8796ab; margin: 0 0 20px; }
+        .reg-page-title { font-size: 22px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.4px; margin: 0 0 6px; }
+        .reg-page-sub { font-size: 13px; color: var(--text-muted); margin: 0 0 20px; }
       `}</style>
 
       <div className="reg-page">
@@ -169,7 +169,7 @@ const Registros = () => {
             onClick={() => setIsModalOpen(true)}
           >
             <PlusCircle size={16} />
-            Registrar {activeTabConfig?.label}
+            {activeTabConfig?.action}
           </button>
 
           <div className="reg-search-wrap">
