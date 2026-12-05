@@ -32,9 +32,12 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  // Cada busca ganha um número; só a mais recente pode gravar o resultado
+  const reqSeq = React.useRef(0);
   useEffect(() => { fetchTransactions(); }, [mode, month, day, type, category, search, refresh]);
 
   const fetchTransactions = async () => {
+    const seq = ++reqSeq.current;
     setLoading(true);
     try {
       let url = "/transactions";
@@ -51,12 +54,12 @@ const TransactionList = ({ mode = "month", month, day, type, category, search, r
       }
       if (search.trim()) data = data.filter(t => t.title.toLowerCase().includes(search.trim().toLowerCase()));
 
-      setTransactions(data);
+      if (seq === reqSeq.current) setTransactions(data);
     } catch (err) {
       console.error("Erro ao buscar transações:", err);
-      setTransactions([]);
+      if (seq === reqSeq.current) setTransactions([]);
     } finally {
-      setLoading(false);
+      if (seq === reqSeq.current) setLoading(false);
     }
   };
 

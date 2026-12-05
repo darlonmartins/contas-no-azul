@@ -24,18 +24,20 @@ const ResumoFinanceiro = ({ month, category }) => {
   const [summary, setSummary] = useState({ income: 0, expense: 0, despesa_cartao: 0, transfer: 0, balance: 0 });
 
   useEffect(() => {
+    let stale = false; // resposta de uma busca anterior não sobrescreve a atual
     const fetchSummary = async () => {
       try {
         const params = {};
         if (month && /^\d{4}-\d{2}$/.test(month)) params.month = month;
         if (Array.isArray(category)) params.categoryIds = category.map(id => (id === null ? "none" : id)).join(",");
         const res = await api.get("/transactions/summary", { params });
-        setSummary(res.data);
+        if (!stale) setSummary(res.data);
       } catch (err) {
         console.error("Erro ao carregar resumo:", err);
       }
     };
     fetchSummary();
+    return () => { stale = true; };
   }, [month, Array.isArray(category) ? category.join(",") : category]);
 
   const isPositive = summary.balance >= 0;

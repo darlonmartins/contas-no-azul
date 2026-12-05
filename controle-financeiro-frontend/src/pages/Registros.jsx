@@ -23,21 +23,24 @@ const PRESET_TO_TAB = {
 
 const Registros = () => {
   const location = useLocation();
+  // Filtros vindos do Dashboard já no primeiro render: evita uma busca sem filtro
+  // que, chegando depois da filtrada, sobrescrevia a lista e o resumo
+  const initial = location.state || {};
   const [activeTab, setActiveTab]       = useState("ganho");
   const [isModalOpen, setIsModalOpen]   = useState(false);
   const [filterMode, setFilterMode]     = useState("month");
-  const [monthFilter, setMonthFilter]   = useState(() => new Date().toISOString().slice(0, 7));
+  const [monthFilter, setMonthFilter]   = useState(() => initial.month || new Date().toISOString().slice(0, 7));
   const [dayFilter, setDayFilter]       = useState(new Date().toISOString().slice(0, 10));
-  const [filterType, setFilterType]     = useState("all");
+  const [filterType, setFilterType]     = useState(initial.type && initial.type !== "all" ? initial.type : "all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   // Quando chega via drill-down (clique numa categoria do Dashboard), o filtro cobre a
   // categoria pai + subcategorias — algo que o <select> de categoria (só 1 nome) não expressa
-  const [categoryNamesFilter, setCategoryNamesFilter] = useState(null); // ids vindos do clique no Dashboard
-  const [categoryLabel, setCategoryLabel] = useState("");
+  const [categoryNamesFilter, setCategoryNamesFilter] = useState(initial.categoryIds || null); // ids vindos do clique no Dashboard
+  const [categoryLabel, setCategoryLabel] = useState(initial.categoryIds ? (initial.categoryLabel || "") : "");
   const [categories, setCategories]     = useState([]);
   const [searchTerm, setSearchTerm]     = useState("");
   const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const [showFilters, setShowFilters]   = useState(false);
+  const [showFilters, setShowFilters]   = useState(!!(initial.categoryIds || initial.month || initial.type));
 
   useEffect(() => {
     api.get("/categories").then(r => setCategories(r.data)).catch(() => {});

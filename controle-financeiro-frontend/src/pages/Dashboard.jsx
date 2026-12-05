@@ -632,14 +632,14 @@ const Dashboard = () => {
                 </ResponsiveContainer>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
                   {topCategories.map((cat, i) => {
-                    const clickable = cat.name !== 'Outros';
+                    const clickable = Array.isArray(cat.categoryIds) && cat.categoryIds.length > 0; // "Outros" = soma das categorias fora do top 5, filtradas pelos ids delas
                     const hasSubcats = (cat.subcategories || []).length > 1;
                     const isExpanded = expandedCategory === cat.name;
                     const maxSubValue = Math.max(...(cat.subcategories || []).map(s => s.value), 1);
                     return (
                       <div key={i}>
                         <div
-                          onClick={clickable ? () => navigate('/registros', { state: { categoryIds: cat.categoryIds, categoryNames: cat.categoryNames || [cat.name], categoryLabel: cat.name, month: monthFilter, type: 'all' } }) : undefined}
+                          onClick={clickable ? () => navigate('/registros', { state: { categoryIds: cat.categoryIds, categoryNames: cat.categoryNames || [cat.name], categoryLabel: cat.name === 'Outros' && cat.color === '#94a3b8' ? 'Outras categorias' : cat.name, month: monthFilter, type: 'all' } }) : undefined}
                           title={clickable ? `Ver transações de "${cat.name}" em ${dayjs(monthFilter + '-01').format('MMMM/YYYY')}` : undefined}
                           style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: clickable ? 'pointer' : 'default', padding: '2px 4px', borderRadius: 6 }}
                           onMouseEnter={e => { if (clickable) e.currentTarget.style.background = '#f6f9fc'; }}

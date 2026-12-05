@@ -399,6 +399,35 @@ const ContasAPagar = () => {
         html.dark .cp-hero { background: #0f2238; border-color: #1f3a5a; }
         html.dark .cp-hero-side { border-color: #1f3a5a; }
         html.dark .cp-hero-row .money { color: #e8f1fb; }
+        .cp-sum { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 24px; }
+        .cp-sum-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        @media(max-width:640px){ .cp-sum-tiles { grid-template-columns: 1fr; } }
+        .cp-tile { display: flex; flex-direction: column; gap: 4px; border-radius: 12px; padding: 18px 20px; border-left: 4px solid; min-width: 0; }
+        .cp-tile-label { font-size: 14px; font-weight: 600; }
+        .cp-tile-value { font-size: 40px; line-height: 1.05; }
+        @media(max-width:720px){ .cp-tile-value { font-size: 32px; } }
+        .cp-tile-sub { font-size: 13px; color: var(--text-secondary); }
+        .cp-tile-sub strong { font-weight: 600; color: #c43434; }
+        .cp-tile-due { background: #fcefef; border-color: #c43434; }
+        .cp-tile-due .cp-tile-label, .cp-tile-due .cp-tile-value { color: #c43434; }
+        .cp-tile-ok { background: #eaf7f1; border-color: #12805a; }
+        .cp-tile-ok .cp-tile-label, .cp-tile-ok .cp-tile-value { color: #12805a; }
+        html.dark .cp-sum { background: #0f2238; border-color: #1f3a5a; }
+        html.dark .cp-tile-due { background: rgba(196,52,52,.16); border-color: #f07a7a; }
+        html.dark .cp-tile-due .cp-tile-label, html.dark .cp-tile-due .cp-tile-value, html.dark .cp-tile-sub strong { color: #f59b9b; }
+        html.dark .cp-tile-ok { background: rgba(18,128,90,.18); border-color: #3fbf8f; }
+        html.dark .cp-tile-ok .cp-tile-label, html.dark .cp-tile-ok .cp-tile-value { color: #6fd6ab; }
+        .cp-split { display: flex; gap: 2px; height: 10px; border-radius: 99px; overflow: hidden; background: var(--border-soft); margin-top: 18px; }
+        .cp-split-ok { background: #12805a; }
+        .cp-split-due { background: #c43434; }
+        html.dark .cp-split-ok { background: #3fbf8f; }
+        html.dark .cp-split-due { background: #f07a7a; }
+        .cp-split-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 13px; color: var(--text-secondary); }
+        .cp-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
+        .cp-dot-ok { background: #12805a; } .cp-dot-due { background: #c43434; }
+        .cp-split-total { margin-left: auto; font-size: 15px; display: inline-flex; align-items: baseline; }
+        .cp-split-total strong { color: var(--text-primary); font-weight: 650; margin-left: 8px; font-size: 20px; }
+        html.dark .cp-split-total strong { color: #e8f1fb; }
         .cp-sum-card { background: var(--bg-card); border: 1.5px solid var(--border-soft); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
         .cp-sum-label { font-size: 12px; font-weight: 600; color: var(--text-muted); letter-spacing: .4px; }
         .cp-sum-value { font-size: 22px; font-weight: 700; color: var(--text-primary); }
@@ -516,39 +545,33 @@ const ContasAPagar = () => {
           const overdueCount = bills.filter(isOverdue).length;
           const pct = totalAll > 0 ? Math.round((totalPaid / totalAll) * 100) : 0;
           const allPaid = bills.length > 0 && pendingCount === 0;
+          const paidCount = bills.length - pendingCount;
           return (
-            <section className="cp-hero" aria-label="Resumo do mês">
-              <div className="cp-hero-main">
-                <span className="cp-hero-label">{allPaid ? 'Tudo pago em ' + monthLabel(month) : 'Falta pagar'}</span>
-                <span className="cp-hero-value money-hero" style={allPaid ? { color: '#12805a' } : undefined}>
-                  {fmt(allPaid ? totalPaid : totalPending)}
-                </span>
-                <span className="cp-hero-sub">
-                  {bills.length === 0 ? 'Nenhuma conta cadastrada neste mês'
-                    : allPaid ? `${bills.length} conta${bills.length !== 1 ? 's' : ''} quitada${bills.length !== 1 ? 's' : ''}`
-                    : <>
-                        {pendingCount} conta{pendingCount !== 1 ? 's' : ''} em aberto
-                        {overdueCount > 0 && <strong style={{ color: '#c43434', fontWeight: 600 }}>, {overdueCount} vencida{overdueCount !== 1 ? 's' : ''}</strong>}
-                      </>}
-                </span>
+            <section className="cp-sum" aria-label="Resumo do mês">
+              <div className="cp-sum-tiles">
+                <div className={`cp-tile ${allPaid ? "cp-tile-ok" : "cp-tile-due"}`}>
+                  <span className="cp-tile-label">{allPaid ? "Tudo pago" : "Falta pagar"}</span>
+                  <span className="cp-tile-value money-hero">{fmt(totalPending)}</span>
+                  <span className="cp-tile-sub">
+                    {bills.length === 0 ? "Nenhuma conta neste mês"
+                      : allPaid ? "Nenhuma conta em aberto"
+                      : <>{pendingCount} conta{pendingCount !== 1 ? "s" : ""} em aberto{overdueCount > 0 && <strong>, {overdueCount} vencida{overdueCount !== 1 ? "s" : ""}</strong>}</>}
+                  </span>
+                </div>
+                <div className="cp-tile cp-tile-ok">
+                  <span className="cp-tile-label">Já pago</span>
+                  <span className="cp-tile-value money-hero">{fmt(totalPaid)}</span>
+                  <span className="cp-tile-sub">{paidCount} conta{paidCount !== 1 ? "s" : ""} paga{paidCount !== 1 ? "s" : ""}</span>
+                </div>
               </div>
-              <div className="cp-hero-side">
-                <div className="cp-hero-row">
-                  <span>Pago</span>
-                  <span className="money" style={{ color: '#12805a', fontWeight: 600 }}>{fmt(totalPaid)}</span>
-                </div>
-                <div className="cp-hero-row">
-                  <span>Pendente</span>
-                  <span className="money" style={{ color: totalPending > 0 ? '#c43434' : '#12805a', fontWeight: 600 }}>{fmt(totalPending)}</span>
-                </div>
-                <div className="cp-hero-row cp-hero-total">
-                  <span>Total do mês</span>
-                  <span className="money" style={{ fontWeight: 600 }}>{fmt(totalAll)}</span>
-                </div>
-                <div className="cp-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Percentual pago">
-                  <div className="cp-progress-fill" style={{ width: `${pct}%` }} />
-                </div>
-                <span style={{ fontSize: 12, color: '#8796ab' }}>{pct}% do mês já pago</span>
+              <div className="cp-split" role="img" aria-label={`${pct}% do mês pago, ${100 - pct}% falta pagar`}>
+                {totalPaid > 0 && <div className="cp-split-ok" style={{ flexGrow: totalPaid }} />}
+                {totalPending > 0 && <div className="cp-split-due" style={{ flexGrow: totalPending }} />}
+              </div>
+              <div className="cp-split-legend">
+                <span><i className="cp-dot cp-dot-ok" />{pct}% pago</span>
+                {totalPending > 0 && <span><i className="cp-dot cp-dot-due" />{100 - pct}% falta</span>}
+                <span className="cp-split-total">Total do mês <strong className="money">{fmt(totalAll)}</strong></span>
               </div>
             </section>
           );
