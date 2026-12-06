@@ -194,8 +194,8 @@ const Login = () => {
         }
         .form-header p a:hover { text-decoration: underline; }
 
-        .field { margin-bottom: 18px; }
-        .field label {
+        .lg-field { margin-bottom: 18px; }
+        .lg-field label {
           display: block;
           font-size: 13px;
           font-weight: 500;
@@ -204,7 +204,7 @@ const Login = () => {
           letter-spacing: 0.1px;
         }
         .field-wrap { position: relative; }
-        .field input {
+        .lg-field input {
           width: 100%;
           padding: 11px 14px;
           border: 1.5px solid #e2e8f0;
@@ -217,12 +217,12 @@ const Login = () => {
           transition: border-color 0.15s, box-shadow 0.15s;
           box-sizing: border-box;
         }
-        .field input:focus {
+        .lg-field input:focus {
           border-color: #3b82f6;
           box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
         }
-        .field input::placeholder { color: #94a3b8; }
-        .field input.has-toggle { padding-right: 44px; }
+        .lg-field input::placeholder { color: #94a3b8; }
+        .lg-field input.has-toggle { padding-right: 44px; }
         .toggle-btn {
           position: absolute;
           right: 12px;
@@ -452,7 +452,7 @@ const Login = () => {
             </div>
 
             <form onSubmit={handleSubmit}>
-              <div className="field">
+              <div className="lg-field">
                 <label>E-mail</label>
                 <div className="field-wrap">
                   <input
@@ -465,7 +465,7 @@ const Login = () => {
                 </div>
               </div>
 
-              <div className="field">
+              <div className="lg-field">
                 <label>Senha</label>
                 <div className="field-wrap">
                   <input
@@ -539,7 +539,7 @@ const Login = () => {
             <h3>Recuperar senha</h3>
             <p>Informe seu e-mail cadastrado e enviaremos as instruções de recuperação.</p>
 
-            <div className="field">
+            <div className="lg-field">
               <label>E-mail</label>
               <input
                 type="email"
