@@ -8,9 +8,16 @@ import { LayoutDashboard } from 'lucide-react';
 
 const Login = () => {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  // "Lembrar-me": guarda a escolha e o último e-mail (a senha fica com o gerenciador de senhas do navegador)
+  const [email, setEmail] = useState(() => localStorage.getItem('rememberedEmail') || '');
   const [password, setPassword] = useState('');
-  const [remember, setRemember] = useState(false);
+  const [remember, setRemember] = useState(() => localStorage.getItem('rememberMe') !== 'false');
+
+  const saveRememberPrefs = (emailUsed) => {
+    localStorage.setItem('rememberMe', remember ? 'true' : 'false');
+    if (remember && emailUsed) localStorage.setItem('rememberedEmail', emailUsed);
+    else localStorage.removeItem('rememberedEmail');
+  };
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showForgotModal, setShowForgotModal] = useState(false);
@@ -27,6 +34,7 @@ const Login = () => {
       const token = response.data.token;
       if (!token) { setError('Erro ao fazer login. Tente novamente.'); setLoading(false); return; }
       if (remember) { localStorage.setItem('token', token); } else { sessionStorage.setItem('token', token); }
+      saveRememberPrefs(email.trim());
       const user = response.data.user;
       localStorage.setItem('userName', user?.name || 'Usuário');
       navigate('/dashboard');
@@ -453,9 +461,12 @@ const Login = () => {
 
             <form onSubmit={handleSubmit}>
               <div className="lg-field">
-                <label>E-mail</label>
+                <label htmlFor="login-email">E-mail</label>
                 <div className="field-wrap">
                   <input
+                    id="login-email"
+                    name="email"
+                    autoComplete="username"
                     type="email"
                     placeholder="seu@email.com"
                     value={email}
@@ -466,9 +477,12 @@ const Login = () => {
               </div>
 
               <div className="lg-field">
-                <label>Senha</label>
+                <label htmlFor="login-password">Senha</label>
                 <div className="field-wrap">
                   <input
+                    id="login-password"
+                    name="password"
+                    autoComplete="current-password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Digite sua senha"
                     className="has-toggle"
@@ -514,6 +528,7 @@ const Login = () => {
                       const response = await api.post('/auth/google-login', { credential: credentialResponse.credential });
                       const { token, user } = response.data;
                       if (remember) { localStorage.setItem('token', token); } else { sessionStorage.setItem('token', token); }
+                      saveRememberPrefs(user?.email);
                       localStorage.setItem('userName', user?.name || 'Usuário');
                       navigate('/dashboard');
                     } catch (err) {
@@ -527,7 +542,7 @@ const Login = () => {
               </GoogleOAuthProvider>
             </div>
 
-            <div className="footer-note">© 2025 Contas no Azul · Todos os direitos reservados</div>
+            <div className="footer-note">© {new Date().getFullYear()} Contas no Azul · Todos os direitos reservados</div>
           </div>
         </div>
       </div>

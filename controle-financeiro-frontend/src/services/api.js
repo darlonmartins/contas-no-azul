@@ -20,7 +20,9 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // 401 do próprio login (senha errada) não é sessão expirada: deixa a tela mostrar o erro
+    const isAuthCall = (error.config?.url || '').includes('/auth/');
+    if (error.response?.status === 401 && !isAuthCall) {
       // Token expirado ou inválido — limpa a sessão e redireciona para login
       localStorage.removeItem('token');
       localStorage.removeItem('userName');

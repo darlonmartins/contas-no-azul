@@ -25,8 +25,19 @@ import DebtPayoffSimulator from './pages/DebtPayoffSimulator';
 import Layout from './components/layout/Layout';
 import { useTrial } from './context/TrialContext';
 
+// Sessão válida = existe token e ele ainda não venceu (exp do JWT)
 const isAuthenticated = () => {
-  return !!(localStorage.getItem('token') || sessionStorage.getItem('token'));
+  const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+  if (!token) return false;
+  try {
+    const { exp } = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (exp && exp * 1000 <= Date.now()) {
+      localStorage.removeItem('token');
+      sessionStorage.removeItem('token');
+      return false;
+    }
+  } catch { /* token sem payload legível: deixa o backend decidir */ }
+  return true;
 };
 
 const PrivateRoute = ({ children }) => {
@@ -54,7 +65,8 @@ const AppRouter = () => {
       />
 
       {/* Públicas */}
-      <Route path="/login" element={<Login />} />
+      {/* Já logado (ex.: "Lembrar-me"): vai direto pro Dashboard */}
+      <Route path="/login" element={isAuthenticated() ? <Navigate to="/dashboard" replace /> : <Login />} />
       <Route path="/register" element={<Register />} />
 
       {/* Página de pagamento */}
