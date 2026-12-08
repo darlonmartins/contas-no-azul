@@ -228,6 +228,10 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
         }
         .tm-input:focus, .tm-select:focus { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(31,111,209,0.12); }
         .tm-input::placeholder { color: var(--text-muted); }
+        .tm-installment-preview { min-height: 44px; display: flex; flex-direction: column; justify-content: center; padding: 6px 14px; border-radius: 10px; background: var(--ceu); color: var(--tinta); font-variant-numeric: tabular-nums; }
+        .tm-installment-preview strong { font-size: 17px; font-weight: 650; }
+        .tm-preview-muted { font-size: 12px; color: var(--text-secondary); }
+        html.dark .tm-installment-preview { background: #17375c; color: #e8f1fb; }
         .tm-input.tm-amount { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
         .tm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         @media (max-width: 480px) { .tm-row { grid-template-columns: 1fr; gap: 0; } }
@@ -304,7 +308,7 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
                 {/* Valor + Data */}
                 <div className="tm-row">
                   <div className="tm-field">
-                    <label>Valor (R$)</label>
+                    <label>{isInstallment ? (isEditing ? "Valor da parcela (R$)" : "Valor total da compra (R$)") : "Valor (R$)"}</label>
                     <input
                       className="tm-input tm-amount" type="text" inputMode="numeric"
                       value={amount}
@@ -374,14 +378,35 @@ const TransactionModal = ({ transaction, onClose, onSave, initialType, refresh, 
                       <input type="checkbox" checked={isInstallment} onChange={e => setIsInstallment(e.target.checked)} />
                       Parcelado?
                     </label>
-                    {isInstallment && (
-                      <div className="tm-field">
-                        <label>Total de parcelas</label>
-                        <input className="tm-input" type="number" value={totalInstallments}
-                          onChange={e => { if (e.target.value.length <= 3 && parseInt(e.target.value) <= 999) setTotalInstallments(e.target.value); }}
-                          min={1} max={999} />
-                      </div>
-                    )}
+                    {isInstallment && (() => {
+                      // Mesma conta do backend (parseInstallments): parcela arredondada ao centavo,
+                      // diferença de arredondamento vai na última. Na edição o valor já é da parcela.
+                      const n = parseInt(totalInstallments, 10);
+                      const v = parseAmountToFloat(amount) || 0;
+                      const ok = n >= 1 && v > 0;
+                      const brl = (x) => x.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+                      const parcela = !ok ? 0 : isEditing ? v : Math.round((v / n) * 100) / 100;
+                      const ultima = !ok || isEditing ? parcela : Number((v - parcela * (n - 1)).toFixed(2));
+                      const total = !ok ? 0 : isEditing ? Number((v * n).toFixed(2)) : v;
+                      return (
+                        <div className="tm-row">
+                          <div className="tm-field">
+                            <label htmlFor="tm-installments">Total de parcelas</label>
+                            <input id="tm-installments" className="tm-input" type="number" value={totalInstallments}
+                              onChange={e => { if (e.target.value.length <= 3 && parseInt(e.target.value) <= 999) setTotalInstallments(e.target.value); }}
+                              min={1} max={999} />
+                          </div>
+                          <div className="tm-field">
+                            <label>{isEditing ? "Total da compra" : "Valor de cada parcela"}</label>
+                            <div className="tm-installment-preview" aria-live="polite">
+                              {!ok ? <span className="tm-preview-muted">Informe valor e parcelas</span>
+                                : isEditing ? <strong>{brl(total)}</strong>
+                                : <><strong>{n}x de {brl(parcela)}</strong>{ultima !== parcela && <span className="tm-preview-muted">última de {brl(ultima)}</span>}</>}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
                     <label className="tm-check-wrap">
                       <input type="checkbox" checked={isFixedExpense} onChange={e => setIsFixedExpense(e.target.checked)} />
                       Despesa fixa (repetir por 12 meses)
